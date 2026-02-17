@@ -8,6 +8,21 @@ import { api } from "@/lib/api";
 
 const formatTime = (value?: string) => (value ? new Date(value).toLocaleString() : "-");
 
+type GroupedEventsByIp = {
+  ip: string;
+  latestAt: string | null;
+  userList: string[];
+  events: Array<{
+    id: string;
+    createdAt: string;
+    eventType: string;
+    actorName?: string;
+    pagePath?: string;
+    requestMethod?: string;
+    requestPath?: string;
+  }>;
+};
+
 export default function Analytics() {
   const [days, setDays] = useState(7);
   const [actorName, setActorName] = useState("");
@@ -28,10 +43,65 @@ export default function Analytics() {
   });
 
   const events = eventsQuery.data?.events ?? [];
-  const testerRows = useMemo(
-    () => summaryQuery.data?.topUsers ?? [],
-    [summaryQuery.data]
-  );
+  const testerRows = useMemo(() => summaryQuery.data?.topUsers ?? [], [summaryQuery.data]);
+
+  const groupedByIp = useMemo<GroupedEventsByIp[]>(() => {
+    const map = new Map<string, GroupedEventsByIp>();
+
+    for (const event of events) {
+      const ip = event.ipAddress?.trim() || "未知 IP";
+      const current = map.get(ip);
+      if (!current) {
+        map.set(ip, {
+          ip,
+          latestAt: event.createdAt ?? null,
+          userList: event.actorName ? [event.actorName] : [],
+          events: [
+            {
+              id: event.id,
+              createdAt: event.createdAt,
+              eventType: event.eventType,
+              actorName: event.actorName,
+              pagePath: event.pagePath,
+              requestMethod: event.requestMethod,
+              requestPath: event.requestPath
+            }
+          ]
+        });
+        continue;
+      }
+
+      if (event.createdAt && (!current.latestAt || new Date(event.createdAt) > new Date(current.latestAt))) {
+        current.latestAt = event.createdAt;
+      }
+      if (event.actorName && !current.userList.includes(event.actorName)) {
+        current.userList.push(event.actorName);
+      }
+      current.events.push({
+        id: event.id,
+        createdAt: event.createdAt,
+        eventType: event.eventType,
+        actorName: event.actorName,
+        pagePath: event.pagePath,
+        requestMethod: event.requestMethod,
+        requestPath: event.requestPath
+      });
+    }
+
+    return Array.from(map.values())
+      .map((group) => ({
+        ...group,
+        events: [...group.events].sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        ),
+        userList: [...group.userList].sort((a, b) => a.localeCompare(b, "zh-CN"))
+      }))
+      .sort((a, b) => {
+        const tA = a.latestAt ? new Date(a.latestAt).getTime() : 0;
+        const tB = b.latestAt ? new Date(b.latestAt).getTime() : 0;
+        return tB - tA;
+      });
+  }, [events]);
 
   return (
     <DashboardLayout>
@@ -68,25 +138,35 @@ export default function Analytics() {
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card>
-            <CardHeader><CardTitle className="text-sm">总事件</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle className="text-sm">总事件</CardTitle>
+            </CardHeader>
             <CardContent className="text-2xl font-semibold">{summaryQuery.data?.totalEvents ?? 0}</CardContent>
           </Card>
           <Card>
-            <CardHeader><CardTitle className="text-sm">页面浏览</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle className="text-sm">页面浏览</CardTitle>
+            </CardHeader>
             <CardContent className="text-2xl font-semibold">{summaryQuery.data?.pageViews ?? 0}</CardContent>
           </Card>
           <Card>
-            <CardHeader><CardTitle className="text-sm">测试动作</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle className="text-sm">业务动作</CardTitle>
+            </CardHeader>
             <CardContent className="text-2xl font-semibold">{summaryQuery.data?.testActions ?? 0}</CardContent>
           </Card>
           <Card>
-            <CardHeader><CardTitle className="text-sm">活跃用户</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle className="text-sm">活跃用户</CardTitle>
+            </CardHeader>
             <CardContent className="text-2xl font-semibold">{summaryQuery.data?.uniqueUsers ?? 0}</CardContent>
           </Card>
         </div>
 
         <Card>
-          <CardHeader><CardTitle>Top 测试用户</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle>Top 活跃用户</CardTitle>
+          </CardHeader>
           <CardContent className="space-y-2">
             {testerRows.length === 0 ? (
               <div className="text-sm text-muted-foreground">暂无数据</div>
@@ -102,43 +182,64 @@ export default function Analytics() {
         </Card>
 
         <Card>
-          <CardHeader><CardTitle>事件明细（最近 200 条）</CardTitle></CardHeader>
-          <CardContent>
-            <div className="overflow-x-auto rounded border">
-              <table className="min-w-[1000px] w-full text-sm">
-                <thead className="bg-muted/40">
-                  <tr>
-                    <th className="px-3 py-2 text-left">时间</th>
-                    <th className="px-3 py-2 text-left">事件</th>
-                    <th className="px-3 py-2 text-left">用户</th>
-                    <th className="px-3 py-2 text-left">页面</th>
-                    <th className="px-3 py-2 text-left">IP</th>
-                    <th className="px-3 py-2 text-left">接口</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {events.map((event) => (
-                    <tr key={event.id} className="border-t align-top">
-                      <td className="px-3 py-2 whitespace-nowrap">{formatTime(event.createdAt)}</td>
-                      <td className="px-3 py-2">{event.eventType}</td>
-                      <td className="px-3 py-2">{event.actorName || "-"}</td>
-                      <td className="px-3 py-2 break-all">{event.pagePath || "-"}</td>
-                      <td className="px-3 py-2 whitespace-nowrap">{event.ipAddress || "-"}</td>
-                      <td className="px-3 py-2 break-all">
-                        {event.requestMethod ? `${event.requestMethod} ${event.requestPath || ""}` : "-"}
-                      </td>
-                    </tr>
-                  ))}
-                  {events.length === 0 ? (
-                    <tr>
-                      <td className="px-3 py-4 text-muted-foreground" colSpan={6}>
-                        暂无事件数据
-                      </td>
-                    </tr>
-                  ) : null}
-                </tbody>
-              </table>
-            </div>
+          <CardHeader>
+            <CardTitle>事件明细（按 IP 分组，可展开）</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {groupedByIp.length === 0 ? (
+              <div className="text-sm text-muted-foreground">暂无事件数据</div>
+            ) : (
+              groupedByIp.map((group) => (
+                <details key={group.ip} className="rounded border bg-background">
+                  <summary className="cursor-pointer list-none px-4 py-3 hover:bg-muted/40">
+                    <div className="grid grid-cols-1 gap-1 md:grid-cols-4 md:gap-3">
+                      <div className="text-sm">
+                        <span className="text-muted-foreground">IP：</span>
+                        <span className="font-medium">{group.ip}</span>
+                      </div>
+                      <div className="text-sm">
+                        <span className="text-muted-foreground">用户名：</span>
+                        <span>{group.userList.length > 0 ? group.userList.join(", ") : "-"}</span>
+                      </div>
+                      <div className="text-sm">
+                        <span className="text-muted-foreground">最近访问：</span>
+                        <span>{formatTime(group.latestAt ?? undefined)}</span>
+                      </div>
+                      <div className="text-sm">
+                        <span className="text-muted-foreground">动作数：</span>
+                        <span className="font-medium">{group.events.length}</span>
+                      </div>
+                    </div>
+                  </summary>
+                  <div className="border-t overflow-x-auto">
+                    <table className="min-w-[960px] w-full text-sm">
+                      <thead className="bg-muted/40">
+                        <tr>
+                          <th className="px-3 py-2 text-left">访问时间</th>
+                          <th className="px-3 py-2 text-left">用户名</th>
+                          <th className="px-3 py-2 text-left">事件</th>
+                          <th className="px-3 py-2 text-left">页面</th>
+                          <th className="px-3 py-2 text-left">接口</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {group.events.map((event) => (
+                          <tr key={event.id} className="border-t align-top">
+                            <td className="px-3 py-2 whitespace-nowrap">{formatTime(event.createdAt)}</td>
+                            <td className="px-3 py-2 whitespace-nowrap">{event.actorName || "-"}</td>
+                            <td className="px-3 py-2 whitespace-nowrap">{event.eventType}</td>
+                            <td className="px-3 py-2 break-all">{event.pagePath || "-"}</td>
+                            <td className="px-3 py-2 break-all">
+                              {event.requestMethod ? `${event.requestMethod} ${event.requestPath || ""}` : "-"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              ))
+            )}
           </CardContent>
         </Card>
       </div>
