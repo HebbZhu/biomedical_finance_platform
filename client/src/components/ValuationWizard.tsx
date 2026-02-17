@@ -244,7 +244,7 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
     );
   });
   const [showActorDialog, setShowActorDialog] = useState(false);
-  const [pendingAction, setPendingAction] = useState<null | 'analyze' | 'submit'>(null);
+  const [pendingAction, setPendingAction] = useState<null | 'analyze'>(null);
   
   // Auto-collapse sidebar when entering complex steps
   useEffect(() => {
@@ -323,11 +323,11 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
     localStorage.setItem('reviewer_name', normalized);
   };
 
-  const ensureActorName = (action: 'analyze' | 'submit') => {
+  const ensureActorName = () => {
     const normalized = actorName.trim();
     if (!normalized) {
-      toast.error("\u8bf7\u5148\u586b\u5199\u7528\u6237\u540d\uff0c\u518d\u6267\u884c\u5206\u6790\u6216\u4f30\u503c");
-      setPendingAction(action);
+      toast.error("\u8bf7\u5148\u586b\u5199\u7528\u6237\u540d\uff0c\u518d\u6267\u884c\u667a\u80fd\u5206\u6790");
+      setPendingAction('analyze');
       setShowActorDialog(true);
       setCurrentStep('input');
       return null;
@@ -493,7 +493,7 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
   };
 
   const handleAnalyzeCompany = async () => {
-    if (!ensureActorName('analyze')) {
+    if (!ensureActorName()) {
       return;
     }
     if (!companyName.trim()) {
@@ -719,9 +719,6 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
   };
 
   const handleSubmit = async () => {
-    if (!ensureActorName('submit')) {
-      return;
-    }
     if (!companyName.trim()) {
       toast.error("请先填写企业名称");
       return;
@@ -776,8 +773,6 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
 
     if (action === 'analyze') {
       await handleAnalyzeCompany();
-    } else if (action === 'submit') {
-      await handleSubmit();
     }
   };
 
@@ -806,18 +801,6 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
             <CardContent className="p-5">
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="actor-name" className="text-base font-medium mb-3 block text-slate-700 dark:text-slate-200">
-                    {"\u7528\u6237\u540d\uff08\u6267\u884c\u5206\u6790\u524d\u5fc5\u586b\uff09"}
-                  </Label>
-                  <Input
-                    id="actor-name"
-                    placeholder={"\u4f8b\u5982\uff1a\u738b\u5c0f\u660e"}
-                    className="h-12 mb-4 bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800"
-                    value={actorName}
-                    onChange={(e) => setActorName(e.target.value)}
-                    onBlur={(e) => persistActorName(e.target.value)}
-                  />
-
                   <Label htmlFor="company-name" className="text-base font-medium mb-3 block text-slate-700 dark:text-slate-200">
                     目标企业名称
                   </Label>

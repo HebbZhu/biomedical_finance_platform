@@ -55,13 +55,15 @@ const ensureStorageValue = (key: string, builder: () => string) => {
   return created;
 };
 
+const getStoredUserName = () =>
+  localStorage.getItem("analytics_user_name") ||
+  localStorage.getItem("reviewer_name") ||
+  localStorage.getItem("user_name") ||
+  undefined;
+
 axiosInstance.interceptors.request.use((config) => {
   const apiKey = localStorage.getItem("api_key") || localStorage.getItem("token");
   const tenantId = localStorage.getItem("tenant_id");
-  const userName =
-    localStorage.getItem("analytics_user_name") ||
-    localStorage.getItem("reviewer_name") ||
-    localStorage.getItem("user_name");
   const sessionId = ensureStorageValue(ANALYTICS_SESSION_KEY, () => createStableClientId());
   const clientId = ensureStorageValue(ANALYTICS_CLIENT_KEY, () => createStableClientId());
   if (apiKey) {
@@ -69,9 +71,6 @@ axiosInstance.interceptors.request.use((config) => {
   }
   if (tenantId) {
     config.headers["x-tenant-id"] = tenantId;
-  }
-  if (userName) {
-    config.headers["x-user-name"] = userName;
   }
   config.headers["x-session-id"] = sessionId;
   config.headers["x-client-id"] = clientId;
@@ -354,7 +353,10 @@ const unwrap = <T>(response: ApiResponse<T>): T => {
 
 export const api = {
   trackAnalyticsEvent: async (payload: AnalyticsEventTrack): Promise<void> => {
-    const { data } = await axiosInstance.post<ApiResponse<{ tracked: true }>>("/analytics/events", payload);
+    const { data } = await axiosInstance.post<ApiResponse<{ tracked: true }>>("/analytics/events", {
+      ...payload,
+      userName: payload.userName || getStoredUserName()
+    });
     unwrap(data);
   },
 
