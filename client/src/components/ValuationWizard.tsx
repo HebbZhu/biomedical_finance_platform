@@ -324,7 +324,7 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
   const ensureActorName = () => {
     const normalized = actorName.trim();
     if (!normalized) {
-      toast.error("请先填写用户名，再执行分析或估值");
+      toast.error("\u8bf7\u5148\u586b\u5199\u7528\u6237\u540d\uff0c\u518d\u6267\u884c\u5206\u6790\u6216\u4f30\u503c");
       setCurrentStep('input');
       return null;
     }
@@ -355,8 +355,8 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
     });
     setPlatform({
       value: 450,
-      description: "双抗平台+ADC工程化能力",
-      valuation_method: "可比交易法 + 重置成本法",
+      description: "\u53cc\u6297\u5e73\u53f0 + ADC\u5de5\u7a0b\u5316\u80fd\u529b",
+      valuation_method: "\u53ef\u6bd4\u4ea4\u6613\u6cd5 + \u91cd\u7f6e\u6210\u672c\u6cd5",
       reference_range: "USD 380m - 520m"
     });
     setPipelines([
@@ -370,7 +370,7 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
       }
     ]);
     setCurrentStep('financials');
-    toast.success("Demo 已加载。你可以直接查看完整估值流程。");
+    toast.success("Demo \u5df2\u52a0\u8f7d\uff0c\u4f60\u53ef\u4ee5\u76f4\u63a5\u67e5\u770b\u5b8c\u6574\u4f30\u503c\u6d41\u7a0b\u3002");
   };
 
   useEffect(() => {
@@ -771,11 +771,11 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
               <div className="space-y-4">
                 <div>
                   <Label htmlFor="actor-name" className="text-base font-medium mb-3 block text-slate-700 dark:text-slate-200">
-                    ????????????
+                    {"\u7528\u6237\u540d\uff08\u6267\u884c\u5206\u6790\u524d\u5fc5\u586b\uff09"}
                   </Label>
                   <Input
                     id="actor-name"
-                    placeholder="??????"
+                    placeholder={"\u4f8b\u5982\uff1a\u738b\u5c0f\u660e"}
                     className="h-12 mb-4 bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800"
                     value={actorName}
                     onChange={(e) => setActorName(e.target.value)}
@@ -822,7 +822,7 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
                   onClick={loadDemoCase}
                   disabled={isAnalyzing}
                 >
-                  ?? Demo ???????????????
+                  {"\u52a0\u8f7d Demo \u4f01\u4e1a\uff08\u5148\u4f53\u9a8c\uff0c\u4e0d\u8c03\u7528\u5916\u90e8\u5206\u6790\uff09"}
                 </Button>
               </div>
               
