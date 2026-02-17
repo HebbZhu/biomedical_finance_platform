@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <title>Biomedical Finance Platform</title>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+
+    <script type="module">
+      // Optional analytics (e.g. Umami). Only inject when configured to avoid malformed URLs.
+      const endpoint = import.meta.env.VITE_ANALYTICS_ENDPOINT;
+      const websiteId = import.meta.env.VITE_ANALYTICS_WEBSITE_ID;
+
+      if (endpoint && websiteId) {
+        const script = document.createElement("script");
+        script.defer = true;
+        script.src = `${String(endpoint).replace(/\/+$/, "")}/umami`;
+        script.dataset.websiteId = String(websiteId);
+        document.head.appendChild(script);
+      }
+    </script>
+  </body>
+</html>

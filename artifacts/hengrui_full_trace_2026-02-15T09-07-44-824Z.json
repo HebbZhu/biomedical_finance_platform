@@ -1,0 +1,859 @@
+{
+  "generated_at": "2026-02-15T09:08:16.522Z",
+  "company_name": "????",
+  "region": "GLOBAL",
+  "config": {
+    "ANALYSIS_SOURCE_LIMIT": 8,
+    "ANALYSIS_MODEL_PROVIDERS": [
+      "302_wisediag",
+      "302_baichuan_med",
+      "qwen",
+      "rule_based"
+    ]
+  },
+  "analysis_plan": {
+    "company_name": "????",
+    "region": "GLOBAL",
+    "sources": [
+      {
+        "provider": "aminer_paper_qa",
+        "request_preview": "POST AMiner paper QA search query=\"???? clinical trial pipeline\"",
+        "enabled": true
+      },
+      {
+        "provider": "bocha_web_search",
+        "request_preview": "POST bocha web search query=\"???? biotech pipeline clinical trial\"",
+        "enabled": true
+      },
+      {
+        "provider": "clinicaltrials",
+        "request_preview": "GET clinicaltrials.gov studies query.term=\"????\"",
+        "enabled": true
+      },
+      {
+        "provider": "wikipedia",
+        "request_preview": "GET wikipedia summary for \"????\"",
+        "enabled": true
+      }
+    ],
+    "models": [
+      {
+        "provider": "openai",
+        "model": "gpt-4.1-mini",
+        "enabled": false,
+        "reason": "OPENAI_API_KEY not set"
+      },
+      {
+        "provider": "302_baichuan_med",
+        "model": "Baichuan-M2-Plus",
+        "enabled": true
+      },
+      {
+        "provider": "302_wisediag",
+        "model": "zzkj-think",
+        "enabled": true
+      },
+      {
+        "provider": "qwen",
+        "model": "qwen3-max",
+        "enabled": true
+      }
+    ]
+  },
+  "source_phase": {
+    "providers": [
+      "bocha_web_search",
+      "aminer_paper_qa",
+      "wikipedia",
+      "clinicaltrials"
+    ],
+    "runs": [
+      {
+        "provider": "bocha_web_search",
+        "status": "success",
+        "item_count": 0
+      },
+      {
+        "provider": "aminer_paper_qa",
+        "status": "success",
+        "item_count": 1
+      },
+      {
+        "provider": "wikipedia",
+        "status": "failed",
+        "item_count": 0,
+        "error": "fetch failed"
+      },
+      {
+        "provider": "clinicaltrials",
+        "status": "success",
+        "item_count": 0
+      }
+    ],
+    "final_materials_used_for_models": [
+      {
+        "title": "AMiner paper QA search: ????",
+        "provider": "aminer_paper_qa",
+        "sourceRef": "aminer:paper_qa_search",
+        "sourceType": "paper",
+        "confidence": 0.55,
+        "content": "Query: ????\nReturned: 0"
+      },
+      {
+        "title": "???? analysis task context",
+        "sourceRef": "internal://analysis/context",
+        "sourceType": "other",
+        "confidence": 1,
+        "content": "Company selected: ????. Materials collected: 1."
+      }
+    ],
+    "raw_fetch_traces": [
+      {
+        "ts": "2026-02-15T09:07:45.152Z",
+        "duration_ms": 327,
+        "request": {
+          "url": "https://api.bochaai.com/v1/web-search",
+          "method": "POST",
+          "headers": {
+            "Authorization": "Bearer ***",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"query\":\"\\\"????\\\" 管线 临床\",\"summary\":true,\"count\":8,\"freshness\":\"noLimit\"}"
+        },
+        "response": {
+          "status": 200,
+          "ok": true,
+          "headers": {
+            "access-control-allow-credentials": "true",
+            "access-control-allow-headers": "*",
+            "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+            "access-control-allow-origin": "*",
+            "connection": "keep-alive",
+            "content-encoding": "br",
+            "content-type": "application/json",
+            "date": "Sun, 15 Feb 2026 09:07:46 GMT",
+            "set-cookie": "JSESSIONID=D3965F1B998A7E0B45749FEEB0AB284D; Path=/; HttpOnly",
+            "transfer-encoding": "chunked",
+            "vary": "Accept-Encoding"
+          },
+          "body": "{\"code\":200,\"log_id\":\"a3b06317cd424da4\",\"msg\":null,\"data\":{\"_type\":\"SearchResponse\",\"queryContext\":{\"originalQuery\":\"\\\"????\\\" 管线 临床\"},\"webPages\":{\"webSearchUrl\":\"https://bochaai.com/search?q=\\\"????\\\" 管线 临床\",\"totalEstimatedMatches\":10000000,\"value\":[{\"id\":\"https://api.bochaai.com/v1/#WebPages.0\",\"name\":\"【doc】 中心静脉置管在老年患者的临床应用与护理56例-豆丁网\",\"url\":\"https://www.docin.com/p-703364317.html\",\"displayUrl\":\"https://www.docin.com/p-703364317.html\",\"snippet\":\"中心静脉置管在老年患者的临床应用与护理56例2005??<C<”?R?C<’?P3????3.13?T?0???7????????1W0??13?T?0?E??????(R*S)ALT(U/L\",\"summary\":\"中心静脉置管在老年患者的临床应用与护理56例2005??<C<”?R?C<’?P3????3.13?T?0???7????????1W0??13?T?0?E??????(R*S)ALT(U/L)AST(U/L)TG(mmoVL)2.62??0.70B??C?????????????T???????????T???????????T119.89155.2331.48116.14`?151.18183.1437.39?P18.63?M?l??123.28185.4437.64??24.07`?108.16166.8939.70??14.30`?150.14??109.5147.57?P13.27”‘123.44?P118.5744.28??14.78.?M1.84??0.36`?2.24??0.961.66??0.36*2.64?P1.171.6810.26.?M??TCh(mmoVL)6.6110.925.0910.83`?5.3710.984.9610.866.3210.925.16??0.87<C???T?A’P<0.01,”P<0.005,”`P<0.001W03.23?T????B?20??23?T????B??414*17*8.?2?F?2?F???????????L?L?????YW2????U???A00?V???????A??40??J<C?R????22??13?A?????????A<C?????A????A??(n=56)H??(n=28)c??(n??25)?T?A’P<0.013.33?T???UB?3?????.B?L?A???T?A???s???%?L?A?)?????0??????W\",\"siteName\":\"豆丁网\",\"siteIcon\":\"https://th.bochaai.com/favicon?domain_url=https://www.docin.com/p-703364317.html\",\"datePublished\":\"2013-09-21T23:12:25+08:00\",\"dateLastCrawled\":\"2013-09-21T23:12:25Z\",\"cachedPageUrl\":null,\"language\":null,\"isFamilyFriendly\":null,\"isNavigational\":null},{\"id\":\"https://api.bochaai.com/v1/#WebPages.1\",\"name\":\"临床管道护理_临床管道护理 Page *Page *1ppt下载_爱问共享资料\",\"url\":\"http://ishare.iask.sina.com.cn/f/auXOMjWCfWh.html\",\"displayUrl\":\"http://ishare.iask.sina.com.cn/f/auXOMjWCfWh.html\",\"snippet\":\"临床管道护理Page*Page*、常见管道分类供给性管道排出性管道监测性管道综合性管道Page*供给性管道是指通过管道把氧气、水分或药液补充到体内。如:静脉输液管道、氧气管、鼻饲管、深静脉置管等\",\"summary\":\"临床管道护理Page*Page*、常见管道分类供给性管道排出性管道监测性管道综合性管道Page*供给性管道是指通过管道把氧气、水分或药液补充到体内。如:静脉输液管道、氧气管、鼻饲管、深静脉置管等。在危重病人抢救时这些管道被称为“生命管”。如:深静脉置管由于它保留时间长、输液种类广泛、导管弹性好以及能在短时间内建立安全、迅速、可靠的血管通路所以在临床输血、补液、完全胃肠外营养(TPN)、中心静脉压(CVP)监测、危重患者抢救等方面被广泛应用。Page*排出性管道是指通过专用性管道来引流出体内的气体和液体等,常作为治疗和判断预后的指标。如:胃肠减压管、胸腔闭式引流管、留置尿管、各类外科手术引流管等。Page*监测性管道是指放置在体内的观察哨和监护站监测病情变化的管道。如:上腔静脉导管、有创动脉置管等。例如:上腔静脉导管不仅可快速补充液体还可用来测量中心静脉压表明右心前负荷对指导补液和调节输液滴速有重要的意义。Page*综合性管道是指具有供给性、排出性和监测性功能.在特定情况下发挥特定的功能。如:胃管有三重作用:在昏迷或下颌骨折时,可作为鼻饲管喂饲在胃肠手术后,可作为胃肠减压管吸出胃肠内的气体和液体减轻病人的腹胀、腹痛等不适当上消化道出血时,胃管可监测引流液量、性质和颜色可判断出血的速度和量。Page*常见管道的护理胆道引流管(T管)胸腔闭式引流管鼻胃肠减压管导尿管中心静脉导管(PICC)脑室引流管腹腔造瘘管Page*导管护理风险识别高危导管:气管插管、气管切开套管、T管、脑室引流管、胸腔引流管、动脉留置针、透析管、漂浮导管、心包引流管尿道术后的导尿管等中危导管:三腔二囊管、各类造瘘管、腹腔引流管低危导管:导尿管、普通氧气管、普通胃管按管道滑脱对病人病情或生命影响大小而分Page*导管护理风险识别病人病情才是决定导管风险程度的基本点比如气管插管对于要马上拔管的病\",\"siteName\":\"爱问知识人\",\"siteIcon\":\"https://th.bochaai.com/favicon?domain_url=http://ishare.iask.sina.com.cn/f/auXOMjWCfWh.html\",\"datePublished\":\"2019-01-02T21:18:38+08:00\",\"dateLastCrawled\":\"2019-01-02T21:18:38Z\",\"cachedPageUrl\":null,\"language\":null,\"isFamilyFriendly\":null,\"isNavigational\":null},{\"id\":\"https://api.bochaai.com/v1/#WebPages.2\",\"name\":\"普外科常用诊疗技术操作常规汇总.doc\",\"url\":\"https://max.book118.com/html/2016/0815/51480736.shtm\",\"displayUrl\":\"https://max.book118.com/html/2016/0815/51480736.shtm\",\"snippet\":\"普外科常用诊疗技术操作常规 腹膜腔穿刺术 ??? 【 适应证 】 ??? 1.诊断性穿刺,以明确腹腔内有无积脓、积血,或抽液作化验和病理检查。 ??? 2.大量腹水引起严重胸闷、气短者,适量放液以缓解\",\"summary\":\"普外科常用诊疗技术操作常规 腹膜腔穿刺术 ??? 【 适应证 】 ??? 1.诊断性穿刺,以明确腹腔内有无积脓、积血,或抽液作化验和病理检查。 ??? 2.大量腹水引起严重胸闷、气短者,适量放液以缓解症状。 ??? 3.行人工气腹作为诊断和治疗手段。 ??? 4.腹腔内注射药物。 ??? 【 禁忌证 】 1.严重肠胀气。 2.妊娠。 3.因既往手术或炎症腹腔内有广泛粘连者。 4.躁动、不能合作或肝昏迷先兆。 ??? 【 操??? 作】1?? 【 适应证 】 1.测量中心静脉压。 2.利用其进行输液或静脉高营养(TPN)禁忌证 】 1.出血素质。 2.穿刺或切开部位感染。 ??? 【 操??? 作】1.颈内静脉插管术: ??? (1)常用的有前入路、后入路、中间入路、高位及超高位入路等途径。中间入路的插管技术如下:置病人于头低脚高仰卧位(15~30 Trendelenburg氏位),使静脉充盈并减少空气栓塞的发生。去除枕头,肩下垫一布卷使头颈后仰,头转向对侧。 ??? (2)穿刺点首选右侧颈内静脉,因脉损伤出血,形成颈部血肿;如两侧穿刺均形成血肿,可压迫气管造成上呼吸道梗阻。 ??? 4.严重损伤颈总动脉或锁骨下动脉可造成纵隔血肿、心包填塞。 ??? 5.损伤左侧胸导管,造成乳糜胸。 ??? 6.操作过程或导管接头脱落造成空气栓塞、肺梗塞。 ??? 7.血栓形成,上肢静脉回流受阻。 ??? 8.导管置入过深,进入右房或右室,引起心律紊乱。 ??? 9.全身及局部感染,特别是经导管输入营养液更易发生,严重者可发展为败血症。 ??? 【 导管的管理及并发症预防 】 ??? 1.置管时的操作及对导管的护理应遵守无菌操作原则。 ??? 2.插管成功后常规拍胸部X光片以除外血、气胸等并发症,并明确导管的位置,发现问题应及时处理。 ??? 3.颈部双侧血肿者应注意病人的呼吸情况,必要时建\",\"siteName\":\"原创力文档\",\"siteIcon\":\"https://th.bochaai.com/favicon?domain_url=https://max.book118.com/html/2016/0815/51480736.shtm\",\"datePublished\":\"2016-08-15T10:28:51+08:00\",\"dateLastCrawled\":\"2016-08-15T10:28:51Z\",\"cachedPageUrl\":null,\"language\":null,\"isFamilyFriendly\":null,\"isNavigational\":null},{\"id\":\"https://api.bochaai.com/v1/#WebPages.3\",\"name\":\"根管治疗失败的临床处理 - 豆丁网\",\"url\":\"https://www.docin.com/p-706116213.html\",\"displayUrl\":\"https://www.docin.com/p-706116213.html\",\"snippet\":\"根管治疗失败的临床处理临床,处理,失败,治疗失败的,管治疗失败,根管治疗,根管治疗术 文档格式: .doc 文档大小: 24.5K 文档页数: 4 页 顶 /踩数: 收藏人数: 评论次数: 文档热度:\",\"summary\":\"根管治疗失败的临床处理临床,处理,失败,治疗失败的,管治疗失败,根管治疗,根管治疗术 文档格式: .doc 文档大小: 24.5K 文档页数: 4 页 顶 /踩数: 收藏人数: 评论次数: 文档热度: 文档分类: 文档标签: 系统标签: 根管治疗失败的临床处理(730000)??????1998?0?1,????????18???8,7?11:2??6?FC?2?????C?7???6??7???8?13??,??19??,????25????67??,????9??,?2??25???721:1?1???(????1???(?0.5???7?731:1????,3%???1?6??)?1?????2,????3??5???7?3???6?1?1???7?1???2,4????????8??,?????C?2??,?1???????3???6??F?3???8,C?741:8??7?2,?8?0?1?2,??????2????1???8?C???8?7????)?1?(?(???2,?????C?2?8??,???7?????????14??,????6??,????2???7?????????,??4??,????3???7?2??,????1???7???2???7???,??22??(65%10??(30%),????2??(4%)?7????.???7?529000)??1??,???1?711:?,??25??71?37?21??,????16???7?4?????6,????????4??5mm?4?2????)?721:2,0.9%???1?2??3???C??,???m?C?0?1,76???2?C??,?????C?731:6??7?2??4?2?????(???2?\",\"siteName\":\"豆丁网\",\"siteIcon\":\"https://th.bochaai.com/favicon?domain_url=https://www.docin.com/p-706116213.html\",\"datePublished\":\"2013-09-29T21:50:16+08:00\",\"dateLastCrawled\":\"2013-09-29T21:50:16Z\",\"cachedPageUrl\":null,\"language\":null,\"isFamilyFriendly\":null,\"isNavigational\":null},{\"id\":\"https://api.bochaai.com/v1/#WebPages.4\",\"name\":\"各种临床管道护理_临床管道护理Page *Page *1、ppt下载_爱问共享资料\",\"url\":\"http://ishare.iask.sina.com.cn/f/brSuRe2yDNv.html\",\"displayUrl\":\"http://ishare.iask.sina.com.cn/f/brSuRe2yDNv.html\",\"snippet\":\"临床管道护理Page*Page*、常见管道分类供给性管道排出性管道监测性管道综合性管道Page*供给性管道是指通过管道把氧气、水分或药液补充到体内。如:静脉输液管道、氧气管、鼻饲管、深静脉置管等\",\"summary\":\"临床管道护理Page*Page*、常见管道分类供给性管道排出性管道监测性管道综合性管道Page*供给性管道是指通过管道把氧气、水分或药液补充到体内。如:静脉输液管道、氧气管、鼻饲管、深静脉置管等。在危重病人抢救时这些管道被称为“生命管”。如:深静脉置管由于它保留时间长、输液种类广泛、导管弹性好以及能在短时间内建立安全、迅速、可靠的血管通路所以在临床输血、补液、完全胃肠外营养(TPN)、中心静脉压(CVP)监测、危重患者抢救等方面被广泛应用。Page*排出性管道是指通过专用性管道来引流出体内的气体和液体等,常作为治疗和判断预后的指标。如:胃肠减压管、胸腔闭式引流管、留置尿管、各类外科手术引流管等。Page*监测性管道是指放置在体内的观察哨和监护站监测病情变化的管道。如:上腔静脉导管、有创动脉置管等。例如:上腔静脉导管不仅可快速补充液体还可用来测量中心静脉压表明右心前负荷对指导补液和调节输液滴速有重要的意义。Page*综合性管道是指具有供给性、排出性和监测性功能.在特定情况下发挥特定的功能。如:胃管有三重作用:在昏迷或下颌骨折时,可作为鼻饲管喂饲在胃肠手术后,可作为胃肠减压管吸出胃肠内的气体和液体减轻病人的腹胀、腹痛等不适当上消化道出血时,胃管可监测引流液量、性质和颜色可判断出血的速度和量。Page*常见管道的护理胆道引流管(T管)胸腔闭式引流管鼻胃肠减压管导尿管中心静脉导管(PICC)脑室引流管腹腔造瘘管Page*导管护理风险识别高危导管:气管插管、气管切开套管、T管、脑室引流管、胸腔引流管、动脉留置针、透析管、漂浮导管、心包引流管尿道术后的导尿管等中危导管:三腔二囊管、各类造瘘管、腹腔引流管低危导管:导尿管、普通胆肠反流质Page*一般护理一般护理严格无菌操作预防感染:细菌感染后可沿引流管向腹内深部迁移并生长繁殖造成继发感染疼痛的护理:应与患者进行沟通分清\",\"siteName\":\"爱问知识人\",\"siteIcon\":\"https://th.bochaai.com/favicon?domain_url=http://ishare.iask.sina.com.cn/f/brSuRe2yDNv.html\",\"datePublished\":\"2019-05-24T16:08:33+08:00\",\"dateLastCrawled\":\"2019-05-24T16:08:33Z\",\"cachedPageUrl\":null,\"language\":null,\"isFamilyFriendly\":null,\"isNavigational\":null},{\"id\":\"https://api.bochaai.com/v1/#WebPages.5\",\"name\":\"临床护理路径在中线导管护理中的应用探究-论文-万方医学网\",\"url\":\"http://med.wanfangdata.com.cn/Paper/Detail/PeriodicalPaper_jkbd001202114139\",\"displayUrl\":\"http://med.wanfangdata.com.cn/Paper/Detail/PeriodicalPaper_jkbd001202114139\",\"snippet\":\":分析临床护理路径在中线导管护理中的应用效果.方法:从本科室中择取80例中线导管置管患者,共同参与摸球确定分组(1-80号),被划分到对照组的患者(奇数球)均接受常规中线导管护理,被划分到观察组的患者\",\"summary\":\":分析临床护理路径在中线导管护理中的应用效果.方法:从本科室中择取80例中线导管置管患者,共同参与摸球确定分组(1-80号),被划分到对照组的患者(奇数球)均接受常规中线导管护理,被划分到观察组的患者(偶数球)均接受临床护理路径,分析相关结果.结果:观察组护理满意度为100%且并发症(过敏、导管感染、导管脱落)发生率为2.5%,均优于对照组(P<0.05).结论:临床护理路径可提升中线导管置管患者的护理满意度以及并发症发生率,深受护理人员的青睐和患者的信任.\",\"siteName\":\"万方医学网\",\"siteIcon\":\"https://th.bochaai.com/favicon?domain_url=http://med.wanfangdata.com.cn/Paper/Detail/PeriodicalPaper_jkbd001202114139\",\"datePublished\":\"2021-06-11T22:33:58+08:00\",\"dateLastCrawled\":\"2021-06-11T22:33:58Z\",\"cachedPageUrl\":null,\"language\":null,\"isFamilyFriendly\":null,\"isNavigational\":null},{\"id\":\"https://api.bochaai.com/v1/#WebPages.6\",\"name\":\"临床管道护理.ppt_咨信网zixin.com.cn\",\"url\":\"https://www.zixin.com.cn/doc/1889370.html\",\"displayUrl\":\"https://www.zixin.com.cn/doc/1889370.html\",\"snippet\":\"1、 临床管道护理Page 2Page 31 1、常见管道分类常见管道分类1.1 供给性管道 1.2 排出性管道 1.3 监测性管道 1.4 综合性管道Page 41.1 供给性管道n是指通过管道把氧\",\"summary\":\"1、 临床管道护理Page 2Page 31 1、常见管道分类常见管道分类1.1 供给性管道 1.2 排出性管道 1.3 监测性管道 1.4 综合性管道Page 41.1 供给性管道n是指通过管道把氧气、水分或药液补充到体内。n在危重病人抢救时,这些管道被称为在危重病人抢救时,这些管道被称为“生命管生命管”。n如:深静脉置管如:深静脉置管 由于它保留时间长、输液种类广泛、导由于它保留时间长、输液种类广泛、导管弹性好,以及能在短时间内建立安全、迅速、可靠的血管弹性 2、好,以及能体,减轻病人的腹胀、腹痛等不适;n3.3.当上消化道出血时当上消化道出血时,胃管可监测引流液量、性质和胃管可监测引流液量、性质和颜色可判断出血的速度和量。Page 82.2.常见管道的护理常见管道的护理n胆道引流管胆道引流管(T(T管管)n胸腔闭式引流管胸腔闭式引流管n鼻胃肠减压管鼻胃肠减 5、压管n导尿管导尿管n中心静脉导管(中心静脉导管(PICCPICC)n脑室引流管脑室引流管n腹腔造瘘管腹殖,造成继发感染l 疼痛的护理:应与患者进行沟通,分清是伤口疼痛疼痛的护理:应与患者进行沟通,分清是伤口疼痛 还是置管部位疼痛,针对不同的原因进行处理:如还是置管部位疼痛,针对不同的原因进行处理:如 管子缝于皮肤的线太紧,报告医生,可拆除少许缝管子缝于皮肤的线太紧,报告医生,可拆除少许缝 线;如连接的管子重力牵拉致疼痛,可用胶布把管线;\",\"siteName\":\"咨信网\",\"siteIcon\":\"https://th.bochaai.com/favicon?domain_url=https://www.zixin.com.cn/doc/1889370.html\",\"datePublished\":\"2024-05-11T09:02:56+08:00\",\"dateLastCrawled\":\"2024-05-11T09:02:56Z\",\"cachedPageUrl\":null,\"language\":null,\"isFamilyFriendly\":null,\"isNavigational\":null},{\"id\":\"https://api.bochaai.com/v1/#WebPages.7\",\"name\":\"试压管段的长度:金属管道不宜大于()m;-刷刷题APP\",\"url\":\"https://www.shuashuati.com/ti/62a7a442fbf84d7caefda22cbe09aed7a1.html\",\"displayUrl\":\"https://www.shuashuati.com/ti/62a7a442fbf84d7caefda22cbe09aed7a1.html\",\"snippet\":\"大学职业资格刷题搜题APP 下载APP 课程 题库模板 Word题库模板 Excel题库模板 PDF题库模板 医考护考模板 答案在末尾模板 创建题库 登录 创建自己的小题库 搜索 【单选题】 参考答案\",\"summary\":\"大学职业资格刷题搜题APP 下载APP 课程 题库模板 Word题库模板 Excel题库模板 PDF题库模板 医考护考模板 答案在末尾模板 创建题库 登录 创建自己的小题库 搜索 【单选题】 参考答案: 参考答案为B,正确答案为: 仅供参考 复制 纠错 举一反三 警告标志是提醒人们对周围环境引起注意,以避免可能发生危险的图形标志。其基本型式是正三角形边框。三角形边框及图形为黑色,衬底为黄色,如图所示。 A. 正确 B. 错误 A. 对合缝合 B. 内翻逢合 C. 外翻缝合 D. 张力缝合 E. 十字缝合 A. 内翻縫合 B. 外翻缝合 C. 结节缝合 D. 钢孔状缝合 E. 对合缝合 博美犬,4岁,1周来经常摩蹭和舔献肛部,临珍友现肛门部肿大,肛门下方两侧破溃,流脓性分泌物,触诊敏感。根据上述症状,错误的疗法是()。 A. 烧烙疗法 B. 手术治疗 C. 冲洗疗法 D. 缝合破溃口 E. 用抗生素治疗 马,2岁,右侧后胶经常突然不能伸展,行走呈三脚跳,经X线检查髌骨偏离滑车,需进行滑车成形术,滑车软骨剔除量应该是能容纳髌骨的()。 A. A. 0.9%生理盐水 B. 5%碘西 C. 3%双氧水 D. 2%煤動皂 E. 70%酒精 A. 指压式执刀法 B. 执笔式执刀法 C. 反挑式执刀法 D. 全握式执刀法 E. 其他 A. 局麻 B. 表面 C. 浸润 D. 传导 E. 脊髓 A. 腰、荐椎 B. 第一、第二尾椎之间 C. 第一、第二胸椎之间 D. 第一、第二尾荐之间 E. 胸、腰、荐椎 A. 第I期 B. 第II期 C. 第III期 D. 第IV期 E. 第V期 A. 第I期 B. 第II期 C. 第III期 D. 第IV期 E. 第V期 A. 生理盐水 B. 复方生理盐水 C. 葡萄糖溶液 D. 维生素C溶液 E. 碳酸氢钠溶液 A. 锐性分离 B. 钝性分离 C.\",\"siteName\":\"刷刷题\",\"siteIcon\":\"https://th.bochaai.com/favicon?domain_url=https://www.shuashuati.com/ti/62a7a442fbf84d7caefda22cbe09aed7a1.html\",\"datePublished\":\"2024-05-26T10:31:41+08:00\",\"dateLastCrawled\":\"2024-05-26T10:31:41Z\",\"cachedPageUrl\":null,\"language\":null,\"isFamilyFriendly\":null,\"isNavigational\":null}],\"someResultsRemoved\":true},\"images\":{\"id\":null,\"readLink\":null,\"webSearchUrl\":null,\"value\":[{\"webSearchUrl\":null,\"name\":null,\"thumbnailUrl\":\"https://view-cache.book118.com/view14/M00/15/04/wKh2D1_a1l-ACNuoAACPWq81cb4654.png\",\"datePublished\":null,\"contentUrl\":\"https://view-cache.book118.com/view14/M00/15/04/wKh2D1_a1l-ACNuoAACPWq81cb4654.png\",\"hostPageUrl\":\"https://max.book118.com/html/2016/0815/51480736.shtm\",\"contentSize\":null,\"encodingFormat\":null,\"hostPageDisplayUrl\":\"https://max.book118.com/html/2016/0815/51480736.shtm\",\"width\":0,\"height\":0,\"thumbnail\":null}],\"isFamilyFriendly\":null},\"videos\":null}}"
+        }
+      },
+      {
+        "ts": "2026-02-15T09:07:46.269Z",
+        "duration_ms": 1419,
+        "request": {
+          "url": "https://datacenter.aminer.cn/gateway/open_platform/api/paper/qa/search",
+          "method": "POST",
+          "headers": {
+            "Authorization": "Bearer ***",
+            "Content-Type": "application/json;charset=utf-8"
+          },
+          "body": "{\"size\":8,\"offset\":0,\"use_topic\":false,\"query\":\"???? clinical trial pipeline\"}"
+        },
+        "response": {
+          "status": 200,
+          "ok": true,
+          "headers": {
+            "connection": "keep-alive",
+            "content-length": "94",
+            "content-type": "application/json; charset=utf-8",
+            "date": "Sun, 15 Feb 2026 09:07:47 GMT",
+            "logid": "39hRlTIMt7Z0wuSiz3BwkllDKGa",
+            "strict-transport-security": "max-age=31536000; includeSubDomains;"
+          },
+          "body": "{\"code\":403,\"success\":true,\"msg\":\"no data\",\"data\":null,\"log_id\":\"39hRlTIMt7Z0wuSiz3BwkllDKGa\"}"
+        }
+      },
+      {
+        "ts": "2026-02-15T09:07:47.190Z",
+        "duration_ms": 921,
+        "request": {
+          "url": "https://datacenter.aminer.cn/gateway/open_platform/api/paper/qa/search",
+          "method": "POST",
+          "headers": {
+            "Authorization": "Bearer ***",
+            "Content-Type": "application/json;charset=utf-8"
+          },
+          "body": "{\"size\":8,\"offset\":0,\"use_topic\":false,\"query\":\"???? pipeline\"}"
+        },
+        "response": {
+          "status": 200,
+          "ok": true,
+          "headers": {
+            "connection": "keep-alive",
+            "content-length": "94",
+            "content-type": "application/json; charset=utf-8",
+            "date": "Sun, 15 Feb 2026 09:07:48 GMT",
+            "logid": "39hRlcMws7pbacu8iybWLTL4B4F",
+            "strict-transport-security": "max-age=31536000; includeSubDomains;"
+          },
+          "body": "{\"code\":403,\"success\":true,\"msg\":\"no data\",\"data\":null,\"log_id\":\"39hRlcMws7pbacu8iybWLTL4B4F\"}"
+        }
+      },
+      {
+        "ts": "2026-02-15T09:07:47.804Z",
+        "duration_ms": 613,
+        "request": {
+          "url": "https://datacenter.aminer.cn/gateway/open_platform/api/paper/qa/search",
+          "method": "POST",
+          "headers": {
+            "Authorization": "Bearer ***",
+            "Content-Type": "application/json;charset=utf-8"
+          },
+          "body": "{\"size\":8,\"offset\":0,\"use_topic\":false,\"query\":\"????\"}"
+        },
+        "response": {
+          "status": 200,
+          "ok": true,
+          "headers": {
+            "connection": "keep-alive",
+            "content-length": "94",
+            "content-type": "application/json; charset=utf-8",
+            "date": "Sun, 15 Feb 2026 09:07:48 GMT",
+            "logid": "39hRlmN4laVOBjqaYHomAegpAFv",
+            "strict-transport-security": "max-age=31536000; includeSubDomains;"
+          },
+          "body": "{\"code\":200,\"success\":true,\"msg\":\"no data\",\"data\":null,\"log_id\":\"39hRlmN4laVOBjqaYHomAegpAFv\"}"
+        }
+      },
+      {
+        "ts": "2026-02-15T09:07:48.272Z",
+        "duration_ms": 3397,
+        "request": {
+          "url": "https://clinicaltrials.gov/api/v2/studies?query.term=%3F%3F%3F%3F&pageSize=8",
+          "method": "GET",
+          "headers": {}
+        },
+        "response": {
+          "status": 200,
+          "ok": true,
+          "headers": {
+            "alt-svc": "clear",
+            "content-encoding": "gzip",
+            "content-type": "application/json",
+            "date": "Sun, 15 Feb 2026 09:07:49 GMT",
+            "etag": "\"0/0.34.1/mlks0auo\"",
+            "server": "istio-envoy",
+            "set-cookie": "ncbi_sid=800CB77F44F62B00_F410SID; Max-Age=31536000; Domain=clinicaltrials.gov; Path=/; $x-enc=URI_ENCODING",
+            "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+            "transfer-encoding": "chunked",
+            "via": "1.1 google",
+            "x-envoy-upstream-service-time": "7",
+            "x-frame-options": "SAMEORIGIN",
+            "x-ua-compatible": "IE=Edge",
+            "x-xss-protection": "1; mode=block"
+          },
+          "body": "{\"studies\":[\n\n]}"
+        }
+      },
+      {
+        "ts": "2026-02-15T09:07:55.496Z",
+        "duration_ms": 10646,
+        "request": {
+          "url": "https://en.wikipedia.org/api/rest_v1/page/summary/%3F%3F%3F%3F",
+          "method": "GET",
+          "headers": {}
+        },
+        "error": {
+          "message": "fetch failed"
+        }
+      }
+    ]
+  },
+  "model_phase": {
+    "providers": [
+      "302_wisediag",
+      "302_baichuan_med",
+      "qwen",
+      "rule_based"
+    ],
+    "results": [
+      {
+        "provider": "302_wisediag",
+        "status": "success",
+        "confidence": 0.7,
+        "preview": {
+          "provider": "302_wisediag",
+          "model": "zzkj-think",
+          "endpoint": "https://api.302.ai/v1/chat/completions",
+          "system_prompt": "You extract biotech valuation-relevant structured data. Return strict JSON only.",
+          "user_prompt": "{\"task\":\"Build company analysis draft for valuation prefill.\",\"company_name\":\"????\",\"output_schema\":{\"company_name\":\"string\",\"summary\":\"string\",\"financials\":{\"cash_equivalents\":\"number\",\"total_debt\":\"number\",\"shares_outstanding\":\"number\"},\"platform\":{\"value\":\"number\",\"description\":\"string\",\"valuation_method\":\"string?\",\"reference_range\":\"string?\"},\"pipelines\":[{\"name\":\"string\",\"indications\":[{\"name\":\"string\",\"phase\":\"Preclinical|Phase 1|Phase 2|Phase 3|NDA|Marketed\",\"params\":{\"target_patients\":\"number?\",\"price_per_patient\":\"number?\",\"peak_market_share\":\"number?\",\"pos_p1\":\"number?\",\"pos_p2\":\"number?\",\"pos_p3\":\"number?\",\"pos_nda\":\"number?\",\"cost_p1\":\"number?\",\"cost_p2\":\"number?\",\"cost_p3\":\"number?\",\"cost_nda\":\"number?\"},\"ai_analysis\":{\"summary\":\"string\",\"confidence\":\"0-1 number\",\"source\":\"string\",\"reasoning\":\"string\"}}]}]},\"constraints\":[\"Only use provided sources.\",\"If unknown, set numeric fields to 0 and explain uncertainty in ai_analysis.reasoning.\",\"Return JSON object, no markdown.\"],\"sources\":[{\"title\":\"AMiner paper QA search: ????\",\"provider\":\"aminer_paper_qa\",\"source\":\"aminer:paper_qa_search\",\"source_type\":\"paper\",\"content\":\"Query: ????\\nReturned: 0\"},{\"title\":\"???? analysis task context\",\"source\":\"internal://analysis/context\",\"source_type\":\"other\",\"content\":\"Company selected: ????. Materials collected: 1.\"}]}",
+          "source_list": [
+            {
+              "title": "AMiner paper QA search: ????",
+              "provider": "aminer_paper_qa",
+              "source_ref": "aminer:paper_qa_search",
+              "source_type": "paper",
+              "content_preview": "Query: ????\nReturned: 0"
+            },
+            {
+              "title": "???? analysis task context",
+              "source_ref": "internal://analysis/context",
+              "source_type": "other",
+              "content_preview": "Company selected: ????. Materials collected: 1."
+            }
+          ]
+        },
+        "extraction": {
+          "provider": "302_wisediag",
+          "confidence": 0.7,
+          "draft": {
+            "company_name": "????",
+            "summary": "No summary available due to lack of specific company information.",
+            "financials": {
+              "cash-equivalents": 0,
+              "total-debt": 0,
+              "shares-outstanding": 0
+            },
+            "platform": {
+              "value": 0,
+              "description": "Platform details not specified.",
+              "valuation-method": null,
+              "reference-range": null
+            },
+            "pipelines": []
+          },
+          "reasoning": "OpenAI-compatible extraction from collected sources."
+        }
+      },
+      {
+        "provider": "302_baichuan_med",
+        "status": "success",
+        "confidence": 0.68,
+        "preview": {
+          "provider": "302_baichuan_med",
+          "model": "Baichuan-M2-Plus",
+          "endpoint": "https://api.302.ai/v1/chat/completions",
+          "system_prompt": "You extract biotech valuation-relevant structured data. Return strict JSON only.",
+          "user_prompt": "{\"task\":\"Build company analysis draft for valuation prefill.\",\"company_name\":\"????\",\"output_schema\":{\"company_name\":\"string\",\"summary\":\"string\",\"financials\":{\"cash_equivalents\":\"number\",\"total_debt\":\"number\",\"shares_outstanding\":\"number\"},\"platform\":{\"value\":\"number\",\"description\":\"string\",\"valuation_method\":\"string?\",\"reference_range\":\"string?\"},\"pipelines\":[{\"name\":\"string\",\"indications\":[{\"name\":\"string\",\"phase\":\"Preclinical|Phase 1|Phase 2|Phase 3|NDA|Marketed\",\"params\":{\"target_patients\":\"number?\",\"price_per_patient\":\"number?\",\"peak_market_share\":\"number?\",\"pos_p1\":\"number?\",\"pos_p2\":\"number?\",\"pos_p3\":\"number?\",\"pos_nda\":\"number?\",\"cost_p1\":\"number?\",\"cost_p2\":\"number?\",\"cost_p3\":\"number?\",\"cost_nda\":\"number?\"},\"ai_analysis\":{\"summary\":\"string\",\"confidence\":\"0-1 number\",\"source\":\"string\",\"reasoning\":\"string\"}}]}]},\"constraints\":[\"Only use provided sources.\",\"If unknown, set numeric fields to 0 and explain uncertainty in ai_analysis.reasoning.\",\"Return JSON object, no markdown.\"],\"sources\":[{\"title\":\"AMiner paper QA search: ????\",\"provider\":\"aminer_paper_qa\",\"source\":\"aminer:paper_qa_search\",\"source_type\":\"paper\",\"content\":\"Query: ????\\nReturned: 0\"},{\"title\":\"???? analysis task context\",\"source\":\"internal://analysis/context\",\"source_type\":\"other\",\"content\":\"Company selected: ????. Materials collected: 1.\"}]}",
+          "source_list": [
+            {
+              "title": "AMiner paper QA search: ????",
+              "provider": "aminer_paper_qa",
+              "source_ref": "aminer:paper_qa_search",
+              "source_type": "paper",
+              "content_preview": "Query: ????\nReturned: 0"
+            },
+            {
+              "title": "???? analysis task context",
+              "source_ref": "internal://analysis/context",
+              "source_type": "other",
+              "content_preview": "Company selected: ????. Materials collected: 1."
+            }
+          ]
+        },
+        "extraction": {
+          "provider": "302_baichuan_med",
+          "confidence": 0.68,
+          "draft": {
+            "company_name": "????",
+            "summary": "No specific information available about the company. Insufficient data to generate a meaningful summary for valuation purposes.",
+            "financials": {
+              "cash_equivalents": 0,
+              "total_debt": 0,
+              "shares_outstanding": 0
+            },
+            "platform": {
+              "value": 0,
+              "description": "No platform information provided or identifiable from sources.",
+              "valuation_method": null,
+              "reference_range": null
+            },
+            "pipelines": []
+          },
+          "reasoning": "OpenAI-compatible extraction from collected sources."
+        }
+      },
+      {
+        "provider": "qwen",
+        "status": "success",
+        "confidence": 0.73,
+        "preview": {
+          "provider": "qwen",
+          "model": "qwen3-max",
+          "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+          "system_prompt": "You extract biotech valuation-relevant structured data. Return strict JSON only.",
+          "user_prompt": "{\"task\":\"Build company analysis draft for valuation prefill.\",\"company_name\":\"????\",\"output_schema\":{\"company_name\":\"string\",\"summary\":\"string\",\"financials\":{\"cash_equivalents\":\"number\",\"total_debt\":\"number\",\"shares_outstanding\":\"number\"},\"platform\":{\"value\":\"number\",\"description\":\"string\",\"valuation_method\":\"string?\",\"reference_range\":\"string?\"},\"pipelines\":[{\"name\":\"string\",\"indications\":[{\"name\":\"string\",\"phase\":\"Preclinical|Phase 1|Phase 2|Phase 3|NDA|Marketed\",\"params\":{\"target_patients\":\"number?\",\"price_per_patient\":\"number?\",\"peak_market_share\":\"number?\",\"pos_p1\":\"number?\",\"pos_p2\":\"number?\",\"pos_p3\":\"number?\",\"pos_nda\":\"number?\",\"cost_p1\":\"number?\",\"cost_p2\":\"number?\",\"cost_p3\":\"number?\",\"cost_nda\":\"number?\"},\"ai_analysis\":{\"summary\":\"string\",\"confidence\":\"0-1 number\",\"source\":\"string\",\"reasoning\":\"string\"}}]}]},\"constraints\":[\"Only use provided sources.\",\"If unknown, set numeric fields to 0 and explain uncertainty in ai_analysis.reasoning.\",\"Return JSON object, no markdown.\"],\"sources\":[{\"title\":\"AMiner paper QA search: ????\",\"provider\":\"aminer_paper_qa\",\"source\":\"aminer:paper_qa_search\",\"source_type\":\"paper\",\"content\":\"Query: ????\\nReturned: 0\"},{\"title\":\"???? analysis task context\",\"source\":\"internal://analysis/context\",\"source_type\":\"other\",\"content\":\"Company selected: ????. Materials collected: 1.\"}]}",
+          "source_list": [
+            {
+              "title": "AMiner paper QA search: ????",
+              "provider": "aminer_paper_qa",
+              "source_ref": "aminer:paper_qa_search",
+              "source_type": "paper",
+              "content_preview": "Query: ????\nReturned: 0"
+            },
+            {
+              "title": "???? analysis task context",
+              "source_ref": "internal://analysis/context",
+              "source_type": "other",
+              "content_preview": "Company selected: ????. Materials collected: 1."
+            }
+          ]
+        },
+        "extraction": {
+          "provider": "qwen",
+          "confidence": 0.73,
+          "draft": {
+            "company_name": "????",
+            "summary": "Insufficient data available to generate a meaningful company summary. The provided sources contain no substantive information about the company's operations, technology, or market position.",
+            "financials": {
+              "cash_equivalents": 0,
+              "total_debt": 0,
+              "shares_outstanding": 0
+            },
+            "platform": {
+              "value": 0,
+              "description": "No platform details could be identified from the provided sources.",
+              "valuation_method": null,
+              "reference_range": null
+            },
+            "pipelines": []
+          },
+          "reasoning": "OpenAI-compatible extraction from collected sources."
+        }
+      },
+      {
+        "provider": "rule_based",
+        "status": "success",
+        "confidence": 0.55,
+        "preview": {
+          "provider": "rule_based",
+          "model": "deterministic-template",
+          "endpoint": "internal://rule_based",
+          "system_prompt": "Deterministic fallback (no external LLM request).",
+          "user_prompt": "{\"task\":\"rule_based_default_draft\",\"company_name\":\"????\",\"source_count\":2}",
+          "source_list": [
+            {
+              "title": "AMiner paper QA search: ????",
+              "provider": "aminer_paper_qa",
+              "source_ref": "aminer:paper_qa_search",
+              "source_type": "paper",
+              "content_preview": "Query: ????\nReturned: 0"
+            },
+            {
+              "title": "???? analysis task context",
+              "source_ref": "internal://analysis/context",
+              "source_type": "other",
+              "content_preview": "Company selected: ????. Materials collected: 1."
+            }
+          ]
+        },
+        "extraction": {
+          "provider": "rule_based",
+          "confidence": 0.55,
+          "draft": {
+            "company_name": "????",
+            "summary": "Generated from 2 public sources.",
+            "financials": {
+              "cash_equivalents": 0,
+              "total_debt": 0,
+              "shares_outstanding": 0
+            },
+            "platform": {
+              "value": 0,
+              "description": "No platform details available from current sources."
+            },
+            "pipelines": [
+              {
+                "name": "Lead Asset",
+                "indications": [
+                  {
+                    "name": "Rheumatoid Arthritis",
+                    "phase": "Phase 2",
+                    "params": {
+                      "pos_p1": 0.6,
+                      "pos_p2": 0.4,
+                      "pos_p3": 0.6,
+                      "pos_nda": 0.9
+                    },
+                    "ai_analysis": {
+                      "summary": "Generated from 2 public sources.",
+                      "confidence": 0.35,
+                      "source": "rule_based",
+                      "reasoning": "Insufficient structured source data; generated conservative defaults."
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "reasoning": "Deterministic extraction fallback."
+        }
+      }
+    ],
+    "raw_fetch_traces": [
+      {
+        "ts": "2026-02-15T09:08:07.547Z",
+        "duration_ms": 12050,
+        "request": {
+          "url": "https://api.302.ai/v1/chat/completions",
+          "method": "POST",
+          "headers": {
+            "Authorization": "Bearer ***",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"model\":\"zzkj-think\",\"messages\":[{\"role\":\"system\",\"content\":\"You extract biotech valuation-relevant structured data. Return strict JSON only.\"},{\"role\":\"user\",\"content\":\"{\\\"task\\\":\\\"Build company analysis draft for valuation prefill.\\\",\\\"company_name\\\":\\\"????\\\",\\\"output_schema\\\":{\\\"company_name\\\":\\\"string\\\",\\\"summary\\\":\\\"string\\\",\\\"financials\\\":{\\\"cash_equivalents\\\":\\\"number\\\",\\\"total_debt\\\":\\\"number\\\",\\\"shares_outstanding\\\":\\\"number\\\"},\\\"platform\\\":{\\\"value\\\":\\\"number\\\",\\\"description\\\":\\\"string\\\",\\\"valuation_method\\\":\\\"string?\\\",\\\"reference_range\\\":\\\"string?\\\"},\\\"pipelines\\\":[{\\\"name\\\":\\\"string\\\",\\\"indications\\\":[{\\\"name\\\":\\\"string\\\",\\\"phase\\\":\\\"Preclinical|Phase 1|Phase 2|Phase 3|NDA|Marketed\\\",\\\"params\\\":{\\\"target_patients\\\":\\\"number?\\\",\\\"price_per_patient\\\":\\\"number?\\\",\\\"peak_market_share\\\":\\\"number?\\\",\\\"pos_p1\\\":\\\"number?\\\",\\\"pos_p2\\\":\\\"number?\\\",\\\"pos_p3\\\":\\\"number?\\\",\\\"pos_nda\\\":\\\"number?\\\",\\\"cost_p1\\\":\\\"number?\\\",\\\"cost_p2\\\":\\\"number?\\\",\\\"cost_p3\\\":\\\"number?\\\",\\\"cost_nda\\\":\\\"number?\\\"},\\\"ai_analysis\\\":{\\\"summary\\\":\\\"string\\\",\\\"confidence\\\":\\\"0-1 number\\\",\\\"source\\\":\\\"string\\\",\\\"reasoning\\\":\\\"string\\\"}}]}]},\\\"constraints\\\":[\\\"Only use provided sources.\\\",\\\"If unknown, set numeric fields to 0 and explain uncertainty in ai_analysis.reasoning.\\\",\\\"Return JSON object, no markdown.\\\"],\\\"sources\\\":[{\\\"title\\\":\\\"AMiner paper QA search: ????\\\",\\\"provider\\\":\\\"aminer_paper_qa\\\",\\\"source\\\":\\\"aminer:paper_qa_search\\\",\\\"source_type\\\":\\\"paper\\\",\\\"content\\\":\\\"Query: ????\\\\nReturned: 0\\\"},{\\\"title\\\":\\\"???? analysis task context\\\",\\\"source\\\":\\\"internal://analysis/context\\\",\\\"source_type\\\":\\\"other\\\",\\\"content\\\":\\\"Company selected: ????. Materials collected: 1.\\\"}]}\"}]}"
+        },
+        "response": {
+          "status": 200,
+          "ok": true,
+          "headers": {
+            "access-control-allow-credentials": "true",
+            "access-control-allow-headers": "*",
+            "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
+            "access-control-allow-origin": "*",
+            "access-control-expose-headers": "*",
+            "alt-svc": "h3=\":8443\"; ma=2592000",
+            "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+            "content-encoding": "gzip",
+            "content-length": "1218",
+            "content-security-policy": "form-action 'self'; report-uri /report; report-to csp-violation-report",
+            "content-type": "application/json",
+            "date": "Sun, 15 Feb 2026 09:08:08 GMT",
+            "expires": "0",
+            "pragma": "no-cache",
+            "referrer-policy": "no-referrer",
+            "request-id": "c297ea77-2ecd-4a48-95d6-c58988c579da",
+            "server": "nginx",
+            "strict-transport-security": "max-age=31536000 ; includeSubDomains",
+            "vary": "Accept-Encoding, Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+            "x-content-type-options": "nosniff",
+            "x-traceid-header": "69918cf2e4b01d3bc16898e1",
+            "x-xss-protection": "1; mode=block"
+          },
+          "body": "{\"created\":1771146488,\"usage\":{\"completion_tokens\":6,\"prompt_tokens\":1415,\"total_tokens\":1421},\"model\":\"zzkj-think\",\"id\":\"cmpl-SP1008892525769859072\",\"choices\":[{\"finishReason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"```thinking\\nHmm... I've been given a task that involves building a company analysis draft for valuation purposes using some kind of template or schema. The input is mostly placeholders like \\\"????\\\", which means the actual details are missing.\\n\\nLet me break down what's needed:\\n\\nThe output should be a JSON structure with these main parts:\\n- Company name (which is currently \\\"????\\\")\\n- Summary about the company\\n- Financial information including cash equivalents, total debt, shares outstanding\\n- Platform info such as value, description, maybe valuation method and reference range\\n- Pipelines - an array of pipeline items each having:\\n  * Name\\n  * Indications list where each indication has phase, patient targets, pricing etc.\\n  \\nThere are constraints too:\\n* Only use provided sources\\n* If something is unknown, put it as zero but explain why in AI analysis reasoning\\n* Output must be plain JSON without any markdown formatting\\n\\nAnd there are two sources listed:\\n1. A query from AMine Paper QA Search returning nothing (\\\"0\\\" results)\\n2. Some internal analysis context mentioning materials were collected\\n\\nThis seems quite incomplete since most key pieces of information are just placeholders. Without real data on financials, pipelines, platform specifics, how can we create meaningful content?\\n\\nMaybe this is meant to be a template or example showing what type of data would go into such an analysis if all the necessary inputs were available?\\n```\\n\\n{\\n    \\\"company_name\\\": \\\"????\\\",\\n    \\\"summary\\\": \\\"No summary available due to lack of specific company information.\\\",\\n    \\\"financials\\\": {\\n        \\\"cash-equivalents\\\": 0,\\n        \\\"total-debt\\\": 0,\\n        \\\"shares-outstanding\\\": 0\\n    },\\n    \\\"platform\\\": {\\n        \\\"value\\\": 0,\\n        \\\"description\\\": \\\"Platform details not specified.\\\",\\n        \\\"valuation-method\\\": null,\\n        \\\"reference-range\\\": null\\n    },\\n    \\\"pipelines\\\": []\\n}\"}}],\"object\":\"chat.completion\"}"
+        }
+      },
+      {
+        "ts": "2026-02-15T09:08:13.101Z",
+        "duration_ms": 5553,
+        "request": {
+          "url": "https://api.302.ai/v1/chat/completions",
+          "method": "POST",
+          "headers": {
+            "Authorization": "Bearer ***",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"model\":\"Baichuan-M2-Plus\",\"messages\":[{\"role\":\"user\",\"content\":\"You extract biotech valuation-relevant structured data. Return strict JSON only.\\n\\n{\\\"task\\\":\\\"Build company analysis draft for valuation prefill.\\\",\\\"company_name\\\":\\\"????\\\",\\\"output_schema\\\":{\\\"company_name\\\":\\\"string\\\",\\\"summary\\\":\\\"string\\\",\\\"financials\\\":{\\\"cash_equivalents\\\":\\\"number\\\",\\\"total_debt\\\":\\\"number\\\",\\\"shares_outstanding\\\":\\\"number\\\"},\\\"platform\\\":{\\\"value\\\":\\\"number\\\",\\\"description\\\":\\\"string\\\",\\\"valuation_method\\\":\\\"string?\\\",\\\"reference_range\\\":\\\"string?\\\"},\\\"pipelines\\\":[{\\\"name\\\":\\\"string\\\",\\\"indications\\\":[{\\\"name\\\":\\\"string\\\",\\\"phase\\\":\\\"Preclinical|Phase 1|Phase 2|Phase 3|NDA|Marketed\\\",\\\"params\\\":{\\\"target_patients\\\":\\\"number?\\\",\\\"price_per_patient\\\":\\\"number?\\\",\\\"peak_market_share\\\":\\\"number?\\\",\\\"pos_p1\\\":\\\"number?\\\",\\\"pos_p2\\\":\\\"number?\\\",\\\"pos_p3\\\":\\\"number?\\\",\\\"pos_nda\\\":\\\"number?\\\",\\\"cost_p1\\\":\\\"number?\\\",\\\"cost_p2\\\":\\\"number?\\\",\\\"cost_p3\\\":\\\"number?\\\",\\\"cost_nda\\\":\\\"number?\\\"},\\\"ai_analysis\\\":{\\\"summary\\\":\\\"string\\\",\\\"confidence\\\":\\\"0-1 number\\\",\\\"source\\\":\\\"string\\\",\\\"reasoning\\\":\\\"string\\\"}}]}]},\\\"constraints\\\":[\\\"Only use provided sources.\\\",\\\"If unknown, set numeric fields to 0 and explain uncertainty in ai_analysis.reasoning.\\\",\\\"Return JSON object, no markdown.\\\"],\\\"sources\\\":[{\\\"title\\\":\\\"AMiner paper QA search: ????\\\",\\\"provider\\\":\\\"aminer_paper_qa\\\",\\\"source\\\":\\\"aminer:paper_qa_search\\\",\\\"source_type\\\":\\\"paper\\\",\\\"content\\\":\\\"Query: ????\\\\nReturned: 0\\\"},{\\\"title\\\":\\\"???? analysis task context\\\",\\\"source\\\":\\\"internal://analysis/context\\\",\\\"source_type\\\":\\\"other\\\",\\\"content\\\":\\\"Company selected: ????. Materials collected: 1.\\\"}]}\"}]}"
+        },
+        "response": {
+          "status": 200,
+          "ok": true,
+          "headers": {
+            "access-control-allow-credentials": "true",
+            "access-control-allow-headers": "*",
+            "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
+            "access-control-allow-origin": "*",
+            "access-control-expose-headers": "*",
+            "alt-svc": "h3=\":8443\"; ma=2592000",
+            "content-length": "6288",
+            "content-type": "application/json;charset=UTF-8",
+            "date": "Sun, 15 Feb 2026 09:08:14 GMT",
+            "eagleeye-traceid": "361bdeafaf5745ef3e2ae5ac07dfce16",
+            "request-id": "a133c680-d307-460e-9e64-6630cc911c61",
+            "set-cookie": "acw_tc=276a34b617711464894953398e8190442d0c44ad8f6c9307ab4dd9c269459d;path=/;HttpOnly;Max-Age=1800",
+            "strict-transport-security": "max-age=15724800; includeSubDomains",
+            "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+            "x-bc-request-id": "46968ab9-faf9-4323-a6db-5c0168013546"
+          },
+          "body": "{\"id\":\"chatcmpl-M774185318563845\",\"object\":\"chat.completion\",\"created\":1771146494,\"model\":\"Baichuan-M2-Plus\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"company_name\\\": \\\"????\\\",\\n  \\\"summary\\\": \\\"No specific information available about the company. Insufficient data to generate a meaningful summary for valuation purposes.\\\",\\n  \\\"financials\\\": {\\n    \\\"cash_equivalents\\\": 0,\\n    \\\"total_debt\\\": 0,\\n    \\\"shares_outstanding\\\": 0\\n  },\\n  \\\"platform\\\": {\\n    \\\"value\\\": 0,\\n    \\\"description\\\": \\\"No platform information provided or identifiable from sources.\\\",\\n    \\\"valuation_method\\\": null,\\n    \\\"reference_range\\\": null\\n  },\\n  \\\"pipelines\\\": []\\n}\"},\"finish_reason\":\"stop\",\"thinking\":{\"status\":\"completed\",\"summary\":\"finished thinking\",\"steps\":[{\"kind\":\"reasoning\",\"status\":\"completed\",\"label\":\"理解问题\"},{\"kind\":\"searching\",\"status\":\"completed\",\"label\":\"搜索医学文献、指南、药品说明书等\"},{\"kind\":\"synthesizing\",\"status\":\"completed\",\"label\":\"整理相关信息\"}]},\"grounding\":{\"evidence\":[{\"ref_num\":1,\"id\":\"df16d9603076ed25c4a82260105ac550eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/40388610/\",\"title\":\"Framework to identify innovative sources of value creation from platform technologies\",\"title_zh\":\"从平台技术中识别创新价值创造来源的框架\",\"author\":\"Jones CH,Beitelshees M,Hill A,Griffiths D,Murphy M,Kapadia K,Dolsten M,True JM\",\"publication_info\":\"Proc Natl Acad Sci U S A. 2025 May 27;122(21):e2424665122.doi: 10.1073/pnas.2424665122.\",\"evidence_class\":\"Literature Review\"},{\"ref_num\":2,\"id\":\"df16d9603076ed25c4a82260105ac550eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/40388610/\",\"title\":\"Framework to identify innovative sources of value creation from platform technologies\",\"title_zh\":\"从平台技术中识别创新价值创造来源的框架\",\"author\":\"Jones CH,Beitelshees M,Hill A,Griffiths D,Murphy M,Kapadia K,Dolsten M,True JM\",\"publication_info\":\"Proc Natl Acad Sci U S A. 2025 May 27;122(21):e2424665122.doi: 10.1073/pnas.2424665122.\",\"evidence_class\":\"Literature Review\"},{\"ref_num\":3,\"id\":\"edcf07f02519449a952da67eb9efe7e7eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/35038054/\",\"title\":\"Value drivers of development stage biopharma companies\",\"title_zh\":\"发展阶段生物制药公司的价值驱动因素\",\"author\":\"Michaeli DT,Yagmur HB,Achmadeev T,Michaeli T\",\"publication_info\":\"Eur J Health Econ. 2022 Nov;23(8):1287-1296.doi: 10.1007/s10198-021-01427-5.\",\"evidence_class\":\"Other\"},{\"ref_num\":4,\"id\":\"df16d9603076ed25c4a82260105ac550eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/40388610/\",\"title\":\"Framework to identify innovative sources of value creation from platform technologies\",\"title_zh\":\"从平台技术中识别创新价值创造来源的框架\",\"author\":\"Jones CH,Beitelshees M,Hill A,Griffiths D,Murphy M,Kapadia K,Dolsten M,True JM\",\"publication_info\":\"Proc Natl Acad Sci U S A. 2025 May 27;122(21):e2424665122.doi: 10.1073/pnas.2424665122.\",\"evidence_class\":\"Literature Review\"},{\"ref_num\":5,\"id\":\"a0c7e9132af2c4c3cb8354adaa5c2a1ceaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/39240991/\",\"title\":\"Deals of a feather… Modelling latent classes in R&D collaboration data using finite mixture analysis\",\"author\":\"Neilson T,Byrnes J,Rohde N\",\"publication_info\":\"PLoS One. 2024 Sep 6;19(9):e0307116.doi: 10.1371/journal.pone.0307116.\",\"evidence_class\":\"Other\"},{\"ref_num\":6,\"id\":\"9007f227f4eeba24bca8cc51307dfe0feaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/15309760/\",\"title\":\"Valuation--what you need to know\",\"title_zh\":\"估值 -- 你需要知道的\",\"author\":\"Frei P,Leleux B\",\"publication_info\":\"Nat Biotechnol. 2004 Aug;22(8):1049-51.\",\"evidence_class\":\"Other\"},{\"ref_num\":7,\"id\":\"ac66743cf071de37fe2e5c443d658c18eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/11533634/\",\"title\":\"Putting a price on biotechnology\",\"title_zh\":\"为生物技术定价\",\"author\":\"Stewart JJ,Allison PN,Johnson RS\",\"publication_info\":\"Nat Biotechnol. 2001 Sep;19(9):813-7.doi: 10.1038/nbt0901-813.\",\"evidence_class\":\"Other\"},{\"ref_num\":8,\"id\":\"df16d9603076ed25c4a82260105ac550eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/40388610/\",\"title\":\"Framework to identify innovative sources of value creation from platform technologies\",\"title_zh\":\"从平台技术中识别创新价值创造来源的框架\",\"author\":\"Jones CH,Beitelshees M,Hill A,Griffiths D,Murphy M,Kapadia K,Dolsten M,True JM\",\"publication_info\":\"Proc Natl Acad Sci U S A. 2025 May 27;122(21):e2424665122.doi: 10.1073/pnas.2424665122.\",\"evidence_class\":\"Literature Review\"},{\"ref_num\":9,\"id\":\"cfc37a94e38cfc2895ed4c8eb632d7a4eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/25965753/\",\"title\":\"Biotech's wellspring--a survey of the health of the private sector in 2014\",\"title_zh\":\"生物技术的源泉 -- 2014年私营部门健康状况调查\",\"author\":\"Huggett B\",\"publication_info\":\"Nat Biotechnol. 2015 May;33(5):470-7.doi: 10.1038/nbt.3218.\",\"evidence_class\":\"Literature Review\"},{\"ref_num\":10,\"id\":\"edcf07f02519449a952da67eb9efe7e7eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/35038054/\",\"title\":\"Value drivers of development stage biopharma companies\",\"title_zh\":\"发展阶段生物制药公司的价值驱动因素\",\"author\":\"Michaeli DT,Yagmur HB,Achmadeev T,Michaeli T\",\"publication_info\":\"Eur J Health Econ. 2022 Nov;23(8):1287-1296.doi: 10.1007/s10198-021-01427-5.\",\"evidence_class\":\"Other\"},{\"ref_num\":11,\"id\":\"e988df3792a5a30d8e31d9791dc03f76eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/17040044/\",\"title\":\"Can science be a business? Lessons from biotech\",\"title_zh\":\"科学能成为一门生意吗？生物技术的教训\",\"author\":\"Pisano GP\",\"publication_info\":\"Harv Bus Rev. 2006 Oct;84(10):114-24, 150.\",\"evidence_class\":\"Other\"},{\"ref_num\":12,\"id\":\"66662dae498bedcee7372cc23bbcf1fceaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/15815665/\",\"title\":\"Getting real about valuations in biotech\",\"title_zh\":\"真正了解生物技术领域的估值\",\"author\":\"Villiger R,Bogdan B\",\"publication_info\":\"Nat Biotechnol. 2005 Apr;23(4):423-8.doi: 10.1038/nbt0405-423.\",\"evidence_class\":\"Other\"}]}}],\"usage\":{\"prompt_tokens\":87722,\"completion_tokens\":120,\"total_tokens\":87842,\"search_count\":9}}"
+        }
+      },
+      {
+        "ts": "2026-02-15T09:08:16.522Z",
+        "duration_ms": 3421,
+        "request": {
+          "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+          "method": "POST",
+          "headers": {
+            "Authorization": "Bearer ***",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"model\":\"qwen3-max\",\"messages\":[{\"role\":\"system\",\"content\":\"You extract biotech valuation-relevant structured data. Return strict JSON only.\"},{\"role\":\"user\",\"content\":\"{\\\"task\\\":\\\"Build company analysis draft for valuation prefill.\\\",\\\"company_name\\\":\\\"????\\\",\\\"output_schema\\\":{\\\"company_name\\\":\\\"string\\\",\\\"summary\\\":\\\"string\\\",\\\"financials\\\":{\\\"cash_equivalents\\\":\\\"number\\\",\\\"total_debt\\\":\\\"number\\\",\\\"shares_outstanding\\\":\\\"number\\\"},\\\"platform\\\":{\\\"value\\\":\\\"number\\\",\\\"description\\\":\\\"string\\\",\\\"valuation_method\\\":\\\"string?\\\",\\\"reference_range\\\":\\\"string?\\\"},\\\"pipelines\\\":[{\\\"name\\\":\\\"string\\\",\\\"indications\\\":[{\\\"name\\\":\\\"string\\\",\\\"phase\\\":\\\"Preclinical|Phase 1|Phase 2|Phase 3|NDA|Marketed\\\",\\\"params\\\":{\\\"target_patients\\\":\\\"number?\\\",\\\"price_per_patient\\\":\\\"number?\\\",\\\"peak_market_share\\\":\\\"number?\\\",\\\"pos_p1\\\":\\\"number?\\\",\\\"pos_p2\\\":\\\"number?\\\",\\\"pos_p3\\\":\\\"number?\\\",\\\"pos_nda\\\":\\\"number?\\\",\\\"cost_p1\\\":\\\"number?\\\",\\\"cost_p2\\\":\\\"number?\\\",\\\"cost_p3\\\":\\\"number?\\\",\\\"cost_nda\\\":\\\"number?\\\"},\\\"ai_analysis\\\":{\\\"summary\\\":\\\"string\\\",\\\"confidence\\\":\\\"0-1 number\\\",\\\"source\\\":\\\"string\\\",\\\"reasoning\\\":\\\"string\\\"}}]}]},\\\"constraints\\\":[\\\"Only use provided sources.\\\",\\\"If unknown, set numeric fields to 0 and explain uncertainty in ai_analysis.reasoning.\\\",\\\"Return JSON object, no markdown.\\\"],\\\"sources\\\":[{\\\"title\\\":\\\"AMiner paper QA search: ????\\\",\\\"provider\\\":\\\"aminer_paper_qa\\\",\\\"source\\\":\\\"aminer:paper_qa_search\\\",\\\"source_type\\\":\\\"paper\\\",\\\"content\\\":\\\"Query: ????\\\\nReturned: 0\\\"},{\\\"title\\\":\\\"???? analysis task context\\\",\\\"source\\\":\\\"internal://analysis/context\\\",\\\"source_type\\\":\\\"other\\\",\\\"content\\\":\\\"Company selected: ????. Materials collected: 1.\\\"}]}\"}],\"temperature\":0.1,\"response_format\":{\"type\":\"json_object\"}}"
+        },
+        "response": {
+          "status": 200,
+          "ok": true,
+          "headers": {
+            "content-encoding": "gzip",
+            "content-type": "application/json",
+            "date": "Sun, 15 Feb 2026 09:08:17 GMT",
+            "req-arrive-time": "1771146494609",
+            "req-cost-time": "3024",
+            "resp-start-time": "1771146497634",
+            "server": "istio-envoy",
+            "transfer-encoding": "chunked",
+            "vary": "Origin,Access-Control-Request-Method,Access-Control-Request-Headers, Accept-Encoding",
+            "x-dashscope-call-gateway": "true",
+            "x-envoy-upstream-service-time": "3024",
+            "x-request-id": "37ad577f-61ae-9f22-8f66-195295f91ff9"
+          },
+          "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"content\":\"{\\n  \\\"company_name\\\": \\\"????\\\",\\n  \\\"summary\\\": \\\"Insufficient data available to generate a meaningful company summary. The provided sources contain no substantive information about the company's operations, technology, or market position.\\\",\\n  \\\"financials\\\": {\\n    \\\"cash_equivalents\\\": 0,\\n    \\\"total_debt\\\": 0,\\n    \\\"shares_outstanding\\\": 0\\n  },\\n  \\\"platform\\\": {\\n    \\\"value\\\": 0,\\n    \\\"description\\\": \\\"No platform details could be identified from the provided sources.\\\",\\n    \\\"valuation_method\\\": null,\\n    \\\"reference_range\\\": null\\n  },\\n  \\\"pipelines\\\": []\\n}\",\"role\":\"assistant\"}}],\"created\":1771146494,\"id\":\"chatcmpl-37ad577f-61ae-9f22-8f66-195295f91ff9\",\"model\":\"qwen3-max\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":131,\"prompt_tokens\":358,\"prompt_tokens_details\":{\"cached_tokens\":0},\"total_tokens\":489}}"
+        }
+      }
+    ]
+  },
+  "all_fetch_traces": [
+    {
+      "ts": "2026-02-15T09:07:45.152Z",
+      "duration_ms": 327,
+      "request": {
+        "url": "https://api.bochaai.com/v1/web-search",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"query\":\"\\\"????\\\" 管线 临床\",\"summary\":true,\"count\":8,\"freshness\":\"noLimit\"}"
+      },
+      "response": {
+        "status": 200,
+        "ok": true,
+        "headers": {
+          "access-control-allow-credentials": "true",
+          "access-control-allow-headers": "*",
+          "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+          "access-control-allow-origin": "*",
+          "connection": "keep-alive",
+          "content-encoding": "br",
+          "content-type": "application/json",
+          "date": "Sun, 15 Feb 2026 09:07:46 GMT",
+          "set-cookie": "JSESSIONID=D3965F1B998A7E0B45749FEEB0AB284D; Path=/; HttpOnly",
+          "transfer-encoding": "chunked",
+          "vary": "Accept-Encoding"
+        },
+        "body": "{\"code\":200,\"log_id\":\"a3b06317cd424da4\",\"msg\":null,\"data\":{\"_type\":\"SearchResponse\",\"queryContext\":{\"originalQuery\":\"\\\"????\\\" 管线 临床\"},\"webPages\":{\"webSearchUrl\":\"https://bochaai.com/search?q=\\\"????\\\" 管线 临床\",\"totalEstimatedMatches\":10000000,\"value\":[{\"id\":\"https://api.bochaai.com/v1/#WebPages.0\",\"name\":\"【doc】 中心静脉置管在老年患者的临床应用与护理56例-豆丁网\",\"url\":\"https://www.docin.com/p-703364317.html\",\"displayUrl\":\"https://www.docin.com/p-703364317.html\",\"snippet\":\"中心静脉置管在老年患者的临床应用与护理56例2005??<C<”?R?C<’?P3????3.13?T?0???7????????1W0??13?T?0?E??????(R*S)ALT(U/L\",\"summary\":\"中心静脉置管在老年患者的临床应用与护理56例2005??<C<”?R?C<’?P3????3.13?T?0???7????????1W0??13?T?0?E??????(R*S)ALT(U/L)AST(U/L)TG(mmoVL)2.62??0.70B??C?????????????T???????????T???????????T119.89155.2331.48116.14`?151.18183.1437.39?P18.63?M?l??123.28185.4437.64??24.07`?108.16166.8939.70??14.30`?150.14??109.5147.57?P13.27”‘123.44?P118.5744.28??14.78.?M1.84??0.36`?2.24??0.961.66??0.36*2.64?P1.171.6810.26.?M??TCh(mmoVL)6.6110.925.0910.83`?5.3710.984.9610.866.3210.925.16??0.87<C???T?A’P<0.01,”P<0.005,”`P<0.001W03.23?T????B?20??23?T????B??414*17*8.?2?F?2?F???????????L?L?????YW2????U???A00?V???????A??40??J<C?R????22??13?A?????????A<C?????A????A??(n=56)H??(n=28)c??(n??25)?T?A’P<0.013.33?T???UB?3?????.B?L?A???T?A???s???%?L?A?)?????0??????W\",\"siteName\":\"豆丁网\",\"siteIcon\":\"https://th.bochaai.com/favicon?domain_url=https://www.docin.com/p-703364317.html\",\"datePublished\":\"2013-09-21T23:12:25+08:00\",\"dateLastCrawled\":\"2013-09-21T23:12:25Z\",\"cachedPageUrl\":null,\"language\":null,\"isFamilyFriendly\":null,\"isNavigational\":null},{\"id\":\"https://api.bochaai.com/v1/#WebPages.1\",\"name\":\"临床管道护理_临床管道护理 Page *Page *1ppt下载_爱问共享资料\",\"url\":\"http://ishare.iask.sina.com.cn/f/auXOMjWCfWh.html\",\"displayUrl\":\"http://ishare.iask.sina.com.cn/f/auXOMjWCfWh.html\",\"snippet\":\"临床管道护理Page*Page*、常见管道分类供给性管道排出性管道监测性管道综合性管道Page*供给性管道是指通过管道把氧气、水分或药液补充到体内。如:静脉输液管道、氧气管、鼻饲管、深静脉置管等\",\"summary\":\"临床管道护理Page*Page*、常见管道分类供给性管道排出性管道监测性管道综合性管道Page*供给性管道是指通过管道把氧气、水分或药液补充到体内。如:静脉输液管道、氧气管、鼻饲管、深静脉置管等。在危重病人抢救时这些管道被称为“生命管”。如:深静脉置管由于它保留时间长、输液种类广泛、导管弹性好以及能在短时间内建立安全、迅速、可靠的血管通路所以在临床输血、补液、完全胃肠外营养(TPN)、中心静脉压(CVP)监测、危重患者抢救等方面被广泛应用。Page*排出性管道是指通过专用性管道来引流出体内的气体和液体等,常作为治疗和判断预后的指标。如:胃肠减压管、胸腔闭式引流管、留置尿管、各类外科手术引流管等。Page*监测性管道是指放置在体内的观察哨和监护站监测病情变化的管道。如:上腔静脉导管、有创动脉置管等。例如:上腔静脉导管不仅可快速补充液体还可用来测量中心静脉压表明右心前负荷对指导补液和调节输液滴速有重要的意义。Page*综合性管道是指具有供给性、排出性和监测性功能.在特定情况下发挥特定的功能。如:胃管有三重作用:在昏迷或下颌骨折时,可作为鼻饲管喂饲在胃肠手术后,可作为胃肠减压管吸出胃肠内的气体和液体减轻病人的腹胀、腹痛等不适当上消化道出血时,胃管可监测引流液量、性质和颜色可判断出血的速度和量。Page*常见管道的护理胆道引流管(T管)胸腔闭式引流管鼻胃肠减压管导尿管中心静脉导管(PICC)脑室引流管腹腔造瘘管Page*导管护理风险识别高危导管:气管插管、气管切开套管、T管、脑室引流管、胸腔引流管、动脉留置针、透析管、漂浮导管、心包引流管尿道术后的导尿管等中危导管:三腔二囊管、各类造瘘管、腹腔引流管低危导管:导尿管、普通氧气管、普通胃管按管道滑脱对病人病情或生命影响大小而分Page*导管护理风险识别病人病情才是决定导管风险程度的基本点比如气管插管对于要马上拔管的病\",\"siteName\":\"爱问知识人\",\"siteIcon\":\"https://th.bochaai.com/favicon?domain_url=http://ishare.iask.sina.com.cn/f/auXOMjWCfWh.html\",\"datePublished\":\"2019-01-02T21:18:38+08:00\",\"dateLastCrawled\":\"2019-01-02T21:18:38Z\",\"cachedPageUrl\":null,\"language\":null,\"isFamilyFriendly\":null,\"isNavigational\":null},{\"id\":\"https://api.bochaai.com/v1/#WebPages.2\",\"name\":\"普外科常用诊疗技术操作常规汇总.doc\",\"url\":\"https://max.book118.com/html/2016/0815/51480736.shtm\",\"displayUrl\":\"https://max.book118.com/html/2016/0815/51480736.shtm\",\"snippet\":\"普外科常用诊疗技术操作常规 腹膜腔穿刺术 ??? 【 适应证 】 ??? 1.诊断性穿刺,以明确腹腔内有无积脓、积血,或抽液作化验和病理检查。 ??? 2.大量腹水引起严重胸闷、气短者,适量放液以缓解\",\"summary\":\"普外科常用诊疗技术操作常规 腹膜腔穿刺术 ??? 【 适应证 】 ??? 1.诊断性穿刺,以明确腹腔内有无积脓、积血,或抽液作化验和病理检查。 ??? 2.大量腹水引起严重胸闷、气短者,适量放液以缓解症状。 ??? 3.行人工气腹作为诊断和治疗手段。 ??? 4.腹腔内注射药物。 ??? 【 禁忌证 】 1.严重肠胀气。 2.妊娠。 3.因既往手术或炎症腹腔内有广泛粘连者。 4.躁动、不能合作或肝昏迷先兆。 ??? 【 操??? 作】1?? 【 适应证 】 1.测量中心静脉压。 2.利用其进行输液或静脉高营养(TPN)禁忌证 】 1.出血素质。 2.穿刺或切开部位感染。 ??? 【 操??? 作】1.颈内静脉插管术: ??? (1)常用的有前入路、后入路、中间入路、高位及超高位入路等途径。中间入路的插管技术如下:置病人于头低脚高仰卧位(15~30 Trendelenburg氏位),使静脉充盈并减少空气栓塞的发生。去除枕头,肩下垫一布卷使头颈后仰,头转向对侧。 ??? (2)穿刺点首选右侧颈内静脉,因脉损伤出血,形成颈部血肿;如两侧穿刺均形成血肿,可压迫气管造成上呼吸道梗阻。 ??? 4.严重损伤颈总动脉或锁骨下动脉可造成纵隔血肿、心包填塞。 ??? 5.损伤左侧胸导管,造成乳糜胸。 ??? 6.操作过程或导管接头脱落造成空气栓塞、肺梗塞。 ??? 7.血栓形成,上肢静脉回流受阻。 ??? 8.导管置入过深,进入右房或右室,引起心律紊乱。 ??? 9.全身及局部感染,特别是经导管输入营养液更易发生,严重者可发展为败血症。 ??? 【 导管的管理及并发症预防 】 ??? 1.置管时的操作及对导管的护理应遵守无菌操作原则。 ??? 2.插管成功后常规拍胸部X光片以除外血、气胸等并发症,并明确导管的位置,发现问题应及时处理。 ??? 3.颈部双侧血肿者应注意病人的呼吸情况,必要时建\",\"siteName\":\"原创力文档\",\"siteIcon\":\"https://th.bochaai.com/favicon?domain_url=https://max.book118.com/html/2016/0815/51480736.shtm\",\"datePublished\":\"2016-08-15T10:28:51+08:00\",\"dateLastCrawled\":\"2016-08-15T10:28:51Z\",\"cachedPageUrl\":null,\"language\":null,\"isFamilyFriendly\":null,\"isNavigational\":null},{\"id\":\"https://api.bochaai.com/v1/#WebPages.3\",\"name\":\"根管治疗失败的临床处理 - 豆丁网\",\"url\":\"https://www.docin.com/p-706116213.html\",\"displayUrl\":\"https://www.docin.com/p-706116213.html\",\"snippet\":\"根管治疗失败的临床处理临床,处理,失败,治疗失败的,管治疗失败,根管治疗,根管治疗术 文档格式: .doc 文档大小: 24.5K 文档页数: 4 页 顶 /踩数: 收藏人数: 评论次数: 文档热度:\",\"summary\":\"根管治疗失败的临床处理临床,处理,失败,治疗失败的,管治疗失败,根管治疗,根管治疗术 文档格式: .doc 文档大小: 24.5K 文档页数: 4 页 顶 /踩数: 收藏人数: 评论次数: 文档热度: 文档分类: 文档标签: 系统标签: 根管治疗失败的临床处理(730000)??????1998?0?1,????????18???8,7?11:2??6?FC?2?????C?7???6??7???8?13??,??19??,????25????67??,????9??,?2??25???721:1?1???(????1???(?0.5???7?731:1????,3%???1?6??)?1?????2,????3??5???7?3???6?1?1???7?1???2,4????????8??,?????C?2??,?1???????3???6??F?3???8,C?741:8??7?2,?8?0?1?2,??????2????1???8?C???8?7????)?1?(?(???2,?????C?2?8??,???7?????????14??,????6??,????2???7?????????,??4??,????3???7?2??,????1???7???2???7???,??22??(65%10??(30%),????2??(4%)?7????.???7?529000)??1??,???1?711:?,??25??71?37?21??,????16???7?4?????6,????????4??5mm?4?2????)?721:2,0.9%???1?2??3???C??,???m?C?0?1,76???2?C??,?????C?731:6??7?2??4?2?????(???2?\",\"siteName\":\"豆丁网\",\"siteIcon\":\"https://th.bochaai.com/favicon?domain_url=https://www.docin.com/p-706116213.html\",\"datePublished\":\"2013-09-29T21:50:16+08:00\",\"dateLastCrawled\":\"2013-09-29T21:50:16Z\",\"cachedPageUrl\":null,\"language\":null,\"isFamilyFriendly\":null,\"isNavigational\":null},{\"id\":\"https://api.bochaai.com/v1/#WebPages.4\",\"name\":\"各种临床管道护理_临床管道护理Page *Page *1、ppt下载_爱问共享资料\",\"url\":\"http://ishare.iask.sina.com.cn/f/brSuRe2yDNv.html\",\"displayUrl\":\"http://ishare.iask.sina.com.cn/f/brSuRe2yDNv.html\",\"snippet\":\"临床管道护理Page*Page*、常见管道分类供给性管道排出性管道监测性管道综合性管道Page*供给性管道是指通过管道把氧气、水分或药液补充到体内。如:静脉输液管道、氧气管、鼻饲管、深静脉置管等\",\"summary\":\"临床管道护理Page*Page*、常见管道分类供给性管道排出性管道监测性管道综合性管道Page*供给性管道是指通过管道把氧气、水分或药液补充到体内。如:静脉输液管道、氧气管、鼻饲管、深静脉置管等。在危重病人抢救时这些管道被称为“生命管”。如:深静脉置管由于它保留时间长、输液种类广泛、导管弹性好以及能在短时间内建立安全、迅速、可靠的血管通路所以在临床输血、补液、完全胃肠外营养(TPN)、中心静脉压(CVP)监测、危重患者抢救等方面被广泛应用。Page*排出性管道是指通过专用性管道来引流出体内的气体和液体等,常作为治疗和判断预后的指标。如:胃肠减压管、胸腔闭式引流管、留置尿管、各类外科手术引流管等。Page*监测性管道是指放置在体内的观察哨和监护站监测病情变化的管道。如:上腔静脉导管、有创动脉置管等。例如:上腔静脉导管不仅可快速补充液体还可用来测量中心静脉压表明右心前负荷对指导补液和调节输液滴速有重要的意义。Page*综合性管道是指具有供给性、排出性和监测性功能.在特定情况下发挥特定的功能。如:胃管有三重作用:在昏迷或下颌骨折时,可作为鼻饲管喂饲在胃肠手术后,可作为胃肠减压管吸出胃肠内的气体和液体减轻病人的腹胀、腹痛等不适当上消化道出血时,胃管可监测引流液量、性质和颜色可判断出血的速度和量。Page*常见管道的护理胆道引流管(T管)胸腔闭式引流管鼻胃肠减压管导尿管中心静脉导管(PICC)脑室引流管腹腔造瘘管Page*导管护理风险识别高危导管:气管插管、气管切开套管、T管、脑室引流管、胸腔引流管、动脉留置针、透析管、漂浮导管、心包引流管尿道术后的导尿管等中危导管:三腔二囊管、各类造瘘管、腹腔引流管低危导管:导尿管、普通胆肠反流质Page*一般护理一般护理严格无菌操作预防感染:细菌感染后可沿引流管向腹内深部迁移并生长繁殖造成继发感染疼痛的护理:应与患者进行沟通分清\",\"siteName\":\"爱问知识人\",\"siteIcon\":\"https://th.bochaai.com/favicon?domain_url=http://ishare.iask.sina.com.cn/f/brSuRe2yDNv.html\",\"datePublished\":\"2019-05-24T16:08:33+08:00\",\"dateLastCrawled\":\"2019-05-24T16:08:33Z\",\"cachedPageUrl\":null,\"language\":null,\"isFamilyFriendly\":null,\"isNavigational\":null},{\"id\":\"https://api.bochaai.com/v1/#WebPages.5\",\"name\":\"临床护理路径在中线导管护理中的应用探究-论文-万方医学网\",\"url\":\"http://med.wanfangdata.com.cn/Paper/Detail/PeriodicalPaper_jkbd001202114139\",\"displayUrl\":\"http://med.wanfangdata.com.cn/Paper/Detail/PeriodicalPaper_jkbd001202114139\",\"snippet\":\":分析临床护理路径在中线导管护理中的应用效果.方法:从本科室中择取80例中线导管置管患者,共同参与摸球确定分组(1-80号),被划分到对照组的患者(奇数球)均接受常规中线导管护理,被划分到观察组的患者\",\"summary\":\":分析临床护理路径在中线导管护理中的应用效果.方法:从本科室中择取80例中线导管置管患者,共同参与摸球确定分组(1-80号),被划分到对照组的患者(奇数球)均接受常规中线导管护理,被划分到观察组的患者(偶数球)均接受临床护理路径,分析相关结果.结果:观察组护理满意度为100%且并发症(过敏、导管感染、导管脱落)发生率为2.5%,均优于对照组(P<0.05).结论:临床护理路径可提升中线导管置管患者的护理满意度以及并发症发生率,深受护理人员的青睐和患者的信任.\",\"siteName\":\"万方医学网\",\"siteIcon\":\"https://th.bochaai.com/favicon?domain_url=http://med.wanfangdata.com.cn/Paper/Detail/PeriodicalPaper_jkbd001202114139\",\"datePublished\":\"2021-06-11T22:33:58+08:00\",\"dateLastCrawled\":\"2021-06-11T22:33:58Z\",\"cachedPageUrl\":null,\"language\":null,\"isFamilyFriendly\":null,\"isNavigational\":null},{\"id\":\"https://api.bochaai.com/v1/#WebPages.6\",\"name\":\"临床管道护理.ppt_咨信网zixin.com.cn\",\"url\":\"https://www.zixin.com.cn/doc/1889370.html\",\"displayUrl\":\"https://www.zixin.com.cn/doc/1889370.html\",\"snippet\":\"1、 临床管道护理Page 2Page 31 1、常见管道分类常见管道分类1.1 供给性管道 1.2 排出性管道 1.3 监测性管道 1.4 综合性管道Page 41.1 供给性管道n是指通过管道把氧\",\"summary\":\"1、 临床管道护理Page 2Page 31 1、常见管道分类常见管道分类1.1 供给性管道 1.2 排出性管道 1.3 监测性管道 1.4 综合性管道Page 41.1 供给性管道n是指通过管道把氧气、水分或药液补充到体内。n在危重病人抢救时,这些管道被称为在危重病人抢救时,这些管道被称为“生命管生命管”。n如:深静脉置管如:深静脉置管 由于它保留时间长、输液种类广泛、导由于它保留时间长、输液种类广泛、导管弹性好,以及能在短时间内建立安全、迅速、可靠的血管弹性 2、好,以及能体,减轻病人的腹胀、腹痛等不适;n3.3.当上消化道出血时当上消化道出血时,胃管可监测引流液量、性质和胃管可监测引流液量、性质和颜色可判断出血的速度和量。Page 82.2.常见管道的护理常见管道的护理n胆道引流管胆道引流管(T(T管管)n胸腔闭式引流管胸腔闭式引流管n鼻胃肠减压管鼻胃肠减 5、压管n导尿管导尿管n中心静脉导管(中心静脉导管(PICCPICC)n脑室引流管脑室引流管n腹腔造瘘管腹殖,造成继发感染l 疼痛的护理:应与患者进行沟通,分清是伤口疼痛疼痛的护理:应与患者进行沟通,分清是伤口疼痛 还是置管部位疼痛,针对不同的原因进行处理:如还是置管部位疼痛,针对不同的原因进行处理:如 管子缝于皮肤的线太紧,报告医生,可拆除少许缝管子缝于皮肤的线太紧,报告医生,可拆除少许缝 线;如连接的管子重力牵拉致疼痛,可用胶布把管线;\",\"siteName\":\"咨信网\",\"siteIcon\":\"https://th.bochaai.com/favicon?domain_url=https://www.zixin.com.cn/doc/1889370.html\",\"datePublished\":\"2024-05-11T09:02:56+08:00\",\"dateLastCrawled\":\"2024-05-11T09:02:56Z\",\"cachedPageUrl\":null,\"language\":null,\"isFamilyFriendly\":null,\"isNavigational\":null},{\"id\":\"https://api.bochaai.com/v1/#WebPages.7\",\"name\":\"试压管段的长度:金属管道不宜大于()m;-刷刷题APP\",\"url\":\"https://www.shuashuati.com/ti/62a7a442fbf84d7caefda22cbe09aed7a1.html\",\"displayUrl\":\"https://www.shuashuati.com/ti/62a7a442fbf84d7caefda22cbe09aed7a1.html\",\"snippet\":\"大学职业资格刷题搜题APP 下载APP 课程 题库模板 Word题库模板 Excel题库模板 PDF题库模板 医考护考模板 答案在末尾模板 创建题库 登录 创建自己的小题库 搜索 【单选题】 参考答案\",\"summary\":\"大学职业资格刷题搜题APP 下载APP 课程 题库模板 Word题库模板 Excel题库模板 PDF题库模板 医考护考模板 答案在末尾模板 创建题库 登录 创建自己的小题库 搜索 【单选题】 参考答案: 参考答案为B,正确答案为: 仅供参考 复制 纠错 举一反三 警告标志是提醒人们对周围环境引起注意,以避免可能发生危险的图形标志。其基本型式是正三角形边框。三角形边框及图形为黑色,衬底为黄色,如图所示。 A. 正确 B. 错误 A. 对合缝合 B. 内翻逢合 C. 外翻缝合 D. 张力缝合 E. 十字缝合 A. 内翻縫合 B. 外翻缝合 C. 结节缝合 D. 钢孔状缝合 E. 对合缝合 博美犬,4岁,1周来经常摩蹭和舔献肛部,临珍友现肛门部肿大,肛门下方两侧破溃,流脓性分泌物,触诊敏感。根据上述症状,错误的疗法是()。 A. 烧烙疗法 B. 手术治疗 C. 冲洗疗法 D. 缝合破溃口 E. 用抗生素治疗 马,2岁,右侧后胶经常突然不能伸展,行走呈三脚跳,经X线检查髌骨偏离滑车,需进行滑车成形术,滑车软骨剔除量应该是能容纳髌骨的()。 A. A. 0.9%生理盐水 B. 5%碘西 C. 3%双氧水 D. 2%煤動皂 E. 70%酒精 A. 指压式执刀法 B. 执笔式执刀法 C. 反挑式执刀法 D. 全握式执刀法 E. 其他 A. 局麻 B. 表面 C. 浸润 D. 传导 E. 脊髓 A. 腰、荐椎 B. 第一、第二尾椎之间 C. 第一、第二胸椎之间 D. 第一、第二尾荐之间 E. 胸、腰、荐椎 A. 第I期 B. 第II期 C. 第III期 D. 第IV期 E. 第V期 A. 第I期 B. 第II期 C. 第III期 D. 第IV期 E. 第V期 A. 生理盐水 B. 复方生理盐水 C. 葡萄糖溶液 D. 维生素C溶液 E. 碳酸氢钠溶液 A. 锐性分离 B. 钝性分离 C.\",\"siteName\":\"刷刷题\",\"siteIcon\":\"https://th.bochaai.com/favicon?domain_url=https://www.shuashuati.com/ti/62a7a442fbf84d7caefda22cbe09aed7a1.html\",\"datePublished\":\"2024-05-26T10:31:41+08:00\",\"dateLastCrawled\":\"2024-05-26T10:31:41Z\",\"cachedPageUrl\":null,\"language\":null,\"isFamilyFriendly\":null,\"isNavigational\":null}],\"someResultsRemoved\":true},\"images\":{\"id\":null,\"readLink\":null,\"webSearchUrl\":null,\"value\":[{\"webSearchUrl\":null,\"name\":null,\"thumbnailUrl\":\"https://view-cache.book118.com/view14/M00/15/04/wKh2D1_a1l-ACNuoAACPWq81cb4654.png\",\"datePublished\":null,\"contentUrl\":\"https://view-cache.book118.com/view14/M00/15/04/wKh2D1_a1l-ACNuoAACPWq81cb4654.png\",\"hostPageUrl\":\"https://max.book118.com/html/2016/0815/51480736.shtm\",\"contentSize\":null,\"encodingFormat\":null,\"hostPageDisplayUrl\":\"https://max.book118.com/html/2016/0815/51480736.shtm\",\"width\":0,\"height\":0,\"thumbnail\":null}],\"isFamilyFriendly\":null},\"videos\":null}}"
+      }
+    },
+    {
+      "ts": "2026-02-15T09:07:46.269Z",
+      "duration_ms": 1419,
+      "request": {
+        "url": "https://datacenter.aminer.cn/gateway/open_platform/api/paper/qa/search",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json;charset=utf-8"
+        },
+        "body": "{\"size\":8,\"offset\":0,\"use_topic\":false,\"query\":\"???? clinical trial pipeline\"}"
+      },
+      "response": {
+        "status": 200,
+        "ok": true,
+        "headers": {
+          "connection": "keep-alive",
+          "content-length": "94",
+          "content-type": "application/json; charset=utf-8",
+          "date": "Sun, 15 Feb 2026 09:07:47 GMT",
+          "logid": "39hRlTIMt7Z0wuSiz3BwkllDKGa",
+          "strict-transport-security": "max-age=31536000; includeSubDomains;"
+        },
+        "body": "{\"code\":403,\"success\":true,\"msg\":\"no data\",\"data\":null,\"log_id\":\"39hRlTIMt7Z0wuSiz3BwkllDKGa\"}"
+      }
+    },
+    {
+      "ts": "2026-02-15T09:07:47.190Z",
+      "duration_ms": 921,
+      "request": {
+        "url": "https://datacenter.aminer.cn/gateway/open_platform/api/paper/qa/search",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json;charset=utf-8"
+        },
+        "body": "{\"size\":8,\"offset\":0,\"use_topic\":false,\"query\":\"???? pipeline\"}"
+      },
+      "response": {
+        "status": 200,
+        "ok": true,
+        "headers": {
+          "connection": "keep-alive",
+          "content-length": "94",
+          "content-type": "application/json; charset=utf-8",
+          "date": "Sun, 15 Feb 2026 09:07:48 GMT",
+          "logid": "39hRlcMws7pbacu8iybWLTL4B4F",
+          "strict-transport-security": "max-age=31536000; includeSubDomains;"
+        },
+        "body": "{\"code\":403,\"success\":true,\"msg\":\"no data\",\"data\":null,\"log_id\":\"39hRlcMws7pbacu8iybWLTL4B4F\"}"
+      }
+    },
+    {
+      "ts": "2026-02-15T09:07:47.804Z",
+      "duration_ms": 613,
+      "request": {
+        "url": "https://datacenter.aminer.cn/gateway/open_platform/api/paper/qa/search",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json;charset=utf-8"
+        },
+        "body": "{\"size\":8,\"offset\":0,\"use_topic\":false,\"query\":\"????\"}"
+      },
+      "response": {
+        "status": 200,
+        "ok": true,
+        "headers": {
+          "connection": "keep-alive",
+          "content-length": "94",
+          "content-type": "application/json; charset=utf-8",
+          "date": "Sun, 15 Feb 2026 09:07:48 GMT",
+          "logid": "39hRlmN4laVOBjqaYHomAegpAFv",
+          "strict-transport-security": "max-age=31536000; includeSubDomains;"
+        },
+        "body": "{\"code\":200,\"success\":true,\"msg\":\"no data\",\"data\":null,\"log_id\":\"39hRlmN4laVOBjqaYHomAegpAFv\"}"
+      }
+    },
+    {
+      "ts": "2026-02-15T09:07:48.272Z",
+      "duration_ms": 3397,
+      "request": {
+        "url": "https://clinicaltrials.gov/api/v2/studies?query.term=%3F%3F%3F%3F&pageSize=8",
+        "method": "GET",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "ok": true,
+        "headers": {
+          "alt-svc": "clear",
+          "content-encoding": "gzip",
+          "content-type": "application/json",
+          "date": "Sun, 15 Feb 2026 09:07:49 GMT",
+          "etag": "\"0/0.34.1/mlks0auo\"",
+          "server": "istio-envoy",
+          "set-cookie": "ncbi_sid=800CB77F44F62B00_F410SID; Max-Age=31536000; Domain=clinicaltrials.gov; Path=/; $x-enc=URI_ENCODING",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "transfer-encoding": "chunked",
+          "via": "1.1 google",
+          "x-envoy-upstream-service-time": "7",
+          "x-frame-options": "SAMEORIGIN",
+          "x-ua-compatible": "IE=Edge",
+          "x-xss-protection": "1; mode=block"
+        },
+        "body": "{\"studies\":[\n\n]}"
+      }
+    },
+    {
+      "ts": "2026-02-15T09:07:55.496Z",
+      "duration_ms": 10646,
+      "request": {
+        "url": "https://en.wikipedia.org/api/rest_v1/page/summary/%3F%3F%3F%3F",
+        "method": "GET",
+        "headers": {}
+      },
+      "error": {
+        "message": "fetch failed"
+      }
+    },
+    {
+      "ts": "2026-02-15T09:08:07.547Z",
+      "duration_ms": 12050,
+      "request": {
+        "url": "https://api.302.ai/v1/chat/completions",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"model\":\"zzkj-think\",\"messages\":[{\"role\":\"system\",\"content\":\"You extract biotech valuation-relevant structured data. Return strict JSON only.\"},{\"role\":\"user\",\"content\":\"{\\\"task\\\":\\\"Build company analysis draft for valuation prefill.\\\",\\\"company_name\\\":\\\"????\\\",\\\"output_schema\\\":{\\\"company_name\\\":\\\"string\\\",\\\"summary\\\":\\\"string\\\",\\\"financials\\\":{\\\"cash_equivalents\\\":\\\"number\\\",\\\"total_debt\\\":\\\"number\\\",\\\"shares_outstanding\\\":\\\"number\\\"},\\\"platform\\\":{\\\"value\\\":\\\"number\\\",\\\"description\\\":\\\"string\\\",\\\"valuation_method\\\":\\\"string?\\\",\\\"reference_range\\\":\\\"string?\\\"},\\\"pipelines\\\":[{\\\"name\\\":\\\"string\\\",\\\"indications\\\":[{\\\"name\\\":\\\"string\\\",\\\"phase\\\":\\\"Preclinical|Phase 1|Phase 2|Phase 3|NDA|Marketed\\\",\\\"params\\\":{\\\"target_patients\\\":\\\"number?\\\",\\\"price_per_patient\\\":\\\"number?\\\",\\\"peak_market_share\\\":\\\"number?\\\",\\\"pos_p1\\\":\\\"number?\\\",\\\"pos_p2\\\":\\\"number?\\\",\\\"pos_p3\\\":\\\"number?\\\",\\\"pos_nda\\\":\\\"number?\\\",\\\"cost_p1\\\":\\\"number?\\\",\\\"cost_p2\\\":\\\"number?\\\",\\\"cost_p3\\\":\\\"number?\\\",\\\"cost_nda\\\":\\\"number?\\\"},\\\"ai_analysis\\\":{\\\"summary\\\":\\\"string\\\",\\\"confidence\\\":\\\"0-1 number\\\",\\\"source\\\":\\\"string\\\",\\\"reasoning\\\":\\\"string\\\"}}]}]},\\\"constraints\\\":[\\\"Only use provided sources.\\\",\\\"If unknown, set numeric fields to 0 and explain uncertainty in ai_analysis.reasoning.\\\",\\\"Return JSON object, no markdown.\\\"],\\\"sources\\\":[{\\\"title\\\":\\\"AMiner paper QA search: ????\\\",\\\"provider\\\":\\\"aminer_paper_qa\\\",\\\"source\\\":\\\"aminer:paper_qa_search\\\",\\\"source_type\\\":\\\"paper\\\",\\\"content\\\":\\\"Query: ????\\\\nReturned: 0\\\"},{\\\"title\\\":\\\"???? analysis task context\\\",\\\"source\\\":\\\"internal://analysis/context\\\",\\\"source_type\\\":\\\"other\\\",\\\"content\\\":\\\"Company selected: ????. Materials collected: 1.\\\"}]}\"}]}"
+      },
+      "response": {
+        "status": 200,
+        "ok": true,
+        "headers": {
+          "access-control-allow-credentials": "true",
+          "access-control-allow-headers": "*",
+          "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
+          "access-control-allow-origin": "*",
+          "access-control-expose-headers": "*",
+          "alt-svc": "h3=\":8443\"; ma=2592000",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "content-encoding": "gzip",
+          "content-length": "1218",
+          "content-security-policy": "form-action 'self'; report-uri /report; report-to csp-violation-report",
+          "content-type": "application/json",
+          "date": "Sun, 15 Feb 2026 09:08:08 GMT",
+          "expires": "0",
+          "pragma": "no-cache",
+          "referrer-policy": "no-referrer",
+          "request-id": "c297ea77-2ecd-4a48-95d6-c58988c579da",
+          "server": "nginx",
+          "strict-transport-security": "max-age=31536000 ; includeSubDomains",
+          "vary": "Accept-Encoding, Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-traceid-header": "69918cf2e4b01d3bc16898e1",
+          "x-xss-protection": "1; mode=block"
+        },
+        "body": "{\"created\":1771146488,\"usage\":{\"completion_tokens\":6,\"prompt_tokens\":1415,\"total_tokens\":1421},\"model\":\"zzkj-think\",\"id\":\"cmpl-SP1008892525769859072\",\"choices\":[{\"finishReason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"```thinking\\nHmm... I've been given a task that involves building a company analysis draft for valuation purposes using some kind of template or schema. The input is mostly placeholders like \\\"????\\\", which means the actual details are missing.\\n\\nLet me break down what's needed:\\n\\nThe output should be a JSON structure with these main parts:\\n- Company name (which is currently \\\"????\\\")\\n- Summary about the company\\n- Financial information including cash equivalents, total debt, shares outstanding\\n- Platform info such as value, description, maybe valuation method and reference range\\n- Pipelines - an array of pipeline items each having:\\n  * Name\\n  * Indications list where each indication has phase, patient targets, pricing etc.\\n  \\nThere are constraints too:\\n* Only use provided sources\\n* If something is unknown, put it as zero but explain why in AI analysis reasoning\\n* Output must be plain JSON without any markdown formatting\\n\\nAnd there are two sources listed:\\n1. A query from AMine Paper QA Search returning nothing (\\\"0\\\" results)\\n2. Some internal analysis context mentioning materials were collected\\n\\nThis seems quite incomplete since most key pieces of information are just placeholders. Without real data on financials, pipelines, platform specifics, how can we create meaningful content?\\n\\nMaybe this is meant to be a template or example showing what type of data would go into such an analysis if all the necessary inputs were available?\\n```\\n\\n{\\n    \\\"company_name\\\": \\\"????\\\",\\n    \\\"summary\\\": \\\"No summary available due to lack of specific company information.\\\",\\n    \\\"financials\\\": {\\n        \\\"cash-equivalents\\\": 0,\\n        \\\"total-debt\\\": 0,\\n        \\\"shares-outstanding\\\": 0\\n    },\\n    \\\"platform\\\": {\\n        \\\"value\\\": 0,\\n        \\\"description\\\": \\\"Platform details not specified.\\\",\\n        \\\"valuation-method\\\": null,\\n        \\\"reference-range\\\": null\\n    },\\n    \\\"pipelines\\\": []\\n}\"}}],\"object\":\"chat.completion\"}"
+      }
+    },
+    {
+      "ts": "2026-02-15T09:08:13.101Z",
+      "duration_ms": 5553,
+      "request": {
+        "url": "https://api.302.ai/v1/chat/completions",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"model\":\"Baichuan-M2-Plus\",\"messages\":[{\"role\":\"user\",\"content\":\"You extract biotech valuation-relevant structured data. Return strict JSON only.\\n\\n{\\\"task\\\":\\\"Build company analysis draft for valuation prefill.\\\",\\\"company_name\\\":\\\"????\\\",\\\"output_schema\\\":{\\\"company_name\\\":\\\"string\\\",\\\"summary\\\":\\\"string\\\",\\\"financials\\\":{\\\"cash_equivalents\\\":\\\"number\\\",\\\"total_debt\\\":\\\"number\\\",\\\"shares_outstanding\\\":\\\"number\\\"},\\\"platform\\\":{\\\"value\\\":\\\"number\\\",\\\"description\\\":\\\"string\\\",\\\"valuation_method\\\":\\\"string?\\\",\\\"reference_range\\\":\\\"string?\\\"},\\\"pipelines\\\":[{\\\"name\\\":\\\"string\\\",\\\"indications\\\":[{\\\"name\\\":\\\"string\\\",\\\"phase\\\":\\\"Preclinical|Phase 1|Phase 2|Phase 3|NDA|Marketed\\\",\\\"params\\\":{\\\"target_patients\\\":\\\"number?\\\",\\\"price_per_patient\\\":\\\"number?\\\",\\\"peak_market_share\\\":\\\"number?\\\",\\\"pos_p1\\\":\\\"number?\\\",\\\"pos_p2\\\":\\\"number?\\\",\\\"pos_p3\\\":\\\"number?\\\",\\\"pos_nda\\\":\\\"number?\\\",\\\"cost_p1\\\":\\\"number?\\\",\\\"cost_p2\\\":\\\"number?\\\",\\\"cost_p3\\\":\\\"number?\\\",\\\"cost_nda\\\":\\\"number?\\\"},\\\"ai_analysis\\\":{\\\"summary\\\":\\\"string\\\",\\\"confidence\\\":\\\"0-1 number\\\",\\\"source\\\":\\\"string\\\",\\\"reasoning\\\":\\\"string\\\"}}]}]},\\\"constraints\\\":[\\\"Only use provided sources.\\\",\\\"If unknown, set numeric fields to 0 and explain uncertainty in ai_analysis.reasoning.\\\",\\\"Return JSON object, no markdown.\\\"],\\\"sources\\\":[{\\\"title\\\":\\\"AMiner paper QA search: ????\\\",\\\"provider\\\":\\\"aminer_paper_qa\\\",\\\"source\\\":\\\"aminer:paper_qa_search\\\",\\\"source_type\\\":\\\"paper\\\",\\\"content\\\":\\\"Query: ????\\\\nReturned: 0\\\"},{\\\"title\\\":\\\"???? analysis task context\\\",\\\"source\\\":\\\"internal://analysis/context\\\",\\\"source_type\\\":\\\"other\\\",\\\"content\\\":\\\"Company selected: ????. Materials collected: 1.\\\"}]}\"}]}"
+      },
+      "response": {
+        "status": 200,
+        "ok": true,
+        "headers": {
+          "access-control-allow-credentials": "true",
+          "access-control-allow-headers": "*",
+          "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
+          "access-control-allow-origin": "*",
+          "access-control-expose-headers": "*",
+          "alt-svc": "h3=\":8443\"; ma=2592000",
+          "content-length": "6288",
+          "content-type": "application/json;charset=UTF-8",
+          "date": "Sun, 15 Feb 2026 09:08:14 GMT",
+          "eagleeye-traceid": "361bdeafaf5745ef3e2ae5ac07dfce16",
+          "request-id": "a133c680-d307-460e-9e64-6630cc911c61",
+          "set-cookie": "acw_tc=276a34b617711464894953398e8190442d0c44ad8f6c9307ab4dd9c269459d;path=/;HttpOnly;Max-Age=1800",
+          "strict-transport-security": "max-age=15724800; includeSubDomains",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-bc-request-id": "46968ab9-faf9-4323-a6db-5c0168013546"
+        },
+        "body": "{\"id\":\"chatcmpl-M774185318563845\",\"object\":\"chat.completion\",\"created\":1771146494,\"model\":\"Baichuan-M2-Plus\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"company_name\\\": \\\"????\\\",\\n  \\\"summary\\\": \\\"No specific information available about the company. Insufficient data to generate a meaningful summary for valuation purposes.\\\",\\n  \\\"financials\\\": {\\n    \\\"cash_equivalents\\\": 0,\\n    \\\"total_debt\\\": 0,\\n    \\\"shares_outstanding\\\": 0\\n  },\\n  \\\"platform\\\": {\\n    \\\"value\\\": 0,\\n    \\\"description\\\": \\\"No platform information provided or identifiable from sources.\\\",\\n    \\\"valuation_method\\\": null,\\n    \\\"reference_range\\\": null\\n  },\\n  \\\"pipelines\\\": []\\n}\"},\"finish_reason\":\"stop\",\"thinking\":{\"status\":\"completed\",\"summary\":\"finished thinking\",\"steps\":[{\"kind\":\"reasoning\",\"status\":\"completed\",\"label\":\"理解问题\"},{\"kind\":\"searching\",\"status\":\"completed\",\"label\":\"搜索医学文献、指南、药品说明书等\"},{\"kind\":\"synthesizing\",\"status\":\"completed\",\"label\":\"整理相关信息\"}]},\"grounding\":{\"evidence\":[{\"ref_num\":1,\"id\":\"df16d9603076ed25c4a82260105ac550eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/40388610/\",\"title\":\"Framework to identify innovative sources of value creation from platform technologies\",\"title_zh\":\"从平台技术中识别创新价值创造来源的框架\",\"author\":\"Jones CH,Beitelshees M,Hill A,Griffiths D,Murphy M,Kapadia K,Dolsten M,True JM\",\"publication_info\":\"Proc Natl Acad Sci U S A. 2025 May 27;122(21):e2424665122.doi: 10.1073/pnas.2424665122.\",\"evidence_class\":\"Literature Review\"},{\"ref_num\":2,\"id\":\"df16d9603076ed25c4a82260105ac550eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/40388610/\",\"title\":\"Framework to identify innovative sources of value creation from platform technologies\",\"title_zh\":\"从平台技术中识别创新价值创造来源的框架\",\"author\":\"Jones CH,Beitelshees M,Hill A,Griffiths D,Murphy M,Kapadia K,Dolsten M,True JM\",\"publication_info\":\"Proc Natl Acad Sci U S A. 2025 May 27;122(21):e2424665122.doi: 10.1073/pnas.2424665122.\",\"evidence_class\":\"Literature Review\"},{\"ref_num\":3,\"id\":\"edcf07f02519449a952da67eb9efe7e7eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/35038054/\",\"title\":\"Value drivers of development stage biopharma companies\",\"title_zh\":\"发展阶段生物制药公司的价值驱动因素\",\"author\":\"Michaeli DT,Yagmur HB,Achmadeev T,Michaeli T\",\"publication_info\":\"Eur J Health Econ. 2022 Nov;23(8):1287-1296.doi: 10.1007/s10198-021-01427-5.\",\"evidence_class\":\"Other\"},{\"ref_num\":4,\"id\":\"df16d9603076ed25c4a82260105ac550eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/40388610/\",\"title\":\"Framework to identify innovative sources of value creation from platform technologies\",\"title_zh\":\"从平台技术中识别创新价值创造来源的框架\",\"author\":\"Jones CH,Beitelshees M,Hill A,Griffiths D,Murphy M,Kapadia K,Dolsten M,True JM\",\"publication_info\":\"Proc Natl Acad Sci U S A. 2025 May 27;122(21):e2424665122.doi: 10.1073/pnas.2424665122.\",\"evidence_class\":\"Literature Review\"},{\"ref_num\":5,\"id\":\"a0c7e9132af2c4c3cb8354adaa5c2a1ceaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/39240991/\",\"title\":\"Deals of a feather… Modelling latent classes in R&D collaboration data using finite mixture analysis\",\"author\":\"Neilson T,Byrnes J,Rohde N\",\"publication_info\":\"PLoS One. 2024 Sep 6;19(9):e0307116.doi: 10.1371/journal.pone.0307116.\",\"evidence_class\":\"Other\"},{\"ref_num\":6,\"id\":\"9007f227f4eeba24bca8cc51307dfe0feaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/15309760/\",\"title\":\"Valuation--what you need to know\",\"title_zh\":\"估值 -- 你需要知道的\",\"author\":\"Frei P,Leleux B\",\"publication_info\":\"Nat Biotechnol. 2004 Aug;22(8):1049-51.\",\"evidence_class\":\"Other\"},{\"ref_num\":7,\"id\":\"ac66743cf071de37fe2e5c443d658c18eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/11533634/\",\"title\":\"Putting a price on biotechnology\",\"title_zh\":\"为生物技术定价\",\"author\":\"Stewart JJ,Allison PN,Johnson RS\",\"publication_info\":\"Nat Biotechnol. 2001 Sep;19(9):813-7.doi: 10.1038/nbt0901-813.\",\"evidence_class\":\"Other\"},{\"ref_num\":8,\"id\":\"df16d9603076ed25c4a82260105ac550eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/40388610/\",\"title\":\"Framework to identify innovative sources of value creation from platform technologies\",\"title_zh\":\"从平台技术中识别创新价值创造来源的框架\",\"author\":\"Jones CH,Beitelshees M,Hill A,Griffiths D,Murphy M,Kapadia K,Dolsten M,True JM\",\"publication_info\":\"Proc Natl Acad Sci U S A. 2025 May 27;122(21):e2424665122.doi: 10.1073/pnas.2424665122.\",\"evidence_class\":\"Literature Review\"},{\"ref_num\":9,\"id\":\"cfc37a94e38cfc2895ed4c8eb632d7a4eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/25965753/\",\"title\":\"Biotech's wellspring--a survey of the health of the private sector in 2014\",\"title_zh\":\"生物技术的源泉 -- 2014年私营部门健康状况调查\",\"author\":\"Huggett B\",\"publication_info\":\"Nat Biotechnol. 2015 May;33(5):470-7.doi: 10.1038/nbt.3218.\",\"evidence_class\":\"Literature Review\"},{\"ref_num\":10,\"id\":\"edcf07f02519449a952da67eb9efe7e7eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/35038054/\",\"title\":\"Value drivers of development stage biopharma companies\",\"title_zh\":\"发展阶段生物制药公司的价值驱动因素\",\"author\":\"Michaeli DT,Yagmur HB,Achmadeev T,Michaeli T\",\"publication_info\":\"Eur J Health Econ. 2022 Nov;23(8):1287-1296.doi: 10.1007/s10198-021-01427-5.\",\"evidence_class\":\"Other\"},{\"ref_num\":11,\"id\":\"e988df3792a5a30d8e31d9791dc03f76eaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/17040044/\",\"title\":\"Can science be a business? Lessons from biotech\",\"title_zh\":\"科学能成为一门生意吗？生物技术的教训\",\"author\":\"Pisano GP\",\"publication_info\":\"Harv Bus Rev. 2006 Oct;84(10):114-24, 150.\",\"evidence_class\":\"Other\"},{\"ref_num\":12,\"id\":\"66662dae498bedcee7372cc23bbcf1fceaa37a3c-251218\",\"url\":\"https://pubmed.ncbi.nlm.nih.gov/15815665/\",\"title\":\"Getting real about valuations in biotech\",\"title_zh\":\"真正了解生物技术领域的估值\",\"author\":\"Villiger R,Bogdan B\",\"publication_info\":\"Nat Biotechnol. 2005 Apr;23(4):423-8.doi: 10.1038/nbt0405-423.\",\"evidence_class\":\"Other\"}]}}],\"usage\":{\"prompt_tokens\":87722,\"completion_tokens\":120,\"total_tokens\":87842,\"search_count\":9}}"
+      }
+    },
+    {
+      "ts": "2026-02-15T09:08:16.522Z",
+      "duration_ms": 3421,
+      "request": {
+        "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"model\":\"qwen3-max\",\"messages\":[{\"role\":\"system\",\"content\":\"You extract biotech valuation-relevant structured data. Return strict JSON only.\"},{\"role\":\"user\",\"content\":\"{\\\"task\\\":\\\"Build company analysis draft for valuation prefill.\\\",\\\"company_name\\\":\\\"????\\\",\\\"output_schema\\\":{\\\"company_name\\\":\\\"string\\\",\\\"summary\\\":\\\"string\\\",\\\"financials\\\":{\\\"cash_equivalents\\\":\\\"number\\\",\\\"total_debt\\\":\\\"number\\\",\\\"shares_outstanding\\\":\\\"number\\\"},\\\"platform\\\":{\\\"value\\\":\\\"number\\\",\\\"description\\\":\\\"string\\\",\\\"valuation_method\\\":\\\"string?\\\",\\\"reference_range\\\":\\\"string?\\\"},\\\"pipelines\\\":[{\\\"name\\\":\\\"string\\\",\\\"indications\\\":[{\\\"name\\\":\\\"string\\\",\\\"phase\\\":\\\"Preclinical|Phase 1|Phase 2|Phase 3|NDA|Marketed\\\",\\\"params\\\":{\\\"target_patients\\\":\\\"number?\\\",\\\"price_per_patient\\\":\\\"number?\\\",\\\"peak_market_share\\\":\\\"number?\\\",\\\"pos_p1\\\":\\\"number?\\\",\\\"pos_p2\\\":\\\"number?\\\",\\\"pos_p3\\\":\\\"number?\\\",\\\"pos_nda\\\":\\\"number?\\\",\\\"cost_p1\\\":\\\"number?\\\",\\\"cost_p2\\\":\\\"number?\\\",\\\"cost_p3\\\":\\\"number?\\\",\\\"cost_nda\\\":\\\"number?\\\"},\\\"ai_analysis\\\":{\\\"summary\\\":\\\"string\\\",\\\"confidence\\\":\\\"0-1 number\\\",\\\"source\\\":\\\"string\\\",\\\"reasoning\\\":\\\"string\\\"}}]}]},\\\"constraints\\\":[\\\"Only use provided sources.\\\",\\\"If unknown, set numeric fields to 0 and explain uncertainty in ai_analysis.reasoning.\\\",\\\"Return JSON object, no markdown.\\\"],\\\"sources\\\":[{\\\"title\\\":\\\"AMiner paper QA search: ????\\\",\\\"provider\\\":\\\"aminer_paper_qa\\\",\\\"source\\\":\\\"aminer:paper_qa_search\\\",\\\"source_type\\\":\\\"paper\\\",\\\"content\\\":\\\"Query: ????\\\\nReturned: 0\\\"},{\\\"title\\\":\\\"???? analysis task context\\\",\\\"source\\\":\\\"internal://analysis/context\\\",\\\"source_type\\\":\\\"other\\\",\\\"content\\\":\\\"Company selected: ????. Materials collected: 1.\\\"}]}\"}],\"temperature\":0.1,\"response_format\":{\"type\":\"json_object\"}}"
+      },
+      "response": {
+        "status": 200,
+        "ok": true,
+        "headers": {
+          "content-encoding": "gzip",
+          "content-type": "application/json",
+          "date": "Sun, 15 Feb 2026 09:08:17 GMT",
+          "req-arrive-time": "1771146494609",
+          "req-cost-time": "3024",
+          "resp-start-time": "1771146497634",
+          "server": "istio-envoy",
+          "transfer-encoding": "chunked",
+          "vary": "Origin,Access-Control-Request-Method,Access-Control-Request-Headers, Accept-Encoding",
+          "x-dashscope-call-gateway": "true",
+          "x-envoy-upstream-service-time": "3024",
+          "x-request-id": "37ad577f-61ae-9f22-8f66-195295f91ff9"
+        },
+        "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"content\":\"{\\n  \\\"company_name\\\": \\\"????\\\",\\n  \\\"summary\\\": \\\"Insufficient data available to generate a meaningful company summary. The provided sources contain no substantive information about the company's operations, technology, or market position.\\\",\\n  \\\"financials\\\": {\\n    \\\"cash_equivalents\\\": 0,\\n    \\\"total_debt\\\": 0,\\n    \\\"shares_outstanding\\\": 0\\n  },\\n  \\\"platform\\\": {\\n    \\\"value\\\": 0,\\n    \\\"description\\\": \\\"No platform details could be identified from the provided sources.\\\",\\n    \\\"valuation_method\\\": null,\\n    \\\"reference_range\\\": null\\n  },\\n  \\\"pipelines\\\": []\\n}\",\"role\":\"assistant\"}}],\"created\":1771146494,\"id\":\"chatcmpl-37ad577f-61ae-9f22-8f66-195295f91ff9\",\"model\":\"qwen3-max\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":131,\"prompt_tokens\":358,\"prompt_tokens_details\":{\"cached_tokens\":0},\"total_tokens\":489}}"
+      }
+    }
+  ]
+}

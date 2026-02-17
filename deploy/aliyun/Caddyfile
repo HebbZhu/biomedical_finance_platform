@@ -1,0 +1,21 @@
+{
+  email {$CADDY_EMAIL}
+}
+
+# Use SITE_ADDRESS in .env.production
+# - Production domain example: app.example.com
+# - First-time quick test (HTTP only): :80
+{$SITE_ADDRESS} {
+  encode zstd gzip
+
+  @api path /api/* /metrics*
+  reverse_proxy @api app:3000
+  reverse_proxy app:3000
+
+  header {
+    X-Content-Type-Options "nosniff"
+    X-Frame-Options "DENY"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    -Server
+  }
+}

@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://bioval_user:bioval_pass@localhost:5432/bioval?schema=public
+      ADMIN_API_KEY: ci_admin_key_123456789
+      DEFAULT_TENANT_NAME: Default Tenant
+      SMOKE_PORT: "8011"
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: bioval_user
+          POSTGRES_PASSWORD: bioval_pass
+          POSTGRES_DB: bioval
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bioval_user -d bioval"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run DB migrations
+        run: pnpm db:migrate
+
+      - name: Seed DB
+        run: pnpm db:seed
+
+      - name: Gate checks
+        run: |
+          pnpm prisma validate
+          pnpm check
+          pnpm build
+          pnpm smoke

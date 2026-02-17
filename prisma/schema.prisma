@@ -1,0 +1,267 @@
+// Prisma schema for BioValuation AI
+// Provider is PostgreSQL for production (Aliyun). Use Docker compose for local dev.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ValuationTask {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  status    String
+  progress  Int      @default(0)
+  errorMessage String?
+  startedAt DateTime?
+  completedAt DateTime?
+  inputs    Json
+  result    Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+}
+
+model AnalysisTask {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  status      String
+  progress    Int
+  currentStep String
+  result      Json?
+  errorMessage String?
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+}
+
+model Document {
+  id           String   @id @default(uuid())
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id])
+  title        String
+  originalName String
+  fileName     String
+  contentType  String
+  sizeBytes    Int
+  sha256       String
+  storagePath  String
+
+  sourceType   String
+  sourceRef    String?
+  publishedYear Int?
+  notes        String?
+
+  referencedBy ReferenceParam[]
+  snippets     DocumentSnippet[]
+  knowledgeItems KnowledgeItem[]
+
+  createdAt    DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+}
+
+model DocumentSnippet {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  documentId  String
+  document    Document @relation(fields: [documentId], references: [id])
+  content     String
+  pageStart   Int?
+  pageEnd     Int?
+  extractionMethod String
+  extractionModel String?
+  extractionConfidence Float?
+  reviewStatus String @default("pending")
+  reviewedBy String?
+  reviewedAt DateTime?
+  reviewComment String?
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  knowledgeItems KnowledgeItem[]
+
+  @@index([documentId])
+  @@index([tenantId, createdAt])
+}
+
+model ReferenceParam {
+  id           String   @id @default(uuid())
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id])
+
+  // baseline | domain | project
+  scopeLevel   String
+  // GLOBAL | US | CN
+  region       String
+
+  therapeuticArea String?
+  indicationKey   String?
+  indicationName  String?
+  modality        String?
+
+  projectId     String?
+  assetKey      String?
+  relationType  String   @default("company")
+  pipelineName  String?
+
+  paramKey      String
+
+  // Most parameters are numeric; keep JSON for future extensions (e.g., distributions).
+  valueNumber   Float?
+  valueJson     Json?
+  unit          String
+
+  version       String
+  effectiveDate DateTime
+
+  status        String
+  createdBy     String?
+  approvedBy    String?
+  approvedAt    DateTime?
+  rejectedReason String?
+  locked        Boolean @default(false)
+
+  sourceType    String
+  sourceRef     String?
+  logicType     String?
+  logicSummary  String?
+  formulaExpression String?
+  formulaInputs Json?
+  confidence    Float
+  notes         String?
+
+  evidenceDocumentId String?
+  evidenceDocument   Document? @relation(fields: [evidenceDocumentId], references: [id])
+  reviewLogs      ReferenceParamReviewLog[]
+
+  createdAt     DateTime @default(now())
+
+  @@index([paramKey, scopeLevel, region])
+  @@index([indicationKey, region])
+  @@index([projectId, paramKey])
+  @@index([effectiveDate])
+  @@index([tenantId, createdAt])
+  @@index([tenantId, relationType, createdAt])
+}
+
+model ReferenceParamReviewLog {
+  id               String   @id @default(uuid())
+  tenantId         String
+  tenant           Tenant   @relation(fields: [tenantId], references: [id])
+  referenceParamId String
+  referenceParam   ReferenceParam @relation(fields: [referenceParamId], references: [id])
+  action           String
+  actor            String
+  comment          String?
+  meta             Json?
+  createdAt        DateTime @default(now())
+
+  @@index([referenceParamId, createdAt])
+  @@index([tenantId, createdAt])
+}
+
+model KnowledgeItem {
+  id            String   @id @default(uuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+
+  title         String
+  content       String
+  summary       String?
+  status        String
+  projectId     String?
+  sourceType    String
+  sourceRef     String?
+  tags          Json?
+
+  documentId    String?
+  document      Document? @relation(fields: [documentId], references: [id])
+  documentSnippetId String?
+  documentSnippet   DocumentSnippet? @relation(fields: [documentSnippetId], references: [id])
+
+  contributorName String
+  createdBy     String?
+  confirmedBy   String?
+  confirmedAt   DateTime?
+  publishedBy   String?
+  publishedAt   DateTime?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([tenantId, status, createdAt])
+  @@index([tenantId, projectId, createdAt])
+}
+
+model KnowledgeChatSession {
+  id            String   @id @default(uuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+  title         String
+  createdBy     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  messages      KnowledgeChatMessage[]
+
+  @@index([tenantId, createdAt])
+}
+
+model KnowledgeChatMessage {
+  id            String   @id @default(uuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+  sessionId     String
+  session       KnowledgeChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role          String
+  content       String
+  citations     Json?
+  createdAt     DateTime @default(now())
+
+  @@index([sessionId, createdAt])
+  @@index([tenantId, createdAt])
+}
+
+model Tenant {
+  id        String   @id @default(uuid())
+  name      String
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  apiKeys        ApiKey[]
+  valuationTasks ValuationTask[]
+  analysisTasks  AnalysisTask[]
+  documents      Document[]
+  documentSnippets DocumentSnippet[]
+  referenceParams ReferenceParam[]
+  referenceParamReviewLogs ReferenceParamReviewLog[]
+  knowledgeItems KnowledgeItem[]
+  knowledgeChatSessions KnowledgeChatSession[]
+  knowledgeChatMessages KnowledgeChatMessage[]
+
+  @@unique([name])
+}
+
+model ApiKey {
+  id         String   @id @default(uuid())
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id])
+  name       String
+  keyHash    String   @unique
+  role       String
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime @default(now())
+
+  @@index([tenantId, role])
+}

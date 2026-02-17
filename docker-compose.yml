@@ -1,0 +1,30 @@
+﻿services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bioval_user
+      POSTGRES_PASSWORD: bioval_pass
+      POSTGRES_DB: bioval
+    ports:
+      - "55432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    depends_on:
+      - db
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://bioval_user:bioval_pass@db:5432/bioval?schema=public
+      UPLOAD_DIR: /app/uploads
+      MAX_PDF_UPLOAD_BYTES: 15728640
+    volumes:
+      - uploads_data:/app/uploads
+    command: ["sh", "-c", "pnpm prisma migrate deploy && node dist/index.js"]
+
+volumes:
+  db_data:
+  uploads_data:
