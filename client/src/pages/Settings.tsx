@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -201,7 +201,9 @@ export default function Settings() {
   const { currency, setCurrency } = useCurrency();
   const { language, setLanguage } = useLanguage();
 
-  const [reviewerName, setReviewerName] = useState("");
+  const [reviewerName, setReviewerName] = useState(
+    () => localStorage.getItem("reviewer_name") || localStorage.getItem("analytics_user_name") || ""
+  );
 
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
@@ -349,6 +351,13 @@ export default function Settings() {
     await queryClient.invalidateQueries({ queryKey: ["knowledge-items"] });
     await queryClient.invalidateQueries({ queryKey: ["knowledge-items-published"] });
   };
+
+  useEffect(() => {
+    const normalized = reviewerName.trim();
+    if (!normalized) return;
+    localStorage.setItem("reviewer_name", normalized);
+    localStorage.setItem("analytics_user_name", normalized);
+  }, [reviewerName]);
 
   const uploadDocument = async () => {
     if (!pdfFile || pdfFile.type !== "application/pdf") return toast.error("请先选择 PDF 文件");

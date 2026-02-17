@@ -234,6 +234,15 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
   const [location, setLocation] = useLocation();
   const { t, millionUnit, millionSharesUnit } = useLanguage();
   const [currentStep, setCurrentStep] = useState<Step>('input');
+  const [actorName, setActorName] = useState<string>(() => {
+    if (typeof window === 'undefined') return '';
+    return (
+      localStorage.getItem('analytics_user_name') ||
+      localStorage.getItem('reviewer_name') ||
+      localStorage.getItem('user_name') ||
+      ''
+    );
+  });
   
   // Auto-collapse sidebar when entering complex steps
   useEffect(() => {
@@ -304,6 +313,65 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
   const [selectedIndicationIndex, setSelectedIndicationIndex] = useState<number>(0);
   const [showAIDetail, setShowAIDetail] = useState(false);
   const [currentAIDetail, setCurrentAIDetail] = useState<AIAnalysisDetail | undefined>(undefined);
+
+  const persistActorName = (raw: string) => {
+    const normalized = raw.trim();
+    if (!normalized) return;
+    localStorage.setItem('analytics_user_name', normalized);
+    localStorage.setItem('reviewer_name', normalized);
+  };
+
+  const ensureActorName = () => {
+    const normalized = actorName.trim();
+    if (!normalized) {
+      toast.error("请先填写用户名，再执行分析或估值");
+      setCurrentStep('input');
+      return null;
+    }
+    persistActorName(normalized);
+    return normalized;
+  };
+
+  const loadDemoCase = () => {
+    const nsclc = buildNewIndication("NSCLC", "Phase 3");
+    nsclc.params.target_patients = 160000;
+    nsclc.params.price_per_patient = 62000;
+    nsclc.params.peak_market_share = 18;
+    nsclc.params.launch_year = new Date().getFullYear() + 3;
+    nsclc.params.peak_sales_year = (nsclc.params.launch_year ?? new Date().getFullYear()) + 5;
+
+    const breast = buildNewIndication("Breast Cancer", "Phase 2");
+    breast.params.target_patients = 120000;
+    breast.params.price_per_patient = 48000;
+    breast.params.peak_market_share = 10;
+    breast.params.launch_year = new Date().getFullYear() + 4;
+    breast.params.peak_sales_year = (breast.params.launch_year ?? new Date().getFullYear()) + 6;
+
+    setCompanyName("Demo Bio Therapeutics");
+    setFinancials({
+      cash_equivalents: 380,
+      total_debt: 120,
+      shares_outstanding: 220
+    });
+    setPlatform({
+      value: 450,
+      description: "双抗平台+ADC工程化能力",
+      valuation_method: "可比交易法 + 重置成本法",
+      reference_range: "USD 380m - 520m"
+    });
+    setPipelines([
+      {
+        name: "DBT-101",
+        indications: [nsclc]
+      },
+      {
+        name: "DBT-203",
+        indications: [breast]
+      }
+    ]);
+    setCurrentStep('financials');
+    toast.success("Demo 已加载。你可以直接查看完整估值流程。");
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -407,6 +475,9 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
   };
 
   const handleAnalyzeCompany = async () => {
+    if (!ensureActorName()) {
+      return;
+    }
     if (!companyName.trim()) {
       alert("请输入企业名称");
       return;
@@ -630,6 +701,9 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
   };
 
   const handleSubmit = async () => {
+    if (!ensureActorName()) {
+      return;
+    }
     if (!companyName.trim()) {
       toast.error("请先填写企业名称");
       return;
@@ -696,6 +770,18 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
             <CardContent className="p-5">
               <div className="space-y-4">
                 <div>
+                  <Label htmlFor="actor-name" className="text-base font-medium mb-3 block text-slate-700 dark:text-slate-200">
+                    ????????????
+                  </Label>
+                  <Input
+                    id="actor-name"
+                    placeholder="??????"
+                    className="h-12 mb-4 bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800"
+                    value={actorName}
+                    onChange={(e) => setActorName(e.target.value)}
+                    onBlur={(e) => persistActorName(e.target.value)}
+                  />
+
                   <Label htmlFor="company-name" className="text-base font-medium mb-3 block text-slate-700 dark:text-slate-200">
                     目标企业名称
                   </Label>
@@ -729,6 +815,14 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
                       开始智能估值分析
                     </>
                   )}
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full h-11"
+                  onClick={loadDemoCase}
+                  disabled={isAnalyzing}
+                >
+                  ?? Demo ???????????????
                 </Button>
               </div>
               
