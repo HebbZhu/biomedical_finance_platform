@@ -24,7 +24,15 @@ function Fail {
   throw $Text
 }
 
+function Assert-LastExit {
+  param([string]$Action)
+  if ($LASTEXITCODE -ne 0) {
+    Fail "$Action failed (exit code $LASTEXITCODE)."
+  }
+}
+
 $repoRoot = (& git rev-parse --show-toplevel 2>$null)
+Assert-LastExit "git rev-parse"
 if (-not $repoRoot) {
   Fail "Not in a Git repository. First run: cd D:\trac_project\biomedical_finance_platform"
 }
@@ -48,22 +56,28 @@ if (-not $Message) {
 if (-not $SkipCheck) {
   Write-Step "Run pnpm check"
   & pnpm check
+  Assert-LastExit "pnpm check"
 }
 
 if (-not $SkipBuild) {
   Write-Step "Run pnpm build"
   & pnpm build
+  Assert-LastExit "pnpm build"
 }
 
 Write-Step "Commit and push to $Branch"
 & git add -A
+Assert-LastExit "git add"
 $pending = & git status --porcelain
+Assert-LastExit "git status"
 if ($pending) {
   & git commit -m "$Message"
+  Assert-LastExit "git commit"
 } else {
   Write-Host "No local changes, skip commit."
 }
 & git push origin $Branch
+Assert-LastExit "git push"
 
 if ($NoDeploy) {
   Write-Host ""
@@ -82,6 +96,7 @@ if (-not (Test-Path $PemPath)) {
 }
 
 $shortSha = (& git rev-parse --short HEAD).Trim()
+Assert-LastExit "git rev-parse --short"
 $timePart = Get-Date -Format "yyyyMMdd-HHmmss"
 $archiveName = "biomed-release-$timePart-$shortSha.tar.gz"
 $localArchive = Join-Path $env:TEMP $archiveName
@@ -93,9 +108,11 @@ if (Test-Path $localArchive) {
 
 Write-Step "Create release archive ($shortSha)"
 & git archive --format=tar.gz --output="$localArchive" HEAD
+Assert-LastExit "git archive"
 
 Write-Step "Upload release archive to server"
 & scp -F NUL -i "$PemPath" "$localArchive" "${ServerUser}@${ServerHost}:$remoteArchive"
+Assert-LastExit "scp upload"
 
 $remoteScriptTemplate = @'
 set -euo pipefail
@@ -122,6 +139,7 @@ $remoteScript = $remoteScriptTemplate.
 
 Write-Step "Run remote deployment"
 $remoteScript | & ssh -F NUL -i "$PemPath" "${ServerUser}@${ServerHost}" "bash -s"
+Assert-LastExit "ssh remote deploy"
 
 if (Test-Path $localArchive) {
   Remove-Item $localArchive -Force
