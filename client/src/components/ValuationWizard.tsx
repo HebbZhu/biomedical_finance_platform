@@ -244,8 +244,7 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
     );
   });
   const [showActorDialog, setShowActorDialog] = useState(false);
-  const [pendingAction, setPendingAction] = useState<null | 'analyze' | 'submit' | 'demo'>(null);
-  const [isDemoSubmitting, setIsDemoSubmitting] = useState(false);
+  const [pendingAction, setPendingAction] = useState<null | 'analyze' | 'submit'>(null);
   
   // Auto-collapse sidebar when entering complex steps
   useEffect(() => {
@@ -324,7 +323,7 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
     localStorage.setItem('reviewer_name', normalized);
   };
 
-  const ensureActorName = (action: 'analyze' | 'submit' | 'demo') => {
+  const ensureActorName = (action: 'analyze' | 'submit') => {
     const normalized = actorName.trim();
     if (!normalized) {
       toast.error("\u8bf7\u5148\u586b\u5199\u7528\u6237\u540d\uff0c\u518d\u6267\u884c\u5206\u6790\u6216\u4f30\u503c");
@@ -764,38 +763,6 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
     }
   };
 
-  const handleRunDemoValuation = async () => {
-    if (!ensureActorName('demo')) {
-      return;
-    }
-    const demo = buildDemoEnterpriseData();
-    setCompanyName(demo.company_name);
-    setFinancials(demo.financials);
-    setPlatform(demo.platform);
-    setPipelines(demo.pipelines);
-    setIsDemoSubmitting(true);
-
-    try {
-      const response = await api.submitValuation(demo);
-      toast.success("\u5df2\u751f\u6210 Demo \u4f30\u503c\u7ed3\u679c");
-      if (onComplete) {
-        onComplete(response.task_id);
-      } else {
-        setLocation(`/?project=${response.task_id}`);
-      }
-    } catch (error) {
-      console.error("Demo valuation failed:", error);
-      const anyErr = error as any;
-      const message =
-        anyErr?.response?.data?.error?.message ||
-        anyErr?.message ||
-        "\u6267\u884c Demo \u4f30\u503c\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5";
-      toast.error("\u6267\u884c Demo \u4f30\u503c\u5931\u8d25", { description: String(message) });
-    } finally {
-      setIsDemoSubmitting(false);
-    }
-  };
-
   const handleActorDialogConfirm = async () => {
     const normalized = actorName.trim();
     if (!normalized) {
@@ -811,8 +778,6 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
       await handleAnalyzeCompany();
     } else if (action === 'submit') {
       await handleSubmit();
-    } else if (action === 'demo') {
-      await handleRunDemoValuation();
     }
   };
 
@@ -893,17 +858,7 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
                   onClick={loadDemoCase}
                   disabled={isAnalyzing}
                 >
-                  {"\u52a0\u8f7d Demo \u4f01\u4e1a\uff08\u5148\u4f53\u9a8c\uff0c\u4e0d\u8c03\u7528\u5916\u90e8\u5206\u6790\uff09"}
-                </Button>
-                <Button
-                  variant="secondary"
-                  className="w-full h-11"
-                  onClick={handleRunDemoValuation}
-                  disabled={isAnalyzing || isDemoSubmitting}
-                >
-                  {isDemoSubmitting
-                    ? "\u6b63\u5728\u8ba1\u7b97 Demo \u4f30\u503c..."
-                    : "\u4e00\u952e\u8fd0\u884c Demo \u5e76\u67e5\u770b\u6700\u7ec8\u56fe\u8868"}
+                  {"\u52a0\u8f7d Demo \u4f01\u4e1a\uff08\u6309\u6b63\u5e38\u6d41\u7a0b\u70b9\u51fb\uff0c\u53ef\u76f4\u8fbe\u6700\u7ec8\u56fe\u8868\uff09"}
                 </Button>
               </div>
               
