@@ -96,6 +96,43 @@ chmod +x deploy/aliyun/*.sh
 docker compose --env-file .env.production -f deploy/aliyun/docker-compose.prod.yml ps
 ```
 
+### 2.1 Windows 一键发布（本地改完直接上线）
+
+如果你在 Windows 本地开发，可以用项目内脚本一键完成：
+
+- 本地 `check/build`
+- `git add/commit/push`
+- 打包上传到 ECS
+- 远端自动执行 `deploy.sh`
+
+先做一次配置（仅首次）：
+
+```powershell
+cd D:\trac_project\biomedical_finance_platform
+copy deploy\aliyun\release.config.example.json deploy\aliyun\release.config.json
+```
+
+编辑 `deploy/aliyun/release.config.json`，填写：
+
+- `serverHost`：ECS 公网 IP
+- `serverUser`：一般 `root`
+- `pemPath`：你的 pem 文件绝对路径
+- `remoteDir`：一般 `/opt/biomedical_finance_platform`
+- `branch`：一般 `master`
+
+然后每次发布只需要：
+
+```powershell
+cd D:\trac_project\biomedical_finance_platform
+powershell -ExecutionPolicy Bypass -File .\deploy\aliyun\one-click-release.ps1 -Message "release: xxxx"
+```
+
+可选参数：
+
+- `-NoDeploy`：只提交推送，不部署到 ECS
+- `-SkipCheck`：跳过 `pnpm check`
+- `-SkipBuild`：跳过 `pnpm build`
+
 ---
 
 ## 3. 验收清单（外部可访问）
@@ -164,4 +201,3 @@ docker compose --env-file .env.production -f deploy/aliyun/docker-compose.prod.y
 
 - 检查 `DATABASE_URL`
 - 检查 RDS 白名单是否放通 ECS
-

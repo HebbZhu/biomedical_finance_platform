@@ -1,0 +1,7 @@
+{
+  "serverHost": "43.99.58.56",
+  "serverUser": "root",
+  "pemPath": "D:/your-path/myregion.pem",
+  "remoteDir": "/opt/biomedical_finance_platform",
+  "branch": "master"
+}
