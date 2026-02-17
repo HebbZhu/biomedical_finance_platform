@@ -133,6 +133,7 @@ if [ -n "$ENV_BAK" ] && [ -f "$ENV_BAK" ]; then
   mv "$ENV_BAK" "__REMOTE_DIR__/.env.production"
 fi
 cd "__REMOTE_DIR__"
+find deploy/aliyun -type f -name "*.sh" -exec sed -i 's/\r$//' {} \;
 chmod +x deploy/aliyun/*.sh
 ./deploy/aliyun/deploy.sh
 rm -f "__REMOTE_ARCHIVE__"
