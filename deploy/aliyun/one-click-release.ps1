@@ -7,6 +7,7 @@ param(
   [string]$RemoteDir = "/opt/biomedical_finance_platform",
   [switch]$SkipCheck,
   [switch]$SkipBuild,
+  [switch]$SkipPush,
   [switch]$NoDeploy
 )
 
@@ -76,8 +77,12 @@ if ($pending) {
 } else {
   Write-Host "No local changes, skip commit."
 }
-& git push origin $Branch
-Assert-LastExit "git push"
+if ($SkipPush) {
+  Write-Host "Skip git push (-SkipPush)."
+} else {
+  & git push origin $Branch
+  Assert-LastExit "git push"
+}
 
 if ($NoDeploy) {
   Write-Host ""

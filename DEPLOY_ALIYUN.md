@@ -132,6 +132,7 @@ powershell -ExecutionPolicy Bypass -File .\deploy\aliyun\one-click-release.ps1 -
 - `-NoDeploy`：只提交推送，不部署到 ECS
 - `-SkipCheck`：跳过 `pnpm check`
 - `-SkipBuild`：跳过 `pnpm build`
+- `-SkipPush`：不执行 `git push`（GitHub 网络异常时可本地直传部署）
 
 ---
 
