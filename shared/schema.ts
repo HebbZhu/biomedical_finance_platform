@@ -546,3 +546,45 @@ export const KnowledgeChatRequestSchema = z.object({
 });
 
 export type KnowledgeChatRequest = z.infer<typeof KnowledgeChatRequestSchema>;
+
+export const AnalyticsEventTypeSchema = z.enum([
+  "page_view",
+  "analysis_start",
+  "analysis_confirm",
+  "gap_fill_start",
+  "gap_fill_confirm",
+  "valuation_submit",
+  "valuation_recalculate",
+  "document_upload",
+  "knowledge_chat",
+  "custom"
+]);
+
+export type AnalyticsEventType = z.infer<typeof AnalyticsEventTypeSchema>;
+
+export const AnalyticsEventTrackSchema = z.object({
+  eventType: AnalyticsEventTypeSchema,
+  pagePath: z.string().min(1).max(512).optional(),
+  userName: z.string().min(1).max(128).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional()
+});
+
+export type AnalyticsEventTrack = z.infer<typeof AnalyticsEventTrackSchema>;
+
+export const AnalyticsEventSchema = z.object({
+  id: z.string().uuid(),
+  eventType: AnalyticsEventTypeSchema,
+  actorName: z.string().optional(),
+  sessionId: z.string().optional(),
+  clientId: z.string().optional(),
+  requestPath: z.string().optional(),
+  requestMethod: z.string().optional(),
+  pagePath: z.string().optional(),
+  ipAddress: z.string().optional(),
+  userAgent: z.string().optional(),
+  referrer: z.string().optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
+  createdAt: z.string()
+});
+
+export type AnalyticsEvent = z.infer<typeof AnalyticsEventSchema>;

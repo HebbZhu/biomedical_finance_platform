@@ -1,6 +1,9 @@
 ﻿import axios from "axios";
 import { EnterpriseInputSchema } from "@shared/schema";
 import type {
+  AnalyticsEvent,
+  AnalyticsEventTrack,
+  AnalyticsEventType,
   EnterpriseInput,
   Financials,
   Platform,
@@ -34,15 +37,44 @@ const axiosInstance = axios.create({
   }
 });
 
+const ANALYTICS_SESSION_KEY = "analytics_session_id";
+const ANALYTICS_CLIENT_KEY = "analytics_client_id";
+
+const createStableClientId = () => {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `cid_${Math.random().toString(36).slice(2, 10)}_${Date.now().toString(36)}`;
+};
+
+const ensureStorageValue = (key: string, builder: () => string) => {
+  const existing = localStorage.getItem(key);
+  if (existing) return existing;
+  const created = builder();
+  localStorage.setItem(key, created);
+  return created;
+};
+
 axiosInstance.interceptors.request.use((config) => {
   const apiKey = localStorage.getItem("api_key") || localStorage.getItem("token");
   const tenantId = localStorage.getItem("tenant_id");
+  const userName =
+    localStorage.getItem("analytics_user_name") ||
+    localStorage.getItem("reviewer_name") ||
+    localStorage.getItem("user_name");
+  const sessionId = ensureStorageValue(ANALYTICS_SESSION_KEY, () => createStableClientId());
+  const clientId = ensureStorageValue(ANALYTICS_CLIENT_KEY, () => createStableClientId());
   if (apiKey) {
     config.headers.Authorization = `Bearer ${apiKey}`;
   }
   if (tenantId) {
     config.headers["x-tenant-id"] = tenantId;
   }
+  if (userName) {
+    config.headers["x-user-name"] = userName;
+  }
+  config.headers["x-session-id"] = sessionId;
+  config.headers["x-client-id"] = clientId;
   return config;
 });
 
@@ -121,6 +153,23 @@ export interface AnalysisPlan {
   region: "GLOBAL" | "US" | "CN";
   sources: Array<{ provider: string; request_preview: string; enabled: boolean; reason?: string }>;
   models: Array<{ provider: string; model?: string; enabled: boolean; reason?: string }>;
+}
+
+export interface AnalyticsSummary {
+  days: number;
+  totalEvents: number;
+  pageViews: number;
+  testActions: number;
+  uniqueUsers: number;
+  uniqueSessions: number;
+  byEventType: Array<{ eventType: AnalyticsEventType; count: number }>;
+  topUsers: Array<{ userName: string; count: number }>;
+}
+
+export interface AnalyticsEventsResponse {
+  days: number;
+  count: number;
+  events: AnalyticsEvent[];
 }
 
 export interface AnalysisMaterialDocument {
@@ -304,6 +353,26 @@ const unwrap = <T>(response: ApiResponse<T>): T => {
 };
 
 export const api = {
+  trackAnalyticsEvent: async (payload: AnalyticsEventTrack): Promise<void> => {
+    const { data } = await axiosInstance.post<ApiResponse<{ tracked: true }>>("/analytics/events", payload);
+    unwrap(data);
+  },
+
+  getAnalyticsSummary: async (params?: { days?: number }): Promise<AnalyticsSummary> => {
+    const { data } = await axiosInstance.get<ApiResponse<AnalyticsSummary>>("/analytics/summary", { params });
+    return unwrap(data);
+  },
+
+  getAnalyticsEvents: async (params?: {
+    days?: number;
+    limit?: number;
+    eventType?: AnalyticsEventType;
+    actorName?: string;
+  }): Promise<AnalyticsEventsResponse> => {
+    const { data } = await axiosInstance.get<ApiResponse<AnalyticsEventsResponse>>("/analytics/events", { params });
+    return unwrap(data);
+  },
+
   getIndications: async (): Promise<IndicationListItem[]> => {
     const { data } = await axiosInstance.get<ApiResponse<IndicationListItem[]>>(
       "/parameters/indications"

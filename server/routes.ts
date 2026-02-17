@@ -1,4 +1,4 @@
-﻿import express, { Response } from "express";
+﻿import express, { Request, Response } from "express";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash, randomBytes } from "node:crypto";
@@ -8,6 +8,7 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import prisma from "./db/prisma";
 import {
+  AnalyticsEventTrackSchema,
   AnalyzeCompanyRequestSchema,
   DocumentCreateSchema,
   DocumentSnippetAutoExtractSchema,
@@ -30,6 +31,7 @@ import { INDICATION_CATALOG } from "./services/indications";
 import { buildAnalysisPlan } from "./services/analysisPlan";
 import { extractEvidenceSnippetsFromPdf } from "./services/documentSnippetExtractor";
 import { runKnowledgeAssistant } from "./services/knowledgeAssistant";
+import { log } from "./observability/logger";
 
 const router = express.Router();
 
@@ -396,6 +398,106 @@ const buildValuationCsv = (task: any) => {
 
 const hashApiKey = (rawKey: string) => createHash("sha256").update(rawKey).digest("hex");
 
+const trimToOptional = (value: string | undefined) => {
+  const v = value?.trim();
+  return v ? v : undefined;
+};
+
+const toMetadataObject = (value: unknown): Prisma.JsonObject | undefined => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  return value as Prisma.JsonObject;
+};
+
+const getClientIp = (req: Request) => {
+  const forwarded = req.header("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = trimToOptional(req.header("x-real-ip") ?? undefined);
+  if (realIp) return realIp;
+  return trimToOptional(req.socket.remoteAddress ?? undefined);
+};
+
+const mapAnalyticsEvent = (event: {
+  id: string;
+  eventType: string;
+  actorName: string | null;
+  actorApiKeyId: string | null;
+  sessionId: string | null;
+  clientId: string | null;
+  requestPath: string | null;
+  requestMethod: string | null;
+  pagePath: string | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+  referrer: string | null;
+  metadata: Prisma.JsonValue | null;
+  createdAt: Date;
+}) => ({
+  id: event.id,
+  eventType: event.eventType,
+  actorName: event.actorName ?? undefined,
+  actorApiKeyId: event.actorApiKeyId ?? undefined,
+  sessionId: event.sessionId ?? undefined,
+  clientId: event.clientId ?? undefined,
+  requestPath: event.requestPath ?? undefined,
+  requestMethod: event.requestMethod ?? undefined,
+  pagePath: event.pagePath ?? undefined,
+  ipAddress: event.ipAddress ?? undefined,
+  userAgent: event.userAgent ?? undefined,
+  referrer: event.referrer ?? undefined,
+  metadata: (event.metadata as Record<string, unknown> | undefined) ?? undefined,
+  createdAt: event.createdAt.toISOString()
+});
+
+const recordAnalyticsEvent = async (args: {
+  req: Request;
+  tenantId: string;
+  apiKeyId?: string | null;
+  fallbackActorName?: string;
+  eventType: string;
+  pagePath?: string;
+  metadata?: Record<string, unknown>;
+}) => {
+  try {
+    await prisma.analyticsEvent.create({
+      data: {
+        tenantId: args.tenantId,
+        eventType: args.eventType,
+        actorName: trimToOptional(args.req.header("x-user-name") ?? args.fallbackActorName) ?? null,
+        actorApiKeyId: args.apiKeyId ?? null,
+        sessionId: trimToOptional(args.req.header("x-session-id") ?? undefined) ?? null,
+        clientId: trimToOptional(args.req.header("x-client-id") ?? undefined) ?? null,
+        requestPath: trimToOptional(args.req.originalUrl.split("?")[0]) ?? null,
+        requestMethod: trimToOptional(args.req.method) ?? null,
+        pagePath: trimToOptional(args.pagePath) ?? null,
+        ipAddress: getClientIp(args.req) ?? null,
+        userAgent: trimToOptional(args.req.header("user-agent") ?? undefined) ?? null,
+        referrer: trimToOptional(args.req.header("referer") ?? undefined) ?? null,
+        metadata: (toMetadataObject(args.metadata) ?? Prisma.JsonNull) as any
+      }
+    });
+  } catch (error) {
+    log("warn", "analytics_event_write_failed", {
+      eventType: args.eventType,
+      reason: error instanceof Error ? error.message : String(error)
+    });
+  }
+};
+
+const AnalyticsEventListQuerySchema = z.object({
+  eventType: AnalyticsEventTrackSchema.shape.eventType.optional(),
+  actorName: z.string().max(128).optional(),
+  days: z.coerce.number().int().min(1).max(90).default(7),
+  limit: z.coerce.number().int().min(1).max(500).default(200)
+});
+
+const AnalyticsSummaryQuerySchema = z.object({
+  days: z.coerce.number().int().min(1).max(90).default(7)
+});
+
+
 router.get("/health", (_req, res) => sendSuccess(res, { status: "ok" }));
 router.use(authenticate);
 
@@ -406,6 +508,109 @@ router.get("/auth/me", (req, res) => {
     api_key_id: auth.apiKeyId,
     role: auth.role,
     key_name: auth.keyName
+  });
+});
+
+router.post("/analytics/events", async (req, res) => {
+  const auth = getAuthContext(req);
+  const parsed = AnalyticsEventTrackSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return sendError(res, 400, "Invalid analytics event payload", "VALIDATION_ERROR", parsed.error.flatten());
+  }
+
+  const payload = parsed.data;
+  await recordAnalyticsEvent({
+    req,
+    tenantId: auth.tenantId,
+    apiKeyId: auth.apiKeyId,
+    fallbackActorName: payload.userName ?? auth.keyName,
+    eventType: payload.eventType,
+    pagePath: payload.pagePath,
+    metadata: payload.metadata
+  });
+
+  return sendSuccess(res, { tracked: true });
+});
+
+router.get("/analytics/events", requireRole("admin"), async (req, res) => {
+  const auth = getAuthContext(req);
+  const parsed = AnalyticsEventListQuerySchema.safeParse(req.query);
+  if (!parsed.success) {
+    return sendError(res, 400, "Invalid analytics query", "VALIDATION_ERROR", parsed.error.flatten());
+  }
+  const q = parsed.data;
+  const since = new Date(Date.now() - q.days * 24 * 60 * 60 * 1000);
+
+  const events = await prisma.analyticsEvent.findMany({
+    where: {
+      tenantId: auth.tenantId,
+      eventType: q.eventType ?? undefined,
+      actorName: q.actorName ? { contains: q.actorName, mode: "insensitive" } : undefined,
+      createdAt: { gte: since }
+    },
+    orderBy: { createdAt: "desc" },
+    take: q.limit
+  });
+
+  return sendSuccess(res, {
+    days: q.days,
+    count: events.length,
+    events: events.map(mapAnalyticsEvent)
+  });
+});
+
+router.get("/analytics/summary", requireRole("admin"), async (req, res) => {
+  const auth = getAuthContext(req);
+  const parsed = AnalyticsSummaryQuerySchema.safeParse(req.query);
+  if (!parsed.success) {
+    return sendError(res, 400, "Invalid analytics summary query", "VALIDATION_ERROR", parsed.error.flatten());
+  }
+  const q = parsed.data;
+  const since = new Date(Date.now() - q.days * 24 * 60 * 60 * 1000);
+
+  const events = await prisma.analyticsEvent.findMany({
+    where: {
+      tenantId: auth.tenantId,
+      createdAt: { gte: since }
+    },
+    orderBy: { createdAt: "desc" },
+    take: 5000
+  });
+
+  const byEventTypeMap = new Map<string, number>();
+  const byUserMap = new Map<string, number>();
+  const sessionSet = new Set<string>();
+
+  for (const event of events) {
+    byEventTypeMap.set(event.eventType, (byEventTypeMap.get(event.eventType) ?? 0) + 1);
+    if (event.actorName) {
+      byUserMap.set(event.actorName, (byUserMap.get(event.actorName) ?? 0) + 1);
+    }
+    if (event.sessionId) {
+      sessionSet.add(event.sessionId);
+    }
+  }
+
+  const byEventType = Array.from(byEventTypeMap.entries())
+    .map(([eventType, count]) => ({ eventType, count }))
+    .sort((a, b) => b.count - a.count);
+  const topUsers = Array.from(byUserMap.entries())
+    .map(([userName, count]) => ({ userName, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 20);
+
+  const pageViews = byEventTypeMap.get("page_view") ?? 0;
+  const testActions = events.length - pageViews;
+
+  return sendSuccess(res, {
+    days: q.days,
+    totalEvents: events.length,
+    pageViews,
+    testActions,
+    uniqueUsers: byUserMap.size,
+    uniqueSessions: sessionSet.size,
+    byEventType,
+    topUsers
   });
 });
 
@@ -469,6 +674,19 @@ router.post("/valuation/submit", async (req, res) => {
   });
 
   enqueueValuation(taskId);
+
+  await recordAnalyticsEvent({
+    req,
+    tenantId: auth.tenantId,
+    apiKeyId: auth.apiKeyId,
+    fallbackActorName: auth.keyName ?? undefined,
+    eventType: "valuation_submit",
+    metadata: {
+      taskId,
+      companyName: payload.company_name,
+      region
+    }
+  });
 
   return sendSuccess(
     res,
@@ -551,6 +769,20 @@ router.post("/valuation/recalculate", async (req, res) => {
   });
 
   enqueueValuation(taskId);
+
+  await recordAnalyticsEvent({
+    req,
+    tenantId: auth.tenantId,
+    apiKeyId: auth.apiKeyId,
+    fallbackActorName: auth.keyName ?? undefined,
+    eventType: "valuation_recalculate",
+    metadata: {
+      taskId,
+      sourceTaskId: taskIdFromBody,
+      companyName: payload.company_name,
+      region
+    }
+  });
 
   return sendSuccess(
     res,
@@ -697,6 +929,19 @@ router.post("/parameters/analyze-company", async (req, res) => {
     where: { id: taskId, tenantId: auth.tenantId }
   });
 
+  await recordAnalyticsEvent({
+    req,
+    tenantId: auth.tenantId,
+    apiKeyId: auth.apiKeyId,
+    fallbackActorName: auth.keyName ?? undefined,
+    eventType: "analysis_start",
+    metadata: {
+      taskId,
+      companyName: company_name,
+      region: normalizedRegion
+    }
+  });
+
   return sendSuccess(
     res,
     {
@@ -733,6 +978,17 @@ router.post("/parameters/analyze-company/confirm/:taskId", async (req, res) => {
   });
 
   enqueueAnalysis(updated.id);
+
+  await recordAnalyticsEvent({
+    req,
+    tenantId: auth.tenantId,
+    apiKeyId: auth.apiKeyId,
+    fallbackActorName: auth.keyName ?? undefined,
+    eventType: "analysis_confirm",
+    metadata: {
+      taskId: updated.id
+    }
+  });
 
   return sendSuccess(res, {
     task_id: updated.id,
@@ -819,6 +1075,21 @@ router.post("/parameters/gap-fill", async (req, res) => {
     }
   });
 
+  await recordAnalyticsEvent({
+    req,
+    tenantId: auth.tenantId,
+    apiKeyId: auth.apiKeyId,
+    fallbackActorName: auth.keyName ?? undefined,
+    eventType: "gap_fill_start",
+    metadata: {
+      taskId,
+      sourceAnalysisTaskId: sourceTask.id,
+      selectedCount: selectedGaps.length,
+      companyName,
+      region: normalizedRegion
+    }
+  });
+
   return sendSuccess(
     res,
     {
@@ -860,6 +1131,17 @@ router.post("/parameters/gap-fill/confirm/:taskId", async (req, res) => {
   });
 
   enqueueAnalysis(updated.id);
+
+  await recordAnalyticsEvent({
+    req,
+    tenantId: auth.tenantId,
+    apiKeyId: auth.apiKeyId,
+    fallbackActorName: auth.keyName ?? undefined,
+    eventType: "gap_fill_confirm",
+    metadata: {
+      taskId: updated.id
+    }
+  });
 
   return sendSuccess(res, {
     task_id: updated.id,
@@ -1486,6 +1768,19 @@ router.post("/documents/upload", upload.single("file"), async (req, res) => {
     }
   });
 
+  await recordAnalyticsEvent({
+    req,
+    tenantId: auth.tenantId,
+    apiKeyId: auth.apiKeyId,
+    fallbackActorName: auth.keyName ?? undefined,
+    eventType: "document_upload",
+    metadata: {
+      documentId: doc.id,
+      sourceType: doc.sourceType,
+      title: doc.title
+    }
+  });
+
   return sendSuccess(res, {
     id: doc.id,
     title: doc.title,
@@ -1917,6 +2212,19 @@ router.post("/knowledge/chat", async (req, res) => {
   await prisma.knowledgeChatSession.update({
     where: { id: session.id },
     data: { updatedAt: new Date() }
+  });
+
+  await recordAnalyticsEvent({
+    req,
+    tenantId: auth.tenantId,
+    apiKeyId: auth.apiKeyId,
+    fallbackActorName: payload.userName || auth.keyName || undefined,
+    eventType: "knowledge_chat",
+    metadata: {
+      sessionId: session.id,
+      projectId: payload.projectId ?? null,
+      messageLength: payload.message.length
+    }
   });
 
   return sendSuccess(res, {
