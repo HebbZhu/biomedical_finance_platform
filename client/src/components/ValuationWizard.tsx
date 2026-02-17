@@ -243,6 +243,9 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
       ''
     );
   });
+  const [showActorDialog, setShowActorDialog] = useState(false);
+  const [pendingAction, setPendingAction] = useState<null | 'analyze' | 'submit' | 'demo'>(null);
+  const [isDemoSubmitting, setIsDemoSubmitting] = useState(false);
   
   // Auto-collapse sidebar when entering complex steps
   useEffect(() => {
@@ -321,10 +324,12 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
     localStorage.setItem('reviewer_name', normalized);
   };
 
-  const ensureActorName = () => {
+  const ensureActorName = (action: 'analyze' | 'submit' | 'demo') => {
     const normalized = actorName.trim();
     if (!normalized) {
       toast.error("\u8bf7\u5148\u586b\u5199\u7528\u6237\u540d\uff0c\u518d\u6267\u884c\u5206\u6790\u6216\u4f30\u503c");
+      setPendingAction(action);
+      setShowActorDialog(true);
       setCurrentStep('input');
       return null;
     }
@@ -332,7 +337,7 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
     return normalized;
   };
 
-  const loadDemoCase = () => {
+  const buildDemoEnterpriseData = (): EnterpriseSchema => {
     const nsclc = buildNewIndication("NSCLC", "Phase 3");
     nsclc.params.target_patients = 160000;
     nsclc.params.price_per_patient = 62000;
@@ -347,28 +352,42 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
     breast.params.launch_year = new Date().getFullYear() + 4;
     breast.params.peak_sales_year = (breast.params.launch_year ?? new Date().getFullYear()) + 6;
 
-    setCompanyName("Demo Bio Therapeutics");
+    return {
+      company_name: "Demo Bio Therapeutics",
+      financials: {
+        cash_equivalents: 380,
+        total_debt: 120,
+        shares_outstanding: 220
+      },
+      platform: {
+        value: 450,
+        description: "\u53cc\u6297\u5e73\u53f0 + ADC\u5de5\u7a0b\u5316\u80fd\u529b",
+        valuation_method: "\u53ef\u6bd4\u4ea4\u6613\u6cd5 + \u91cd\u7f6e\u6210\u672c\u6cd5",
+        reference_range: "USD 380m - 520m"
+      },
+      pipelines: [
+        {
+          name: "DBT-101",
+          indications: [nsclc]
+        },
+        {
+          name: "DBT-203",
+          indications: [breast]
+        }
+      ]
+    };
+  };
+
+  const loadDemoCase = () => {
+    const demo = buildDemoEnterpriseData();
+    setCompanyName(demo.company_name);
     setFinancials({
       cash_equivalents: 380,
       total_debt: 120,
       shares_outstanding: 220
     });
-    setPlatform({
-      value: 450,
-      description: "\u53cc\u6297\u5e73\u53f0 + ADC\u5de5\u7a0b\u5316\u80fd\u529b",
-      valuation_method: "\u53ef\u6bd4\u4ea4\u6613\u6cd5 + \u91cd\u7f6e\u6210\u672c\u6cd5",
-      reference_range: "USD 380m - 520m"
-    });
-    setPipelines([
-      {
-        name: "DBT-101",
-        indications: [nsclc]
-      },
-      {
-        name: "DBT-203",
-        indications: [breast]
-      }
-    ]);
+    setPlatform(demo.platform);
+    setPipelines(demo.pipelines);
     setCurrentStep('financials');
     toast.success("Demo \u5df2\u52a0\u8f7d\uff0c\u4f60\u53ef\u4ee5\u76f4\u63a5\u67e5\u770b\u5b8c\u6574\u4f30\u503c\u6d41\u7a0b\u3002");
   };
@@ -475,7 +494,7 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
   };
 
   const handleAnalyzeCompany = async () => {
-    if (!ensureActorName()) {
+    if (!ensureActorName('analyze')) {
       return;
     }
     if (!companyName.trim()) {
@@ -701,7 +720,7 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
   };
 
   const handleSubmit = async () => {
-    if (!ensureActorName()) {
+    if (!ensureActorName('submit')) {
       return;
     }
     if (!companyName.trim()) {
@@ -742,6 +761,58 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
             })()
           : apiMessage;
       toast.error("提交失败", { description: String(finalMessage) });
+    }
+  };
+
+  const handleRunDemoValuation = async () => {
+    if (!ensureActorName('demo')) {
+      return;
+    }
+    const demo = buildDemoEnterpriseData();
+    setCompanyName(demo.company_name);
+    setFinancials(demo.financials);
+    setPlatform(demo.platform);
+    setPipelines(demo.pipelines);
+    setIsDemoSubmitting(true);
+
+    try {
+      const response = await api.submitValuation(demo);
+      toast.success("\u5df2\u751f\u6210 Demo \u4f30\u503c\u7ed3\u679c");
+      if (onComplete) {
+        onComplete(response.task_id);
+      } else {
+        setLocation(`/?project=${response.task_id}`);
+      }
+    } catch (error) {
+      console.error("Demo valuation failed:", error);
+      const anyErr = error as any;
+      const message =
+        anyErr?.response?.data?.error?.message ||
+        anyErr?.message ||
+        "\u6267\u884c Demo \u4f30\u503c\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5";
+      toast.error("\u6267\u884c Demo \u4f30\u503c\u5931\u8d25", { description: String(message) });
+    } finally {
+      setIsDemoSubmitting(false);
+    }
+  };
+
+  const handleActorDialogConfirm = async () => {
+    const normalized = actorName.trim();
+    if (!normalized) {
+      toast.error("\u8bf7\u586b\u5199\u7528\u6237\u540d");
+      return;
+    }
+    persistActorName(normalized);
+    const action = pendingAction;
+    setShowActorDialog(false);
+    setPendingAction(null);
+
+    if (action === 'analyze') {
+      await handleAnalyzeCompany();
+    } else if (action === 'submit') {
+      await handleSubmit();
+    } else if (action === 'demo') {
+      await handleRunDemoValuation();
     }
   };
 
@@ -823,6 +894,16 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
                   disabled={isAnalyzing}
                 >
                   {"\u52a0\u8f7d Demo \u4f01\u4e1a\uff08\u5148\u4f53\u9a8c\uff0c\u4e0d\u8c03\u7528\u5916\u90e8\u5206\u6790\uff09"}
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="w-full h-11"
+                  onClick={handleRunDemoValuation}
+                  disabled={isAnalyzing || isDemoSubmitting}
+                >
+                  {isDemoSubmitting
+                    ? "\u6b63\u5728\u8ba1\u7b97 Demo \u4f30\u503c..."
+                    : "\u4e00\u952e\u8fd0\u884c Demo \u5e76\u67e5\u770b\u6700\u7ec8\u56fe\u8868"}
                 </Button>
               </div>
               
@@ -1728,6 +1809,47 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
         {currentStep === 'pipelines' && renderStepPipelines()}
       </div>
       
+      <Dialog open={showActorDialog} onOpenChange={(open) => {
+        setShowActorDialog(open);
+        if (!open) {
+          setPendingAction(null);
+        }
+      }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{"\u8bf7\u586b\u5199\u7528\u6237\u540d"}</DialogTitle>
+            <DialogDescription>
+              {"\u4f60\u7684\u7528\u6237\u540d\u5c06\u7528\u4e8e\u8bb0\u5f55\u8c01\u53d1\u8d77\u4e86\u5206\u6790\u548c\u6d4b\u8bd5\u3002"}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Label htmlFor="actor-name-dialog">{"\u7528\u6237\u540d"}</Label>
+            <Input
+              id="actor-name-dialog"
+              placeholder={"\u4f8b\u5982\uff1a\u738b\u5c0f\u660e"}
+              value={actorName}
+              onChange={(e) => setActorName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  void handleActorDialogConfirm();
+                }
+              }}
+            />
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => {
+                setShowActorDialog(false);
+                setPendingAction(null);
+              }}>
+                {"\u53d6\u6d88"}
+              </Button>
+              <Button onClick={() => void handleActorDialogConfirm()}>
+                {"\u4fdd\u5b58\u5e76\u7ee7\u7eed"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <AIAnalysisDialog 
         detail={currentAIDetail} 
         isOpen={showAIDetail} 
