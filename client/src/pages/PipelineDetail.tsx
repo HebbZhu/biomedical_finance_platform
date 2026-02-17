@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { formatUsdHumanByLanguage } from "@/lib/moneyDisplay";
 import {
   ArrowLeft,
   Activity,
@@ -63,7 +64,7 @@ const MOCK_COMPETITORS = [
 export default function PipelineDetail() {
   const [match, params] = useRoute("/project/:taskId/pipeline/:pipelineIndex");
   const { formatAmount } = useCurrency();
-  const { millionUnit } = useLanguage();
+  const { language } = useLanguage();
   
   const { data: tasks } = useQuery({
     queryKey: ['valuationTasks'],
@@ -122,7 +123,7 @@ export default function PipelineDetail() {
               <div className="text-right">
                 <div className="text-xs text-muted-foreground">管线估值 (rNPV)</div>
                 <div className="text-2xl font-bold text-primary">
-                  {formatAmount(pipelineRNPV)}{millionUnit}
+                  {formatUsdHumanByLanguage(pipelineRNPV * 1_000_000, language)}
                 </div>
               </div>
               <div className="text-right">

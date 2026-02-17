@@ -55,7 +55,7 @@ import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { useCurrency } from "@/contexts/CurrencyContext";
+import { formatUsdHumanByLanguage } from "@/lib/moneyDisplay";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   Area,
@@ -153,8 +153,7 @@ const getProjectMockData = (projectId: string, projectInputs: any, language: "zh
 
 export default function ProjectMonitor() {
   const queryClient = useQueryClient();
-  const { formatAmount } = useCurrency();
-  const { language, formatDate, millionUnit } = useLanguage();
+  const { language, formatDate } = useLanguage();
   const [location, setLocation] = useLocation();
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -325,8 +324,7 @@ export default function ProjectMonitor() {
 
   const formatMillions = (amountUsd: number | null | undefined, fractionDigits = 1) => {
     if (amountUsd == null || !Number.isFinite(amountUsd)) return "-";
-    const v = (amountUsd ?? 0) / 1_000_000;
-    return `${formatAmount(v, fractionDigits)}${millionUnit}`;
+    return formatUsdHumanByLanguage(amountUsd, language, fractionDigits);
   };
 
   const handleDelete = async (taskId: string, e: React.MouseEvent) => {
@@ -1122,15 +1120,29 @@ export default function ProjectMonitor() {
                                           </div>
                                           <div className="text-xs text-muted-foreground mt-1 flex gap-4">
                                             <span>POS: {(ind.params.pos_p1 * ind.params.pos_p2 * ind.params.pos_p3 * ind.params.pos_nda * 100).toFixed(1)}%</span>
-                                            <span>Peak Sales: ${formatAmount(ind.params.target_patients * ind.params.price_per_patient * (ind.params.peak_market_share / 100))}M</span>
+                                            <span>
+                                              Peak Sales: {formatUsdHumanByLanguage(
+                                                ind.params.target_patients *
+                                                  ind.params.price_per_patient *
+                                                  (ind.params.peak_market_share / 100),
+                                                language
+                                              )}
+                                            </span>
                                           </div>
                                         </div>
                                         <div className="text-right">
                                           <div className="font-mono font-bold text-blue-600">
-                                            ${formatAmount(
-                                              (ind.params.target_patients * ind.params.price_per_patient * (ind.params.peak_market_share / 100) * 
-                                              (ind.params.pos_p1 * ind.params.pos_p2 * ind.params.pos_p3 * ind.params.pos_nda) * 3) / 1000000
-                                            )}M
+                                            {formatUsdHumanByLanguage(
+                                              ind.params.target_patients *
+                                                ind.params.price_per_patient *
+                                                (ind.params.peak_market_share / 100) *
+                                                (ind.params.pos_p1 *
+                                                  ind.params.pos_p2 *
+                                                  ind.params.pos_p3 *
+                                                  ind.params.pos_nda) *
+                                                3,
+                                              language
+                                            )}
                                           </div>
                                           <div className="text-xs text-muted-foreground">rNPV</div>
                                         </div>

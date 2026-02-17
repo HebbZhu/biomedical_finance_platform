@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { formatUsdAxisHumanByLanguage, formatUsdHumanByLanguage } from "@/lib/moneyDisplay";
 import {
   Table,
   TableBody,
@@ -67,7 +68,7 @@ export default function ValuationResult() {
   const [match, params] = useRoute('/valuation/result/:taskId');
   const taskId = params?.taskId;
   const { toast } = useToast();
-  const { language, formatDate, millionUnit } = useLanguage();
+  const { language, formatDate } = useLanguage();
   const [isExporting, setIsExporting] = useState(false);
   const [selectedPipelineIndex, setSelectedPipelineIndex] = useState<string>("all");
 
@@ -324,11 +325,19 @@ export default function ValuationResult() {
   };
   
   const formatMillions = (val: number | undefined | null) => {
-    if (val === undefined || val === null) return '-';
-    return `$${(val / 1000000).toFixed(1)}${millionUnit}`;
+    return formatUsdHumanByLanguage(val, language, 1);
   };
 
-  const formatAxisMillions = (val: number) => `$${(val / 1000000).toFixed(0)}${millionUnit}`;
+  const formatAxisMillions = (val: number) => formatUsdAxisHumanByLanguage(val, language);
+
+  const formatHeatmapCellValue = (val: number | undefined | null) => {
+    if (val == null || !Number.isFinite(val)) return "-";
+    const divisor = language === "zh" ? 100_000_000 : 1_000_000;
+    return (val / divisor).toLocaleString(language === "zh" ? "zh-CN" : "en-US", {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1
+    });
+  };
 
   // Aggregate cash flows for "All Pipelines" view
   const aggregatedCashFlows = useMemo(() => {
@@ -1210,8 +1219,8 @@ export default function ValuationResult() {
                                      style={{ backgroundColor: getHeatmapColor(cell.rnpv, minRnpv, maxRnpv), color: cell.rnpv > (minRnpv + maxRnpv)/2 ? '#000' : '#000' }}
                                      title={`定价: ${formatCurrency(cell.x_value)}\n成功率: ${(cell.y_value * 100).toFixed(1)}%\nrNPV: ${formatMillions(cell.rnpv)}`}
                                    >
-                                     {formatMillions(cell.rnpv).replace('$', '').replace(millionUnit, '')}
-                                   </div>
+                                      {formatHeatmapCellValue(cell.rnpv)}
+                                    </div>
                                  ))}
                                </React.Fragment>
                              ))}
