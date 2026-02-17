@@ -25,7 +25,7 @@ interface FinancialAnalysisCardProps {
 
 export const FinancialAnalysisCard: React.FC<FinancialAnalysisCardProps> = ({ project }) => {
   const [activeTab, setActiveTab] = useState<'cashflow' | 'rnpv' | 'sensitivity'>('cashflow');
-  const { millionUnit } = useLanguage();
+  const { language } = useLanguage();
 
   // Extract data from project
   const pipelineResults = project.pipeline_results || [];
@@ -33,6 +33,35 @@ export const FinancialAnalysisCard: React.FC<FinancialAnalysisCardProps> = ({ pr
   // Backend stores most numeric outputs (cash flows, rNPV, sensitivity) in USD.
   // This card displays values in USD millions for readability.
   const toMillion = (usd: number) => usd / 1_000_000;
+
+  const formatMillionAmount = (million: number, fractionDigits = 1) => {
+    if (!Number.isFinite(million)) return "-";
+    const abs = Math.abs(million);
+    const sign = million < 0 ? "-" : "";
+    if (language === "zh") {
+      if (abs >= 100) {
+        return `${sign}$${(abs / 100).toLocaleString("zh-CN", {
+          minimumFractionDigits: fractionDigits,
+          maximumFractionDigits: fractionDigits
+        })}亿`;
+      }
+      return `${sign}$${abs.toLocaleString("zh-CN", {
+        minimumFractionDigits: fractionDigits,
+        maximumFractionDigits: fractionDigits
+      })}百万`;
+    }
+    return `${sign}$${abs.toLocaleString("en-US", {
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits
+    })}M`;
+  };
+
+  const localizeSensitivityLabel = (label: string) => {
+    if (language !== "zh") return label;
+    return label
+      .replace(/^Price\s*/i, "定价 ")
+      .replace(/^Cost\s*/i, "成本 ");
+  };
   
   // 1. Aggregate Cash Flows (Sum of all pipelines)
   const cashFlowData = useMemo(() => {
@@ -91,11 +120,11 @@ export const FinancialAnalysisCard: React.FC<FinancialAnalysisCardProps> = ({ pr
     });
 
     return Object.entries(aggregatedSensitivity).map(([name, data]) => ({
-      name,
+      name: localizeSensitivityLabel(name),
       value: Math.round(toMillion(data.value) * 100) / 100,
       base: Math.round(toMillion(data.base) * 100) / 100
     }));
-  }, [pipelineResults]);
+  }, [language, pipelineResults]);
 
   return (
     <Card>
@@ -154,11 +183,11 @@ export const FinancialAnalysisCard: React.FC<FinancialAnalysisCardProps> = ({ pr
                 <YAxis 
                   axisLine={false} 
                   tickLine={false} 
-                  tickFormatter={(value) => `$${Number(value).toFixed(0)}${millionUnit}`}
+                  tickFormatter={(value) => formatMillionAmount(Number(value), 0)}
                   tick={{fontSize: 12, fill: '#888'}}
                 />
                 <Tooltip 
-                  formatter={(value: number) => [`$${Number(value).toFixed(2)}${millionUnit}`, "自由现金流"]}
+                  formatter={(value: number) => [formatMillionAmount(Number(value), 2), "自由现金流"]}
                   contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
                 />
                 <ReferenceLine y={0} stroke="#000" strokeOpacity={0.1} />
@@ -177,7 +206,7 @@ export const FinancialAnalysisCard: React.FC<FinancialAnalysisCardProps> = ({ pr
                 <XAxis type="number" hide />
                 <YAxis dataKey="name" type="category" width={100} tick={{fontSize: 12}} />
                 <Tooltip 
-                  formatter={(value: number) => [`$${Number(value).toFixed(2)}${millionUnit}`, "rNPV"]}
+                  formatter={(value: number) => [formatMillionAmount(Number(value), 2), "rNPV"]}
                   cursor={{fill: 'transparent'}}
                 />
                 <Bar dataKey="value" fill="#3b82f6" radius={[0, 4, 4, 0]} barSize={30}>
@@ -194,12 +223,12 @@ export const FinancialAnalysisCard: React.FC<FinancialAnalysisCardProps> = ({ pr
                   axisLine={false} 
                   tickLine={false} 
                   domain={['auto', 'auto']}
-                  tickFormatter={(value) => `$${Number(value).toFixed(0)}${millionUnit}`}
+                  tickFormatter={(value) => formatMillionAmount(Number(value), 0)}
                 />
                 <Tooltip 
-                  formatter={(value: number) => [`$${Number(value).toFixed(2)}${millionUnit}`, "rNPV"]}
+                  formatter={(value: number) => [formatMillionAmount(Number(value), 2), "rNPV"]}
                 />
-                <ReferenceLine y={sensitivityData[0]?.base} stroke="red" strokeDasharray="3 3" label="Base Case" />
+                <ReferenceLine y={sensitivityData[0]?.base} stroke="red" strokeDasharray="3 3" label={language === "zh" ? "基准情景" : "Base Case"} />
                 <Bar dataKey="value" fill="#8884d8" barSize={40}>
                   {sensitivityData.map((entry: any, index: number) => (
                     <Cell key={`cell-${index}`} fill={entry.value >= entry.base ? '#10b981' : '#ef4444'} />
