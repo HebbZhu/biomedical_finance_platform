@@ -1196,8 +1196,8 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
     const currentIndication = currentPipeline?.indications[selectedIndicationIndex];
 
     return (
-      <div className="h-[calc(100vh-200px)] flex flex-col">
-        <div className="flex items-center justify-between mb-6">
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="text-2xl font-bold">管线详细评估</h2>
             <p className="text-muted-foreground">调整每个管线的适应症参数，AI 已提供基准建议。</p>
@@ -1212,9 +1212,9 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
           </div>
         </div>
 
-        <div className="flex-1 flex gap-6 overflow-hidden">
+        <div className="flex flex-1 min-h-0 flex-col gap-4 overflow-hidden md:flex-row md:gap-6">
           {/* Left Sidebar: Pipeline Tree */}
-          <Card className="w-1/4 flex flex-col">
+          <Card className="w-full flex flex-col md:w-1/4 md:min-w-[260px]">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg">管线列表</CardTitle>
@@ -1625,10 +1625,10 @@ export default function ValuationWizard({ onComplete, onCancel }: ValuationWizar
   };
 
   return (
-    <div className="container mx-auto py-6 max-w-7xl h-full flex flex-col">
+    <div className="container mx-auto flex min-h-0 max-w-7xl flex-1 flex-col py-6">
       <StepIndicator currentStep={currentStep} />
       
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 min-h-0 overflow-y-auto">
         {currentStep === 'input' && renderStepInput()}
         {currentStep === 'financials' && renderStepFinancials()}
         {currentStep === 'pipelines' && renderStepPipelines()}
