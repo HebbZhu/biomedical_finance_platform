@@ -97,24 +97,28 @@ Write-Step "Create release archive ($shortSha)"
 Write-Step "Upload release archive to server"
 & scp -F NUL -i "$PemPath" "$localArchive" "${ServerUser}@${ServerHost}:$remoteArchive"
 
-$remoteScript = @"
+$remoteScriptTemplate = @'
 set -euo pipefail
 ENV_BAK=""
-if [ -f "$RemoteDir/.env.production" ]; then
-  ENV_BAK="/tmp/bioval_env_\$(date +%s).production"
-  cp "$RemoteDir/.env.production" "\$ENV_BAK"
+if [ -f "__REMOTE_DIR__/.env.production" ]; then
+  ENV_BAK="/tmp/bioval_env_$(date +%s).production"
+  cp "__REMOTE_DIR__/.env.production" "$ENV_BAK"
 fi
-rm -rf "$RemoteDir"
-mkdir -p "$RemoteDir"
-tar -xzf "$remoteArchive" -C "$RemoteDir"
-if [ -n "\$ENV_BAK" ] && [ -f "\$ENV_BAK" ]; then
-  mv "\$ENV_BAK" "$RemoteDir/.env.production"
+rm -rf "__REMOTE_DIR__"
+mkdir -p "__REMOTE_DIR__"
+tar -xzf "__REMOTE_ARCHIVE__" -C "__REMOTE_DIR__"
+if [ -n "$ENV_BAK" ] && [ -f "$ENV_BAK" ]; then
+  mv "$ENV_BAK" "__REMOTE_DIR__/.env.production"
 fi
-cd "$RemoteDir"
+cd "__REMOTE_DIR__"
 chmod +x deploy/aliyun/*.sh
 ./deploy/aliyun/deploy.sh
-rm -f "$remoteArchive"
-"@
+rm -f "__REMOTE_ARCHIVE__"
+'@
+
+$remoteScript = $remoteScriptTemplate.
+  Replace("__REMOTE_DIR__", $RemoteDir).
+  Replace("__REMOTE_ARCHIVE__", $remoteArchive)
 
 Write-Step "Run remote deployment"
 $remoteScript | & ssh -F NUL -i "$PemPath" "${ServerUser}@${ServerHost}" "bash -s"
