@@ -103,6 +103,16 @@ const NAV_SECTIONS = (t: (key: string) => string): NavSectionDef[] => [
         label: t('sidebar.companies'),
         icon: <Building2 className="w-4 h-4" />,
       },
+      {
+        href: "/scoring",
+        label: t('sidebar.scoring'),
+        icon: <TrendingUp className="w-4 h-4" />,
+      },
+      {
+        href: "/hotspots",
+        label: t('sidebar.hotspots'),
+        icon: <TrendingUp className="w-4 h-4" />,
+      },
     ],
   },
   {

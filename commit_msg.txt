@@ -1,0 +1,28 @@
+feat: Release V2.0 - Biomedical Finance Platform
+
+Major Features:
+- Internationalization (i18n) with Chinese and English support
+- WeChat public account management with batch import and grouping
+- WeChat scheduler for automated article crawling
+- Company management module
+- Article management module
+- Knowledge graph dashboard
+- Documents management
+- Multi-language knowledge dictionary for abbreviations
+
+Architecture Improvements:
+- Backend i18n support for API responses
+- Multilingual dictionary service for entity resolution
+- Enhanced error handling with multilingual messages
+- Microservices architecture foundation
+
+Technical Enhancements:
+- TypeScript strict mode improvements
+- Comprehensive translation files (zh-CN, en-US)
+- React i18next integration
+- Database schema extensions for new entities
+
+Documentation:
+- Updated README and CHANGELOG
+- Archive legacy documentation
+- Version management guidelines

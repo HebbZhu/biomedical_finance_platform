@@ -57,6 +57,9 @@ import knowledgeRoutes from "./routes/knowledge-routes";
 import documentsRoutes from "./routes/documents-routes";
 import referenceParamsRoutes from "./routes/reference-params-routes";
 import adminRoutes from "./routes/admin-routes";
+import scoringRoutes from "./routes/scoring";
+import hotspotRoutes from "./routes/hotspot";
+import notificationRoutes from "./routes/notification";
 import { runDomainGovernanceAgent } from "./services/governance";
 import { AccuracyMode } from "./services/governance/types";
 import {
@@ -2478,5 +2481,8 @@ router.use(knowledgeRoutes);
 router.use(documentsRoutes);
 router.use(referenceParamsRoutes);
 router.use(adminRoutes);
+router.use("/scoring", scoringRoutes);
+router.use("/hotspot", hotspotRoutes);
+router.use("/notifications", notificationRoutes);
 
 export default router;

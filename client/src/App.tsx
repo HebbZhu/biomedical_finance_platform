@@ -27,6 +27,8 @@ import KnowledgeGraphDashboard from "@/pages/KnowledgeGraphDashboard";
 import WeChatSchedulerPage from "@/pages/WeChatSchedulerPage";
 import WeChatGroupsPage from "@/pages/WeChatGroupsPage";
 import ContentStudioPage from "@/pages/ContentStudioPage";
+import ScoringPage from "@/pages/ScoringPage";
+import HotspotsPage from "@/pages/HotspotsPage";
 
 function RouteAnalyticsTracker() {
   const [location] = useLocation();
@@ -68,6 +70,8 @@ function Router() {
         <Route path="/knowledge-graph" component={KnowledgeGraphDashboard} />
         <Route path="/wechat-scheduler" component={WeChatSchedulerPage} />
         <Route path="/wechat-groups" component={WeChatGroupsPage} />
+        <Route path="/scoring" component={ScoringPage} />
+        <Route path="/hotspots" component={HotspotsPage} />
         <Route path="/companies" component={CompaniesPage} />
         <Route
           path="/company-analyses/:id"
