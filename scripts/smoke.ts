@@ -1,5 +1,9 @@
 import dotenv from "dotenv";
-import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
+import {
+  spawn,
+  spawnSync,
+  type ChildProcessWithoutNullStreams,
+} from "node:child_process";
 import { createHash } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { PrismaClient } from "@prisma/client";
@@ -22,11 +26,14 @@ const smokePort = Number(process.env.SMOKE_PORT ?? 8011);
 const baseUrl = `http://127.0.0.1:${smokePort}`;
 const apiBase = `${baseUrl}/api/v1`;
 // Use a dedicated tenant/key so smoke runs never pollute the user's normal dev tenant.
-const adminKey = process.env.SMOKE_ADMIN_API_KEY ?? "smoke_tenant_a_admin_key_123456789";
+const adminKey =
+  process.env.SMOKE_ADMIN_API_KEY ?? "smoke_tenant_a_admin_key_123456789";
 const defaultTenantName = process.env.SMOKE_TENANT_A_NAME ?? "Smoke Tenant A";
 const tenantBName = process.env.SMOKE_TENANT_B_NAME ?? "Smoke Tenant B";
-const tenantBKey = process.env.SMOKE_TENANT_B_API_KEY ?? "smoke_tenant_b_admin_key_123456789";
-const analystKey = process.env.SMOKE_ANALYST_API_KEY ?? "smoke_tenant_a_analyst_key_123456789";
+const tenantBKey =
+  process.env.SMOKE_TENANT_B_API_KEY ?? "smoke_tenant_b_admin_key_123456789";
+const analystKey =
+  process.env.SMOKE_ANALYST_API_KEY ?? "smoke_tenant_a_analyst_key_123456789";
 
 if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL is required.");
@@ -55,9 +62,9 @@ const spawnServer = (): ChildProcessWithoutNullStreams => {
       OPENAI_API_KEY: "",
       AI302_API_KEY: "",
       QWEN_API_KEY: "",
-      AMINER_API_KEY: ""
+      AMINER_API_KEY: "",
     },
-    stdio: "pipe"
+    stdio: "pipe",
   });
 };
 
@@ -66,7 +73,7 @@ const terminateServer = async (server: ChildProcessWithoutNullStreams) => {
 
   if (process.platform === "win32") {
     spawnSync("taskkill", ["/PID", String(server.pid), "/T", "/F"], {
-      stdio: "ignore"
+      stdio: "ignore",
     });
     return;
   }
@@ -105,7 +112,7 @@ const apiCall = async (args: {
     const response = await fetch(`${apiBase}${args.path}`, {
       method: args.method ?? "GET",
       headers,
-      body: args.body == null ? undefined : JSON.stringify(args.body)
+      body: args.body == null ? undefined : JSON.stringify(args.body),
     });
 
     const text = await response.text();
@@ -123,7 +130,7 @@ const apiCall = async (args: {
     return {
       status: 0,
       body: err instanceof Error ? err.message : String(err),
-      headers: new Headers()
+      headers: new Headers(),
     };
   }
 };
@@ -137,18 +144,18 @@ const ensureTenantAndKey = async (params: {
   const prisma = new PrismaClient();
   try {
     let tenant = await prisma.tenant.findUnique({
-      where: { name: params.tenantName }
+      where: { name: params.tenantName },
     });
 
     if (!tenant) {
       tenant = await prisma.tenant.create({
-        data: { name: params.tenantName }
+        data: { name: params.tenantName },
       });
     }
 
     const keyHash = createHash("sha256").update(params.rawKey).digest("hex");
     const existing = await prisma.apiKey.findUnique({
-      where: { keyHash }
+      where: { keyHash },
     });
 
     if (!existing) {
@@ -157,8 +164,8 @@ const ensureTenantAndKey = async (params: {
           tenantId: tenant.id,
           name: params.keyName,
           keyHash,
-          role: params.role
-        }
+          role: params.role,
+        },
       });
     }
   } finally {
@@ -170,7 +177,7 @@ const waitForTask = async (taskId: string) => {
   for (let i = 0; i < 120; i++) {
     const result = await apiCall({
       path: `/valuation/results/${taskId}`,
-      key: adminKey
+      key: adminKey,
     });
 
     if (result.status === 200 && result.body?.data?.status === "completed") {
@@ -190,7 +197,7 @@ const waitForAnalysisTask = async (taskId: string) => {
   for (let i = 0; i < 120; i++) {
     const result = await apiCall({
       path: `/parameters/analyze-company/status/${taskId}`,
-      key: adminKey
+      key: adminKey,
     });
 
     if (result.status === 200 && result.body?.data?.status === "completed") {
@@ -210,7 +217,7 @@ const waitForGapFillTask = async (taskId: string) => {
   for (let i = 0; i < 120; i++) {
     const result = await apiCall({
       path: `/parameters/gap-fill/status/${taskId}`,
-      key: adminKey
+      key: adminKey,
     });
 
     if (result.status === 200 && result.body?.data?.status === "completed") {
@@ -229,14 +236,14 @@ const waitForGapFillTask = async (taskId: string) => {
 const fetchAnalysisMaterials = async (taskId: string) => {
   return apiCall({
     path: `/parameters/analyze-company/materials/${taskId}`,
-    key: adminKey
+    key: adminKey,
   });
 };
 
 const fetchGapFillMaterials = async (taskId: string) => {
   return apiCall({
     path: `/parameters/gap-fill/materials/${taskId}`,
-    key: adminKey
+    key: adminKey,
   });
 };
 
@@ -270,14 +277,14 @@ const run = async () => {
     tenantName: defaultTenantName,
     rawKey: adminKey,
     keyName: "seed-admin",
-    role: "admin"
+    role: "admin",
   });
 
   await ensureTenantAndKey({
     tenantName: tenantBName,
     rawKey: tenantBKey,
     keyName: "smoke-tenant-b-admin",
-    role: "admin"
+    role: "admin",
   });
 
   server = spawnServer();
@@ -295,7 +302,11 @@ const run = async () => {
     addResult("health_open", true, "GET /health returned 200");
 
     const unauth = await apiCall({ path: "/auth/me" });
-    addResult("auth_required", unauth.status === 401, `status=${unauth.status}`);
+    addResult(
+      "auth_required",
+      unauth.status === 401,
+      `status=${unauth.status}`,
+    );
 
     const createAnalyst = await apiCall({
       path: "/admin/api-keys",
@@ -304,33 +315,37 @@ const run = async () => {
       body: {
         name: "smoke-tenant-a-analyst",
         role: "analyst",
-        key: analystKey
-      }
+        key: analystKey,
+      },
     });
     addResult(
       "admin_create_api_key",
       createAnalyst.status === 201 || createAnalyst.status === 409,
-      `status=${createAnalyst.status}`
+      `status=${createAnalyst.status}`,
     );
 
     const me = await apiCall({ path: "/auth/me", key: adminKey });
     addResult(
       "admin_auth_me",
       me.status === 200 && Boolean(me.body?.data?.tenant_id),
-      `status=${me.status}`
+      `status=${me.status}`,
     );
 
     const adminList = await apiCall({ path: "/admin/api-keys", key: adminKey });
-    addResult("admin_list_api_keys", adminList.status === 200, `status=${adminList.status}`);
+    addResult(
+      "admin_list_api_keys",
+      adminList.status === 200,
+      `status=${adminList.status}`,
+    );
 
     const analystForbidden = await apiCall({
       path: "/admin/api-keys",
-      key: analystKey
+      key: analystKey,
     });
     addResult(
       "analyst_forbidden_admin",
       analystForbidden.status === 403,
-      `status=${analystForbidden.status}`
+      `status=${analystForbidden.status}`,
     );
 
     const createdParam = await apiCall({
@@ -348,51 +363,51 @@ const run = async () => {
         effectiveDate: "2026-02-10T00:00:00.000Z",
         sourceType: "manual",
         sourceRef: "smoke",
-        confidence: 0.5
-      }
+        confidence: 0.5,
+      },
     });
 
     const paramId = createdParam.body?.data?.id as string | undefined;
     addResult(
       "create_reference_param",
       createdParam.status === 200 && Boolean(paramId),
-      `status=${createdParam.status}`
+      `status=${createdParam.status}`,
     );
 
     const analystApprove = await apiCall({
       path: `/reference-params/${paramId}/approve`,
       method: "POST",
       key: analystKey,
-      body: { approvedBy: "analyst" }
+      body: { approvedBy: "analyst" },
     });
     addResult(
       "analyst_cannot_approve_param",
       analystApprove.status === 403,
-      `status=${analystApprove.status}`
+      `status=${analystApprove.status}`,
     );
 
     const adminApprove = await apiCall({
       path: `/reference-params/${paramId}/approve`,
       method: "POST",
       key: adminKey,
-      body: { approvedBy: "admin", lock: true }
+      body: { approvedBy: "admin", lock: true },
     });
     addResult(
       "admin_can_approve_param",
       adminApprove.status === 200,
-      `status=${adminApprove.status}`
+      `status=${adminApprove.status}`,
     );
 
     const tenantBApprove = await apiCall({
       path: `/reference-params/${paramId}/approve`,
       method: "POST",
       key: tenantBKey,
-      body: { approvedBy: "tenant-b-admin", lock: true }
+      body: { approvedBy: "tenant-b-admin", lock: true },
     });
     addResult(
       "tenant_isolation_reference_param",
       tenantBApprove.status === 404,
-      `status=${tenantBApprove.status}`
+      `status=${tenantBApprove.status}`,
     );
 
     const valuationSubmit = await apiCall({
@@ -403,18 +418,18 @@ const run = async () => {
         overrides: {
           discount_rate: 0.1,
           tax_rate: 0.21,
-          opex_rate: 0.2
+          opex_rate: 0.2,
         },
         company_name: "__SMOKE__ Smoke Bio",
         region: "US",
         financials: {
           cash_equivalents: 10,
           total_debt: 2,
-          shares_outstanding: 5
+          shares_outstanding: 5,
         },
         platform: {
           value: 5,
-          description: "Platform X"
+          description: "Platform X",
         },
         pipelines: [
           {
@@ -441,29 +456,31 @@ const run = async () => {
                   duration_p1: 2,
                   duration_p2: 2,
                   duration_p3: 3,
-                  duration_nda: 1
-                }
-              }
-            ]
-          }
-        ]
-      }
+                  duration_nda: 1,
+                },
+              },
+            ],
+          },
+        ],
+      },
     });
 
     const taskId = valuationSubmit.body?.data?.task_id as string | undefined;
     addResult(
       "valuation_submit_queued",
       valuationSubmit.status === 202 && Boolean(taskId),
-      `status=${valuationSubmit.status}`
+      `status=${valuationSubmit.status}`,
     );
 
-    const valuationDone = taskId ? await waitForTask(taskId) : { completed: false, body: null };
+    const valuationDone = taskId
+      ? await waitForTask(taskId)
+      : { completed: false, body: null };
     addResult(
       "valuation_async_completed",
       valuationDone.completed,
       valuationDone.completed
         ? `final=${valuationDone.body?.final_valuation ?? "n/a"}`
-        : "not completed"
+        : "not completed",
     );
 
     const exportResult = taskId
@@ -473,20 +490,20 @@ const run = async () => {
       "valuation_export_csv",
       exportResult.status === 200 &&
         (exportResult.headers.get("content-type") ?? "").startsWith("text/csv"),
-      `status=${exportResult.status}`
+      `status=${exportResult.status}`,
     );
 
     const recalc = await apiCall({
       path: "/valuation/recalculate",
       method: "POST",
       key: adminKey,
-      body: { task_id: taskId }
+      body: { task_id: taskId },
     });
     const recalcTaskId = recalc.body?.data?.task_id as string | undefined;
     addResult(
       "valuation_recalculate_queued",
       recalc.status === 202 && Boolean(recalcTaskId),
-      `status=${recalc.status}`
+      `status=${recalc.status}`,
     );
 
     const recalcDone = recalcTaskId
@@ -495,25 +512,25 @@ const run = async () => {
     addResult(
       "valuation_recalculate_completed",
       recalcDone.completed,
-      recalcDone.completed ? "completed" : "not completed"
+      recalcDone.completed ? "completed" : "not completed",
     );
 
     const metricsAdmin = await fetch(`${baseUrl}/metrics`, {
-      headers: { authorization: `Bearer ${adminKey}` }
+      headers: { authorization: `Bearer ${adminKey}` },
     });
     addResult(
       "metrics_admin_access",
       metricsAdmin.status === 200,
-      `status=${metricsAdmin.status}`
+      `status=${metricsAdmin.status}`,
     );
 
     const metricsAnalyst = await fetch(`${baseUrl}/metrics`, {
-      headers: { authorization: `Bearer ${analystKey}` }
+      headers: { authorization: `Bearer ${analystKey}` },
     });
     addResult(
       "metrics_analyst_forbidden",
       metricsAnalyst.status === 403,
-      `status=${metricsAnalyst.status}`
+      `status=${metricsAnalyst.status}`,
     );
 
     await apiCall({ path: "/documents", key: adminKey });
@@ -522,13 +539,15 @@ const run = async () => {
       path: "/parameters/analyze-company",
       method: "POST",
       key: adminKey,
-      body: { company_name: "AstraZeneca" }
+      body: { company_name: "AstraZeneca" },
     });
-    const analysisTaskId = analysisSubmit.body?.data?.task_id as string | undefined;
+    const analysisTaskId = analysisSubmit.body?.data?.task_id as
+      | string
+      | undefined;
     addResult(
       "analysis_submit_queued",
       analysisSubmit.status === 202 && Boolean(analysisTaskId),
-      `status=${analysisSubmit.status}`
+      `status=${analysisSubmit.status}`,
     );
 
     const analysisConfirm = analysisTaskId
@@ -536,13 +555,13 @@ const run = async () => {
           path: `/parameters/analyze-company/confirm/${analysisTaskId}`,
           method: "POST",
           key: adminKey,
-          body: {}
+          body: {},
         })
       : { status: 0, body: null, headers: new Headers() };
     addResult(
       "analysis_confirmed",
       analysisConfirm.status === 200,
-      `status=${analysisConfirm.status}`
+      `status=${analysisConfirm.status}`,
     );
 
     const analysisDone = analysisTaskId
@@ -553,28 +572,39 @@ const run = async () => {
       analysisDone.completed,
       analysisDone.completed
         ? `source_count=${analysisDone.body?.result?.metadata?.source_count ?? "n/a"}`
-        : "not completed"
+        : "not completed",
     );
 
-    const persistedCount = Number(analysisDone.body?.result?.metadata?.persisted_document_count ?? 0);
-    const persistedDocs = Array.isArray(analysisDone.body?.result?.metadata?.persisted_documents)
+    const persistedCount = Number(
+      analysisDone.body?.result?.metadata?.persisted_document_count ?? 0,
+    );
+    const persistedDocs = Array.isArray(
+      analysisDone.body?.result?.metadata?.persisted_documents,
+    )
       ? analysisDone.body.result.metadata.persisted_documents
       : [];
     addResult(
       "analysis_persists_materials",
       persistedCount > 0 && persistedDocs.length > 0,
-      `task_persisted=${persistedCount}`
+      `task_persisted=${persistedCount}`,
     );
 
-    const firstPersistedId = persistedDocs[0]?.id ? String(persistedDocs[0].id) : null;
+    const firstPersistedId = persistedDocs[0]?.id
+      ? String(persistedDocs[0].id)
+      : null;
     const snippets = firstPersistedId
-      ? await apiCall({ path: `/documents/${firstPersistedId}/snippets`, key: adminKey })
+      ? await apiCall({
+          path: `/documents/${firstPersistedId}/snippets`,
+          key: adminKey,
+        })
       : { status: 0, body: null, headers: new Headers() };
-    const snippetCount = Array.isArray(snippets.body?.data) ? snippets.body.data.length : 0;
+    const snippetCount = Array.isArray(snippets.body?.data)
+      ? snippets.body.data.length
+      : 0;
     addResult(
       "analysis_persists_snippets",
       snippets.status === 200 && snippetCount > 0,
-      `status=${snippets.status} count=${snippetCount}`
+      `status=${snippets.status} count=${snippetCount}`,
     );
 
     const materialsRes = analysisTaskId
@@ -586,33 +616,36 @@ const run = async () => {
     addResult(
       "analysis_materials_endpoint",
       materialsRes.status === 200 && materialDocCount > 0,
-      `status=${materialsRes.status} count=${materialDocCount}`
+      `status=${materialsRes.status} count=${materialDocCount}`,
     );
 
     const firstGap = analysisDone.body?.result?.metadata?.gap_plan?.gaps?.[0];
-    const gapFillCreate = analysisTaskId && firstGap
-      ? await apiCall({
-          path: "/parameters/gap-fill",
-          method: "POST",
-          key: adminKey,
-          body: {
-            analysis_task_id: analysisTaskId,
-            selected: [
-              {
-                paramKey: firstGap.paramKey,
-                scopeLevel: firstGap.scopeLevel,
-                indicationKey: firstGap.indicationKey
-              }
-            ]
-          }
-        })
-      : { status: 0, body: null, headers: new Headers() };
+    const gapFillCreate =
+      analysisTaskId && firstGap
+        ? await apiCall({
+            path: "/parameters/gap-fill",
+            method: "POST",
+            key: adminKey,
+            body: {
+              analysis_task_id: analysisTaskId,
+              selected: [
+                {
+                  paramKey: firstGap.paramKey,
+                  scopeLevel: firstGap.scopeLevel,
+                  indicationKey: firstGap.indicationKey,
+                },
+              ],
+            },
+          })
+        : { status: 0, body: null, headers: new Headers() };
 
-    const gapFillTaskId = gapFillCreate.body?.data?.task_id as string | undefined;
+    const gapFillTaskId = gapFillCreate.body?.data?.task_id as
+      | string
+      | undefined;
     addResult(
       "gap_fill_submit_awaiting",
       gapFillCreate.status === 202 && Boolean(gapFillTaskId),
-      `status=${gapFillCreate.status}`
+      `status=${gapFillCreate.status}`,
     );
 
     const gapFillConfirm = gapFillTaskId
@@ -620,13 +653,13 @@ const run = async () => {
           path: `/parameters/gap-fill/confirm/${gapFillTaskId}`,
           method: "POST",
           key: adminKey,
-          body: {}
+          body: {},
         })
       : { status: 0, body: null, headers: new Headers() };
     addResult(
       "gap_fill_confirmed",
       gapFillConfirm.status === 200,
-      `status=${gapFillConfirm.status}`
+      `status=${gapFillConfirm.status}`,
     );
 
     const gapFillDone = gapFillTaskId
@@ -637,19 +670,21 @@ const run = async () => {
       gapFillDone.completed,
       gapFillDone.completed
         ? `created=${gapFillDone.body?.result?.created_count ?? "n/a"}`
-        : "not completed"
+        : "not completed",
     );
 
     const gapFillMaterialsRes = gapFillTaskId
       ? await fetchGapFillMaterials(gapFillTaskId)
       : { status: 0, body: null, headers: new Headers() };
-    const gapFillDocCount = Array.isArray(gapFillMaterialsRes.body?.data?.documents)
+    const gapFillDocCount = Array.isArray(
+      gapFillMaterialsRes.body?.data?.documents,
+    )
       ? gapFillMaterialsRes.body.data.documents.length
       : 0;
     addResult(
       "gap_fill_materials_endpoint",
       gapFillMaterialsRes.status === 200 && gapFillDocCount > 0,
-      `status=${gapFillMaterialsRes.status} count=${gapFillDocCount}`
+      `status=${gapFillMaterialsRes.status} count=${gapFillDocCount}`,
     );
   } finally {
     await cleanup();
@@ -660,13 +695,14 @@ const run = async () => {
     total: results.length,
     passed: results.length - failed.length,
     failed: failed.length,
-    results
+    results,
   };
 
   console.log(JSON.stringify(summary, null, 2));
 
   if (failed.length > 0) {
-    const tail = (lines: string[]) => lines.join("").split("\n").slice(-20).join("\n");
+    const tail = (lines: string[]) =>
+      lines.join("").split("\n").slice(-20).join("\n");
     console.error("---- server stdout tail ----");
     console.error(tail(serverStdOut));
     console.error("---- server stderr tail ----");

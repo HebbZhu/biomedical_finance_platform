@@ -9,7 +9,7 @@ import {
   OPENAI_MODEL,
   QWEN_API_KEY,
   QWEN_BASE_URL,
-  QWEN_MODEL
+  QWEN_MODEL,
 } from "../config";
 
 const SNIPPET_KEYWORDS = [
@@ -31,7 +31,7 @@ const SNIPPET_KEYWORDS = [
   "市场份额",
   "定价",
   "折现",
-  "税率"
+  "税率",
 ];
 
 export type ExtractedSnippetDraft = {
@@ -125,18 +125,21 @@ const scoreParagraph = (paragraph: string) => {
   const lower = paragraph.toLowerCase();
   const keywordScore = SNIPPET_KEYWORDS.reduce(
     (sum, keyword) => sum + (lower.includes(keyword.toLowerCase()) ? 1 : 0),
-    0
+    0,
   );
   const numberScore = (paragraph.match(/\d+(\.\d+)?/g) ?? []).length;
   const cappedLengthScore = Math.min(1, paragraph.length / 400);
   return keywordScore * 3 + numberScore + cappedLengthScore;
 };
 
-const heuristicExtractSnippets = (text: string, maxSnippets: number): ExtractedSnippetDraft[] => {
+const heuristicExtractSnippets = (
+  text: string,
+  maxSnippets: number,
+): ExtractedSnippetDraft[] => {
   const candidates = splitParagraphs(text)
     .map((content) => ({
       content,
-      score: scoreParagraph(content)
+      score: scoreParagraph(content),
     }))
     .filter((item) => item.score > 2)
     .sort((a, b) => b.score - a.score)
@@ -146,7 +149,7 @@ const heuristicExtractSnippets = (text: string, maxSnippets: number): ExtractedS
     content: item.content,
     extractionMethod: "ai",
     extractionModel: "heuristic-fallback",
-    extractionConfidence: Math.min(0.7, 0.35 + item.score / 20)
+    extractionConfidence: Math.min(0.7, 0.35 + item.score / 20),
   }));
 };
 
@@ -156,7 +159,7 @@ const getModelConfig = (): OpenAiCompatibleConfig | null => {
       provider: "openai",
       baseUrl: OPENAI_BASE_URL.replace(/\/+$/, ""),
       apiKey: OPENAI_API_KEY,
-      model: OPENAI_MODEL
+      model: OPENAI_MODEL,
     };
   }
 
@@ -165,7 +168,7 @@ const getModelConfig = (): OpenAiCompatibleConfig | null => {
       provider: "qwen",
       baseUrl: QWEN_BASE_URL.replace(/\/+$/, ""),
       apiKey: QWEN_API_KEY,
-      model: QWEN_MODEL
+      model: QWEN_MODEL,
     };
   }
 
@@ -174,7 +177,7 @@ const getModelConfig = (): OpenAiCompatibleConfig | null => {
       provider: "302_baichuan_med",
       baseUrl: AI302_BASE_URL.replace(/\/+$/, ""),
       apiKey: AI302_API_KEY,
-      model: AI302_BAICHUAN_MED_MODEL
+      model: AI302_BAICHUAN_MED_MODEL,
     };
   }
 
@@ -194,26 +197,26 @@ const callSnippetModel = async (args: {
       "Select the most valuation-relevant evidence paragraphs from the document.",
       "Quote the original text directly, do not paraphrase.",
       "Prefer passages with numeric evidence (probability, cost, duration, patients, price, market share).",
-      "Return JSON only."
+      "Return JSON only.",
     ],
     output_schema: {
       snippets: [
         {
           quote: "string",
           confidence: "number(0..1)",
-          rationale: "string"
-        }
-      ]
+          rationale: "string",
+        },
+      ],
     },
     max_snippets: args.maxSnippets,
-    source_text: args.documentText.slice(0, 16000)
+    source_text: args.documentText.slice(0, 16000),
   };
 
   const response = await fetch(`${args.modelConfig.baseUrl}/chat/completions`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${args.modelConfig.apiKey}`,
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       model: args.modelConfig.model,
@@ -223,19 +226,21 @@ const callSnippetModel = async (args: {
         {
           role: "system",
           content:
-            "You extract evidence snippets for biotech valuation. Return one JSON object only."
+            "You extract evidence snippets for biotech valuation. Return one JSON object only.",
         },
         {
           role: "user",
-          content: JSON.stringify(prompt)
-        }
-      ]
-    })
+          content: JSON.stringify(prompt),
+        },
+      ],
+    }),
   });
 
   if (!response.ok) {
     const text = await response.text();
-    throw new Error(`${args.modelConfig.provider} snippet extraction failed: ${response.status} ${text}`);
+    throw new Error(
+      `${args.modelConfig.provider} snippet extraction failed: ${response.status} ${text}`,
+    );
   }
 
   const payload = (await response.json()) as any;
@@ -260,10 +265,13 @@ const callSnippetModel = async (args: {
         extractionModel: args.modelConfig.model,
         extractionConfidence: Number.isFinite(confidence)
           ? Math.max(0, Math.min(1, confidence))
-          : 0.5
+          : 0.5,
       };
     })
-    .filter((item: ExtractedSnippetDraft | null): item is ExtractedSnippetDraft => item != null)
+    .filter(
+      (item: ExtractedSnippetDraft | null): item is ExtractedSnippetDraft =>
+        item != null,
+    )
     .slice(0, args.maxSnippets);
 
   return accepted;
@@ -297,7 +305,7 @@ export const extractEvidenceSnippetsFromPdf = async (args: {
         modelConfig,
         documentTitle: args.documentTitle,
         documentText: text,
-        maxSnippets: args.maxSnippets
+        maxSnippets: args.maxSnippets,
       });
       if (aiSnippets.length > 0) {
         return aiSnippets;

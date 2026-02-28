@@ -1,0 +1,10 @@
+{
+  "limits": {
+    "server/routes.ts": 2469,
+    "client/src/components/ValuationWizard.tsx": 2232,
+    "client/src/pages/NewValuation.tsx": 1993,
+    "client/src/pages/ValuationResult.tsx": 1729,
+    "client/src/pages/ProjectMonitor.tsx": 1556,
+    "client/src/lib/api.ts": 1640
+  }
+}

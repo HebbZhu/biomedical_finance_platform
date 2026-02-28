@@ -1,0 +1,23 @@
+{
+  "mode": "apply",
+  "tenantName": "Default Tenant",
+  "tenantId": "tenant-default",
+  "inputPath": "D:\\trac_project\\biomedical_finance_platform\\server\\data\\pipeline-gold\\pipeline_gold_master.csv",
+  "parsedRows": 4550,
+  "aggregatedDrugs": 4468,
+  "company": {
+    "existing": 1064,
+    "created": 24,
+    "updated": 0,
+    "skipped": 0
+  },
+  "drug": {
+    "existing": 4280,
+    "created": 188,
+    "updated": 610,
+    "skipped": 0,
+    "unresolvedCompany": 0
+  },
+  "unresolvedCompanies": [],
+  "warnings": ["invalid NPUID rows ignored: 796 (only DR* pattern kept)"]
+}

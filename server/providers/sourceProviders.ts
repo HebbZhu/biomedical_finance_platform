@@ -7,13 +7,17 @@ const truncate = (text: string, max = 3000) =>
 
 const normalize = (value: string) => value.trim().toLowerCase();
 
-const fetchWithTimeout = async (url: string, init: RequestInit, timeoutMs = 1800) => {
+const fetchWithTimeout = async (
+  url: string,
+  init: RequestInit,
+  timeoutMs = 1800,
+) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(url, {
       ...init,
-      signal: controller.signal
+      signal: controller.signal,
     });
   } finally {
     clearTimeout(timer);
@@ -49,8 +53,8 @@ const pickQueries = (args: {
     {
       id: `fallback-${normalize(args.companyName).replace(/[^a-z0-9]+/g, "-")}`,
       query: args.companyName,
-      intent: "company_overview" as const
-    }
+      intent: "company_overview" as const,
+    },
   ];
 };
 
@@ -61,10 +65,15 @@ class ClinicalTrialsSourceProvider implements SourceProvider {
     const trimmed = companyName.trim();
     const aliases = new Set<string>([trimmed]);
     const knownAliases: Record<string, string[]> = {
-      恒瑞医药: ["Hengrui", "Jiangsu Hengrui", "Hengrui Pharma", "Hengrui Medicine"],
+      恒瑞医药: [
+        "Hengrui",
+        "Jiangsu Hengrui",
+        "Hengrui Pharma",
+        "Hengrui Medicine",
+      ],
       百济神州: ["BeiGene"],
       信达生物: ["Innovent Biologics"],
-      君实生物: ["Junshi Biosciences"]
+      君实生物: ["Junshi Biosciences"],
     };
 
     for (const [key, values] of Object.entries(knownAliases)) {
@@ -76,7 +85,11 @@ class ClinicalTrialsSourceProvider implements SourceProvider {
     return Array.from(aliases).slice(0, 5);
   }
 
-  async collect(args: { companyName: string; maxItems: number; queries?: RetrievalQuery[] }) {
+  async collect(args: {
+    companyName: string;
+    maxItems: number;
+    queries?: RetrievalQuery[];
+  }) {
     const pageSize = Math.max(1, Math.min(10, args.maxItems));
     const seenStudyIds = new Set<string>();
     const studies: Array<{ row: any; query: RetrievalQuery }> = [];
@@ -85,20 +98,22 @@ class ClinicalTrialsSourceProvider implements SourceProvider {
       companyName: args.companyName,
       queries: args.queries,
       intent: ["pipeline_trial", "company_overview"],
-      maxCount: 8
+      maxCount: 8,
     });
 
-    const aliasQueries = this.buildAliasQueries(args.companyName).map((query, index) => ({
-      id: `alias-${index}`,
-      query,
-      intent: "company_overview" as const
-    }));
+    const aliasQueries = this.buildAliasQueries(args.companyName).map(
+      (query, index) => ({
+        id: `alias-${index}`,
+        query,
+        intent: "company_overview" as const,
+      }),
+    );
 
     const mergedQueries = [...queryPool, ...aliasQueries].slice(0, 10);
 
     for (const queryItem of mergedQueries) {
       const url = `https://clinicaltrials.gov/api/v2/studies?query.term=${encodeURIComponent(
-        queryItem.query
+        queryItem.query,
       )}&pageSize=${pageSize}`;
       const response = await fetch(url, { method: "GET" });
       if (!response.ok) continue;
@@ -107,7 +122,7 @@ class ClinicalTrialsSourceProvider implements SourceProvider {
       const rows = Array.isArray(payload?.studies) ? payload.studies : [];
       for (const row of rows) {
         const nctId = String(
-          row?.protocolSection?.identificationModule?.nctId ?? ""
+          row?.protocolSection?.identificationModule?.nctId ?? "",
         ).trim();
         if (!nctId || seenStudyIds.has(nctId)) continue;
         seenStudyIds.add(nctId);
@@ -153,26 +168,26 @@ class ClinicalTrialsSourceProvider implements SourceProvider {
         requestPreview: JSON.stringify({
           method: "GET",
           endpoint: "https://clinicaltrials.gov/api/v2/studies",
-          query: query.query
+          query: query.query,
         }),
         requestSnapshot: {
           method: "GET",
           endpoint: "https://clinicaltrials.gov/api/v2/studies",
-          query: query.query
+          query: query.query,
         },
         responsePreview: truncate(
           JSON.stringify({
             nct_id: nctId,
             title: officialTitle,
-            conditions
-          })
+            conditions,
+          }),
         ),
         responseSnapshot: {
           nct_id: nctId,
           title: officialTitle,
           brief_summary: summary,
           conditions,
-          sponsor
+          sponsor,
         },
         retrievedAt: new Date().toISOString(),
         content: truncate(
@@ -180,11 +195,11 @@ class ClinicalTrialsSourceProvider implements SourceProvider {
             `Query: ${query.query}`,
             summary,
             conditions ? `Conditions: ${conditions}` : "",
-            sponsor ? `Sponsor: ${sponsor}` : ""
+            sponsor ? `Sponsor: ${sponsor}` : "",
           ]
             .filter(Boolean)
-            .join("\n")
-        )
+            .join("\n"),
+        ),
       } satisfies SourceMaterial;
     });
   }
@@ -193,21 +208,34 @@ class ClinicalTrialsSourceProvider implements SourceProvider {
 class AMinerPaperQaSourceProvider implements SourceProvider {
   name = "aminer_paper_qa";
 
-  async collect(args: { companyName: string; maxItems: number; queries?: RetrievalQuery[] }) {
+  async collect(args: {
+    companyName: string;
+    maxItems: number;
+    queries?: RetrievalQuery[];
+  }) {
     const size = Math.max(1, Math.min(20, args.maxItems));
     const queryPool = pickQueries({
       companyName: args.companyName,
       queries: args.queries,
-      intent: ["pipeline_trial", "indication_treatment", "indication_epidemiology", "company_overview"],
-      maxCount: 5
+      intent: [
+        "pipeline_trial",
+        "indication_treatment",
+        "indication_epidemiology",
+        "company_overview",
+      ],
+      maxCount: 5,
     });
 
     const materials: SourceMaterial[] = [];
     for (const queryItem of queryPool) {
-      let payload: Awaited<ReturnType<typeof aminerPaperQaSearch>> | null = null;
+      let payload: Awaited<ReturnType<typeof aminerPaperQaSearch>> | null =
+        null;
       const topicHigh =
         queryItem.intent === "pipeline_trial"
-          ? [[args.companyName], ["clinical trial", "pipeline", "适应症", "药物"]]
+          ? [
+              [args.companyName],
+              ["clinical trial", "pipeline", "适应症", "药物"],
+            ]
           : undefined;
 
       try {
@@ -215,13 +243,13 @@ class AMinerPaperQaSourceProvider implements SourceProvider {
           query: queryItem.query,
           size,
           useTopic: Boolean(topicHigh),
-          topicHigh
+          topicHigh,
         });
       } catch {
         try {
           payload = await aminerPaperQaSearch({
             query: queryItem.query,
-            size
+            size,
           });
         } catch {
           payload = null;
@@ -229,7 +257,8 @@ class AMinerPaperQaSourceProvider implements SourceProvider {
       }
       if (!payload) continue;
 
-      const total = typeof payload?.total === "number" ? payload.total : undefined;
+      const total =
+        typeof payload?.total === "number" ? payload.total : undefined;
       const rows = Array.isArray(payload?.data) ? payload.data : [];
 
       materials.push({
@@ -245,43 +274,52 @@ class AMinerPaperQaSourceProvider implements SourceProvider {
         requestPreview: JSON.stringify({
           method: "POST",
           endpoint: "aminer:paper_qa_search",
-          query: queryItem.query
+          query: queryItem.query,
         }),
         requestSnapshot: {
           method: "POST",
           endpoint: "aminer:paper_qa_search",
           query: queryItem.query,
           use_topic: Boolean(topicHigh),
-          topic_high: topicHigh
+          topic_high: topicHigh,
         },
         responsePreview: truncate(
           JSON.stringify({
             total,
-            returned: rows.length
-          })
+            returned: rows.length,
+          }),
         ),
         responseSnapshot: {
           total,
-          returned: rows.length
+          returned: rows.length,
         },
         retrievedAt: new Date().toISOString(),
         content: truncate(
           [
             `Query: ${queryItem.query}`,
             total != null ? `Total: ${total}` : "",
-            `Returned: ${rows.length}`
+            `Returned: ${rows.length}`,
           ]
             .filter(Boolean)
-            .join("\n")
-        )
+            .join("\n"),
+        ),
       });
 
-      for (const row of rows.slice(0, Math.max(0, args.maxItems - materials.length))) {
-        const title = String(row.title_zh ?? row.title ?? "AMiner Paper").trim();
+      for (const row of rows.slice(
+        0,
+        Math.max(0, args.maxItems - materials.length),
+      )) {
+        const title = String(
+          row.title_zh ?? row.title ?? "AMiner Paper",
+        ).trim();
         const year = typeof row.year === "number" ? row.year : undefined;
         const id = String(row.id ?? "").trim();
         const doi = String(row.doi ?? "").trim();
-        const sourceRef = doi ? `doi:${doi}` : id ? `aminer:${id}` : "aminer:paper_qa_search";
+        const sourceRef = doi
+          ? `doi:${doi}`
+          : id
+            ? `aminer:${id}`
+            : "aminer:paper_qa_search";
 
         materials.push({
           title,
@@ -296,26 +334,26 @@ class AMinerPaperQaSourceProvider implements SourceProvider {
           requestPreview: JSON.stringify({
             method: "POST",
             endpoint: "aminer:paper_qa_search",
-            query: queryItem.query
+            query: queryItem.query,
           }),
           requestSnapshot: {
             method: "POST",
             endpoint: "aminer:paper_qa_search",
-            query: queryItem.query
+            query: queryItem.query,
           },
           responsePreview: truncate(
             JSON.stringify({
               title,
               year,
               doi,
-              id
-            })
+              id,
+            }),
           ),
           responseSnapshot: {
             title,
             year,
             doi,
-            id
+            id,
           },
           retrievedAt: new Date().toISOString(),
           content: truncate(
@@ -323,12 +361,12 @@ class AMinerPaperQaSourceProvider implements SourceProvider {
               `Title: ${title}`,
               year ? `Year: ${year}` : "",
               doi ? `DOI: ${doi}` : "",
-              id ? `AMiner ID: ${id}` : ""
+              id ? `AMiner ID: ${id}` : "",
             ]
               .filter(Boolean)
-              .join("\n")
+              .join("\n"),
           ),
-          publishedYear: year
+          publishedYear: year,
         });
         if (materials.length >= args.maxItems) break;
       }
@@ -350,7 +388,7 @@ class BochaWebSearchSourceProvider implements SourceProvider {
       payload?.data?.value,
       payload?.results,
       payload?.items,
-      payload?.webPages?.value
+      payload?.webPages?.value,
     ];
 
     for (const candidate of candidatePaths) {
@@ -367,20 +405,28 @@ class BochaWebSearchSourceProvider implements SourceProvider {
     snippet: string;
   }) {
     const company = normalize(args.companyName);
-    const haystack = `${args.title}\n${args.url}\n${args.snippet}`.toLowerCase();
+    const haystack =
+      `${args.title}\n${args.url}\n${args.snippet}`.toLowerCase();
 
-    if (args.query.intent === "company_overview" || args.query.intent === "pipeline_trial") {
+    if (
+      args.query.intent === "company_overview" ||
+      args.query.intent === "pipeline_trial"
+    ) {
       return haystack.includes(company);
     }
 
     const indication = normalize(args.query.indicationName ?? "");
     if (indication && haystack.includes(indication)) return true;
     return /\b(prevalence|incidence|epidemiology|patients?|treatment|standard of care)\b/i.test(
-      haystack
+      haystack,
     );
   }
 
-  async collect(args: { companyName: string; maxItems: number; queries?: RetrievalQuery[] }) {
+  async collect(args: {
+    companyName: string;
+    maxItems: number;
+    queries?: RetrievalQuery[];
+  }) {
     if (!BOCHA_API_KEY) return [];
 
     const queryPool = pickQueries({
@@ -391,9 +437,9 @@ class BochaWebSearchSourceProvider implements SourceProvider {
         "pipeline_trial",
         "indication_epidemiology",
         "indication_treatment",
-        "indication_pricing"
+        "indication_pricing",
       ],
-      maxCount: 6
+      maxCount: 6,
     });
 
     const endpoint = BOCHA_BASE_URL;
@@ -405,16 +451,16 @@ class BochaWebSearchSourceProvider implements SourceProvider {
         query: queryItem.query,
         summary: true,
         count: Math.max(1, Math.min(5, args.maxItems)),
-        freshness: "noLimit"
+        freshness: "noLimit",
       };
 
       const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${BOCHA_API_KEY}`,
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
-        body: JSON.stringify(body)
+        body: JSON.stringify(body),
       });
       if (!response.ok) {
         continue;
@@ -424,13 +470,28 @@ class BochaWebSearchSourceProvider implements SourceProvider {
       const rows = this.normalizeResultRows(payload);
 
       for (const row of rows) {
-        const title = String(row?.name ?? row?.title ?? "Bocha Search Result").trim();
-        const sourceRef = String(row?.url ?? row?.link ?? endpoint).trim() || endpoint;
+        const title = String(
+          row?.name ?? row?.title ?? "Bocha Search Result",
+        ).trim();
+        const sourceRef =
+          String(row?.url ?? row?.link ?? endpoint).trim() || endpoint;
         const snippet = String(
-          row?.summary ?? row?.snippet ?? row?.description ?? row?.content ?? ""
+          row?.summary ??
+            row?.snippet ??
+            row?.description ??
+            row?.content ??
+            "",
         ).trim();
         if (seenRefs.has(sourceRef)) continue;
-        if (!this.isRelevant({ companyName: args.companyName, query: queryItem, title, url: sourceRef, snippet })) {
+        if (
+          !this.isRelevant({
+            companyName: args.companyName,
+            query: queryItem,
+            title,
+            url: sourceRef,
+            snippet,
+          })
+        ) {
           continue;
         }
         seenRefs.add(sourceRef);
@@ -447,27 +508,27 @@ class BochaWebSearchSourceProvider implements SourceProvider {
           requestPreview: JSON.stringify({
             method: "POST",
             endpoint,
-            body
+            body,
           }),
           requestSnapshot: {
             method: "POST",
             endpoint,
-            body
+            body,
           },
           responsePreview: truncate(
             JSON.stringify({
               title,
               sourceRef,
               siteName: row?.siteName,
-              datePublished: row?.datePublished
-            })
+              datePublished: row?.datePublished,
+            }),
           ),
           responseSnapshot: {
             title,
             sourceRef,
             snippet,
             siteName: row?.siteName,
-            datePublished: row?.datePublished
+            datePublished: row?.datePublished,
           },
           retrievedAt: new Date().toISOString(),
           content: truncate(
@@ -475,11 +536,11 @@ class BochaWebSearchSourceProvider implements SourceProvider {
               `Query: ${queryItem.query}`,
               snippet,
               row?.siteName ? `Site: ${row.siteName}` : "",
-              row?.datePublished ? `Published: ${row.datePublished}` : ""
+              row?.datePublished ? `Published: ${row.datePublished}` : "",
             ]
               .filter(Boolean)
-              .join("\n")
-          )
+              .join("\n"),
+          ),
         });
         if (materials.length >= args.maxItems) break;
       }
@@ -492,7 +553,7 @@ class BochaWebSearchSourceProvider implements SourceProvider {
 
 const wikipediaSearchTitle = async (term: string) => {
   const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=1&format=json&srsearch=${encodeURIComponent(
-    term
+    term,
   )}`;
   const response = await fetchWithTimeout(url, { method: "GET" });
   if (!response.ok) return null;
@@ -514,14 +575,18 @@ const wikipediaSummaryByTitle = async (title: string) => {
   return {
     title: String(payload?.title ?? title).trim(),
     sourceRef: String(payload?.content_urls?.desktop?.page ?? url).trim(),
-    content: truncate(extract, 1800)
+    content: truncate(extract, 1800),
   };
 };
 
 class WikipediaSourceProvider implements SourceProvider {
   name = "wikipedia";
 
-  async collect(args: { companyName: string; maxItems: number; queries?: RetrievalQuery[] }) {
+  async collect(args: {
+    companyName: string;
+    maxItems: number;
+    queries?: RetrievalQuery[];
+  }) {
     const queryPool = pickQueries({
       companyName: args.companyName,
       queries: args.queries,
@@ -530,9 +595,9 @@ class WikipediaSourceProvider implements SourceProvider {
         "indication_treatment",
         "indication_pricing",
         "pipeline_trial",
-        "company_overview"
+        "company_overview",
       ],
-      maxCount: 2
+      maxCount: 2,
     });
 
     const materials: SourceMaterial[] = [];
@@ -543,13 +608,17 @@ class WikipediaSourceProvider implements SourceProvider {
         queryItem.indicationName,
         queryItem.pipelineName,
         queryItem.query,
-        args.companyName
+        args.companyName,
       ]
         .map((item) => String(item ?? "").trim())
         .filter(Boolean)
         .slice(0, 2);
 
-      let summary: { title: string; sourceRef: string; content: string } | null = null;
+      let summary: {
+        title: string;
+        sourceRef: string;
+        content: string;
+      } | null = null;
       for (const topic of topicCandidates) {
         try {
           const title = await wikipediaSearchTitle(topic);
@@ -578,25 +647,25 @@ class WikipediaSourceProvider implements SourceProvider {
         indicationName: queryItem.indicationName,
         requestPreview: JSON.stringify({
           query: queryItem.query,
-          topic_candidates: topicCandidates
+          topic_candidates: topicCandidates,
         }),
         requestSnapshot: {
           query: queryItem.query,
-          topic_candidates: topicCandidates
+          topic_candidates: topicCandidates,
         },
         responsePreview: truncate(
           JSON.stringify({
             title: summary.title,
-            sourceRef: summary.sourceRef
-          })
+            sourceRef: summary.sourceRef,
+          }),
         ),
         responseSnapshot: {
           title: summary.title,
           sourceRef: summary.sourceRef,
-          content: summary.content
+          content: summary.content,
         },
         retrievedAt: new Date().toISOString(),
-        content: truncate(`Query: ${queryItem.query}\n${summary.content}`)
+        content: truncate(`Query: ${queryItem.query}\n${summary.content}`),
       });
       if (materials.length >= args.maxItems) break;
     }
@@ -607,7 +676,7 @@ class WikipediaSourceProvider implements SourceProvider {
 
 const pubmedEsearch = async (query: string, retmax: number) => {
   const url = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&retmax=${encodeURIComponent(
-    String(Math.max(1, Math.min(10, retmax)))
+    String(Math.max(1, Math.min(10, retmax))),
   )}&term=${encodeURIComponent(query)}`;
 
   const response = await fetch(url, { method: "GET" });
@@ -617,16 +686,25 @@ const pubmedEsearch = async (query: string, retmax: number) => {
   return Array.isArray(ids) ? (ids as string[]) : [];
 };
 
-const stripXml = (value: string) => value.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+const stripXml = (value: string) =>
+  value
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
 const pubmedEfetch = async (pmids: string[]) => {
   if (pmids.length === 0) {
-    return [] as Array<{ title: string; year?: number; abstract: string; sourceRef: string }>;
+    return [] as Array<{
+      title: string;
+      year?: number;
+      abstract: string;
+      sourceRef: string;
+    }>;
   }
 
   const ids = pmids.slice(0, 10).join(",");
   const url = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&retmode=xml&id=${encodeURIComponent(
-    ids
+    ids,
   )}`;
   const response = await fetch(url, { method: "GET" });
   if (!response.ok) return [];
@@ -635,7 +713,9 @@ const pubmedEfetch = async (pmids: string[]) => {
   const articles = xml.split("<PubmedArticle>").slice(1);
   return articles
     .map((chunk) => {
-      const titleMatch = chunk.match(/<ArticleTitle>([\s\S]*?)<\/ArticleTitle>/);
+      const titleMatch = chunk.match(
+        /<ArticleTitle>([\s\S]*?)<\/ArticleTitle>/,
+      );
       const title = titleMatch ? stripXml(titleMatch[1]) : "PubMed Article";
 
       const yearMatch = chunk.match(/<Year>(\d{4})<\/Year>/);
@@ -651,7 +731,9 @@ const pubmedEfetch = async (pmids: string[]) => {
 
       const pmidMatch = chunk.match(/<PMID[^>]*>(\d+)<\/PMID>/);
       const pmid = pmidMatch?.[1] ?? "";
-      const sourceRef = pmid ? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` : "https://pubmed.ncbi.nlm.nih.gov/";
+      const sourceRef = pmid
+        ? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`
+        : "https://pubmed.ncbi.nlm.nih.gov/";
 
       return { title, year, abstract, sourceRef };
     })
@@ -661,12 +743,21 @@ const pubmedEfetch = async (pmids: string[]) => {
 class PubMedDiseaseSourceProvider implements SourceProvider {
   name = "pubmed_epidemiology";
 
-  async collect(args: { companyName: string; maxItems: number; queries?: RetrievalQuery[] }) {
+  async collect(args: {
+    companyName: string;
+    maxItems: number;
+    queries?: RetrievalQuery[];
+  }) {
     const queryPool = pickQueries({
       companyName: args.companyName,
       queries: args.queries,
-      intent: ["indication_epidemiology", "indication_treatment", "indication_pricing", "pipeline_trial"],
-      maxCount: 6
+      intent: [
+        "indication_epidemiology",
+        "indication_treatment",
+        "indication_pricing",
+        "pipeline_trial",
+      ],
+      maxCount: 6,
     });
 
     const materials: SourceMaterial[] = [];
@@ -692,29 +783,31 @@ class PubMedDiseaseSourceProvider implements SourceProvider {
           requestPreview: JSON.stringify({
             method: "GET",
             endpoint: "pubmed:esearch+efetch",
-            query: queryItem.query
+            query: queryItem.query,
           }),
           requestSnapshot: {
             method: "GET",
             endpoint: "pubmed:esearch+efetch",
-            query: queryItem.query
+            query: queryItem.query,
           },
           responsePreview: truncate(
             JSON.stringify({
               title: row.title,
               year: row.year,
-              sourceRef: row.sourceRef
-            })
+              sourceRef: row.sourceRef,
+            }),
           ),
           responseSnapshot: {
             title: row.title,
             year: row.year,
             sourceRef: row.sourceRef,
-            abstract: row.abstract
+            abstract: row.abstract,
           },
           retrievedAt: new Date().toISOString(),
-          content: truncate([`Query: ${queryItem.query}`, row.abstract].join("\n")),
-          publishedYear: row.year
+          content: truncate(
+            [`Query: ${queryItem.query}`, row.abstract].join("\n"),
+          ),
+          publishedYear: row.year,
         });
         if (materials.length >= args.maxItems) break;
       }
@@ -729,7 +822,7 @@ export const getSourceProviders = (): SourceProvider[] => {
   const providers: SourceProvider[] = [
     new PubMedDiseaseSourceProvider(),
     new WikipediaSourceProvider(),
-    new ClinicalTrialsSourceProvider()
+    new ClinicalTrialsSourceProvider(),
   ];
   if (AMINER_API_KEY) {
     providers.unshift(new AMinerPaperQaSourceProvider());

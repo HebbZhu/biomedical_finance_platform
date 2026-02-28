@@ -11,8 +11,7 @@ export type AuthContext = {
   keyName?: string;
 };
 
-const hashKey = (key: string) =>
-  createHash("sha256").update(key).digest("hex");
+const hashKey = (key: string) => createHash("sha256").update(key).digest("hex");
 
 const getApiKeyFromRequest = (req: Request) => {
   const headerKey = req.header("x-api-key");
@@ -30,22 +29,28 @@ const attachAuth = (req: Request, ctx: AuthContext) => {
 const resolveDefaultTenant = async () => {
   if (DEFAULT_TENANT_NAME) {
     const byName = await prisma.tenant.findUnique({
-      where: { name: DEFAULT_TENANT_NAME }
+      where: { name: DEFAULT_TENANT_NAME },
     });
     if (byName) return byName;
   }
   return prisma.tenant.findFirst({ orderBy: { createdAt: "asc" } });
 };
 
-export const authenticate = async (req: Request, res: Response, next: NextFunction) => {
+export const authenticate = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   if (!AUTH_REQUIRED) {
     const tenantHint = req.header("x-tenant-id");
     if (tenantHint) {
-      const tenant = await prisma.tenant.findUnique({ where: { id: tenantHint } });
+      const tenant = await prisma.tenant.findUnique({
+        where: { id: tenantHint },
+      });
       if (!tenant) {
         return res.status(400).json({
           success: false,
-          error: { message: "Invalid tenant id", code: "INVALID_TENANT" }
+          error: { message: "Invalid tenant id", code: "INVALID_TENANT" },
         });
       }
       attachAuth(req, { tenantId: tenant.id, apiKeyId: null, role: "admin" });
@@ -56,7 +61,7 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
     if (!tenant) {
       return res.status(500).json({
         success: false,
-        error: { message: "No tenant configured", code: "TENANT_MISSING" }
+        error: { message: "No tenant configured", code: "TENANT_MISSING" },
       });
     }
 
@@ -69,27 +74,29 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
   if (!apiKey) {
     return res.status(401).json({
       success: false,
-      error: { message: "Missing API key", code: "AUTH_MISSING" }
+      error: { message: "Missing API key", code: "AUTH_MISSING" },
     });
   }
 
   const keyHash = hashKey(apiKey);
   const key = await prisma.apiKey.findUnique({
-    where: { keyHash }
+    where: { keyHash },
   });
 
   if (!key || key.revokedAt) {
     return res.status(401).json({
       success: false,
-      error: { message: "Invalid API key", code: "AUTH_INVALID" }
+      error: { message: "Invalid API key", code: "AUTH_INVALID" },
     });
   }
 
-  const tenant = await prisma.tenant.findUnique({ where: { id: key.tenantId } });
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: key.tenantId },
+  });
   if (!tenant || tenant.status !== "active") {
     return res.status(403).json({
       success: false,
-      error: { message: "Tenant inactive", code: "TENANT_INACTIVE" }
+      error: { message: "Tenant inactive", code: "TENANT_INACTIVE" },
     });
   }
 
@@ -97,7 +104,7 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
     tenantId: key.tenantId,
     apiKeyId: key.id,
     role: key.role === "admin" ? "admin" : "analyst",
-    keyName: key.name
+    keyName: key.name,
   });
 
   const lastUsedAt = key.lastUsedAt?.getTime() ?? 0;
@@ -106,7 +113,7 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
     prisma.apiKey
       .update({
         where: { id: key.id },
-        data: { lastUsedAt: new Date() }
+        data: { lastUsedAt: new Date() },
       })
       .catch(() => {
         /* best effort */
@@ -122,13 +129,13 @@ export const requireRole = (role: AuthContext["role"]) => {
     if (!auth) {
       return res.status(401).json({
         success: false,
-        error: { message: "Missing auth context", code: "AUTH_REQUIRED" }
+        error: { message: "Missing auth context", code: "AUTH_REQUIRED" },
       });
     }
     if (auth.role !== role) {
       return res.status(403).json({
         success: false,
-        error: { message: "Insufficient permissions", code: "FORBIDDEN" }
+        error: { message: "Insufficient permissions", code: "FORBIDDEN" },
       });
     }
     return next();

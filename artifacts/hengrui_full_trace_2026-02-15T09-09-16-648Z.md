@@ -7,6 +7,7 @@
 - model_providers: 302_wisediag, 302_baichuan_med, qwen, rule_based
 
 ## 1) Analysis Plan
+
 ```json
 {
   "company_name": "恒瑞医药",
@@ -60,7 +61,9 @@
 ```
 
 ## 2) Source Phase
+
 ### 2.1 Provider Runs
+
 ```json
 [
   {
@@ -88,6 +91,7 @@
 ```
 
 ### 2.2 Final Materials Used For Models
+
 ```json
 [
   {
@@ -158,6 +162,7 @@
 ```
 
 ### 2.3 Raw Source HTTP Requests + Responses
+
 ```json
 {
   "ts": "2026-02-15T09:09:16.957Z",
@@ -328,7 +333,9 @@
 ```
 
 ## 3) Model Phase
+
 ### 3.1 Provider Results (with preview prompt and parsed output/error)
+
 ```json
 {
   "provider": "302_wisediag",
@@ -1057,6 +1064,7 @@
 ```
 
 ### 3.2 Raw Model HTTP Requests + Responses
+
 ```json
 {
   "ts": "2026-02-15T09:09:33.326Z",

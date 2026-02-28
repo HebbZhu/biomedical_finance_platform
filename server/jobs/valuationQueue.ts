@@ -1,7 +1,10 @@
 import prisma from "../db/prisma";
 import { log } from "../observability/logger";
 import { recordValuationJob } from "../observability/metrics";
-import { runValuation, ValuationValidationError } from "../services/valuationService";
+import {
+  runValuation,
+  ValuationValidationError,
+} from "../services/valuationService";
 
 type Job = { taskId: string };
 
@@ -27,7 +30,7 @@ const processQueue = async () => {
 
       try {
         const task = await prisma.valuationTask.findUnique({
-          where: { id: job.taskId }
+          where: { id: job.taskId },
         });
 
         if (!task || task.status !== "queued") {
@@ -37,14 +40,14 @@ const processQueue = async () => {
         const startedAt = new Date();
         await prisma.valuationTask.update({
           where: { id: job.taskId },
-          data: { status: "processing", progress: 10, startedAt }
+          data: { status: "processing", progress: 10, startedAt },
         });
 
         try {
           const result = await runValuation({
             tenantId: task.tenantId,
             region: (task.inputs as any)?.region ?? "GLOBAL",
-            data: task.inputs as any
+            data: task.inputs as any,
           });
 
           const completedAt = new Date();
@@ -54,13 +57,13 @@ const processQueue = async () => {
               status: "completed",
               progress: 100,
               result: { ...result, task_id: job.taskId },
-              completedAt
-            }
+              completedAt,
+            },
           });
 
           recordValuationJob({
             status: "completed",
-            durationMs: completedAt.getTime() - startedAt.getTime()
+            durationMs: completedAt.getTime() - startedAt.getTime(),
           });
         } catch (err) {
           const completedAt = new Date();
@@ -73,7 +76,7 @@ const processQueue = async () => {
 
           log("error", "valuation_job_failed", {
             taskId: job.taskId,
-            error: errorMessage
+            error: errorMessage,
           });
 
           await prisma.valuationTask.update({
@@ -82,19 +85,19 @@ const processQueue = async () => {
               status: "failed",
               progress: 100,
               errorMessage,
-              completedAt
-            }
+              completedAt,
+            },
           });
 
           recordValuationJob({
             status: "failed",
-            durationMs: completedAt.getTime() - startedAt.getTime()
+            durationMs: completedAt.getTime() - startedAt.getTime(),
           });
         }
       } catch (jobErr) {
         log("error", "valuation_queue_job_unhandled", {
           taskId: job.taskId,
-          error: jobErr instanceof Error ? jobErr.message : String(jobErr)
+          error: jobErr instanceof Error ? jobErr.message : String(jobErr),
         });
       }
     }
@@ -107,13 +110,13 @@ export const bootstrapQueuedValuations = async () => {
   // Recover processing tasks from unexpected shutdowns.
   await prisma.valuationTask.updateMany({
     where: { status: "processing" },
-    data: { status: "queued", progress: 0, startedAt: null }
+    data: { status: "queued", progress: 0, startedAt: null },
   });
 
   const queued = await prisma.valuationTask.findMany({
     where: { status: "queued" },
     select: { id: true },
-    orderBy: { createdAt: "asc" }
+    orderBy: { createdAt: "asc" },
   });
 
   for (const task of queued) {

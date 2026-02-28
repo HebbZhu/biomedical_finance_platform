@@ -8,14 +8,14 @@ import {
   OPENAI_MODEL,
   QWEN_API_KEY,
   QWEN_BASE_URL,
-  QWEN_MODEL
+  QWEN_MODEL,
 } from "../config";
 import type {
   CompanyAnalysisDraft,
   ModelExtraction,
   ModelPromptPreview,
   ModelProvider,
-  SourceMaterial
+  SourceMaterial,
 } from "./types";
 
 const truncate = (text: string, max: number) =>
@@ -84,17 +84,20 @@ const parseJsonObjectLoose = (raw: string) => {
   return tryParse(raw.slice(start, end + 1));
 };
 
-const defaultDraft = (companyName: string, note: string): CompanyAnalysisDraft => ({
+const defaultDraft = (
+  companyName: string,
+  note: string,
+): CompanyAnalysisDraft => ({
   company_name: companyName,
   summary: note,
   financials: {
     cash_equivalents: 0,
     total_debt: 0,
-    shares_outstanding: 0
+    shares_outstanding: 0,
   },
   platform: {
     value: 0,
-    description: "No platform details available from current sources."
+    description: "No platform details available from current sources.",
   },
   pipelines: [
     {
@@ -107,18 +110,19 @@ const defaultDraft = (companyName: string, note: string): CompanyAnalysisDraft =
             pos_p1: 0.6,
             pos_p2: 0.4,
             pos_p3: 0.6,
-            pos_nda: 0.9
+            pos_nda: 0.9,
           },
           ai_analysis: {
             summary: note,
             confidence: 0.35,
             source: "rule_based",
-            reasoning: "Insufficient structured source data; generated conservative defaults."
-          }
-        }
-      ]
-    }
-  ]
+            reasoning:
+              "Insufficient structured source data; generated conservative defaults.",
+          },
+        },
+      ],
+    },
+  ],
 });
 
 type PromptProfile = {
@@ -130,19 +134,20 @@ type PromptProfile = {
 
 const PROMPT_PROFILES: Record<string, PromptProfile> = {
   openai: {
-    focus: "balanced extraction across finance, platform and pipeline assumptions",
+    focus:
+      "balanced extraction across finance, platform and pipeline assumptions",
     sections: [
       "company_profile",
       "financials_cash_debt_shares",
       "platform_value_method",
       "pipeline_indication_phase",
-      "valuation_parameters"
+      "valuation_parameters",
     ],
     constraints: [
       "Prefer directly cited numeric values over inferred ranges",
-      "When signals conflict, preserve all candidates in reasoning text"
+      "When signals conflict, preserve all candidates in reasoning text",
     ],
-    providerNotes: ["High precision JSON schema adherence required"]
+    providerNotes: ["High precision JSON schema adherence required"],
   },
   qwen: {
     focus: "public filing + CN/US bilingual biotech signal aggregation",
@@ -151,27 +156,32 @@ const PROMPT_PROFILES: Record<string, PromptProfile> = {
       "financials_cash_debt_shares",
       "pipeline_indication_phase",
       "market_and_patient_context",
-      "valuation_parameters"
+      "valuation_parameters",
     ],
     constraints: [
       "If source language is Chinese, keep entity names in original Chinese",
-      "Do not fabricate ticker/financial values"
+      "Do not fabricate ticker/financial values",
     ],
-    providerNotes: ["Bilingual evidence extraction encouraged when source supports it"]
+    providerNotes: [
+      "Bilingual evidence extraction encouraged when source supports it",
+    ],
   },
   "302_wisediag": {
-    focus: "medical indication accuracy and clinical-development signal extraction",
+    focus:
+      "medical indication accuracy and clinical-development signal extraction",
     sections: [
       "pipeline_indication_phase",
       "disease_epidemiology_patient_pool",
       "clinical_trial_signal",
-      "valuation_parameters"
+      "valuation_parameters",
     ],
     constraints: [
       "Prioritize medical evidence over business commentary",
-      "Only output numeric assumptions when text evidence exists"
+      "Only output numeric assumptions when text evidence exists",
     ],
-    providerNotes: ["Keep payload concise to satisfy 302 model parameter limits"]
+    providerNotes: [
+      "Keep payload concise to satisfy 302 model parameter limits",
+    ],
   },
   "302_baichuan_med": {
     focus: "medical/biological mechanism and indication relevance extraction",
@@ -179,20 +189,20 @@ const PROMPT_PROFILES: Record<string, PromptProfile> = {
       "pipeline_indication_phase",
       "disease_epidemiology_patient_pool",
       "treatment_landscape",
-      "valuation_parameters"
+      "valuation_parameters",
     ],
     constraints: [
       "Return empty/0 rather than guessing unsupported numbers",
-      "Keep ai_analysis reasoning explicit when evidence is weak"
+      "Keep ai_analysis reasoning explicit when evidence is weak",
     ],
-    providerNotes: ["Use compact prompt; avoid long system role payload"]
+    providerNotes: ["Use compact prompt; avoid long system role payload"],
   },
   rule_based: {
     focus: "fallback template generation when external models fail",
     sections: ["fallback_defaults"],
     constraints: ["No external inference"],
-    providerNotes: ["Deterministic output only"]
-  }
+    providerNotes: ["Deterministic output only"],
+  },
 };
 
 const buildCompanyAnalysisPrompt = (args: {
@@ -206,7 +216,10 @@ const buildCompanyAnalysisPrompt = (args: {
   const systemPrompt =
     "You extract biotech valuation-relevant structured data. Return strict JSON only.";
 
-  const selectedSources = args.materials.slice(0, Math.max(1, args.maxSourceItems));
+  const selectedSources = args.materials.slice(
+    0,
+    Math.max(1, args.maxSourceItems),
+  );
   const normalizedSources = selectedSources.map((material) => ({
     title: material.title,
     provider: material.provider,
@@ -217,7 +230,7 @@ const buildCompanyAnalysisPrompt = (args: {
     query_intent: material.queryIntent,
     pipeline_name: material.pipelineName,
     indication_name: material.indicationName,
-    content: truncate(material.content, Math.max(200, args.maxSourceChars))
+    content: truncate(material.content, Math.max(200, args.maxSourceChars)),
   }));
 
   const userPrompt = {
@@ -226,7 +239,7 @@ const buildCompanyAnalysisPrompt = (args: {
     prompt_profile: {
       focus: profile.focus,
       sections: profile.sections,
-      provider_notes: profile.providerNotes
+      provider_notes: profile.providerNotes,
     },
     output_schema: {
       company_name: "string",
@@ -234,13 +247,13 @@ const buildCompanyAnalysisPrompt = (args: {
       financials: {
         cash_equivalents: "number",
         total_debt: "number",
-        shares_outstanding: "number"
+        shares_outstanding: "number",
       },
       platform: {
         value: "number",
         description: "string",
         valuation_method: "string?",
-        reference_range: "string?"
+        reference_range: "string?",
       },
       pipelines: [
         {
@@ -260,40 +273,43 @@ const buildCompanyAnalysisPrompt = (args: {
                 cost_p1: "number?",
                 cost_p2: "number?",
                 cost_p3: "number?",
-                cost_nda: "number?"
+                cost_nda: "number?",
               },
               ai_analysis: {
                 summary: "string",
                 confidence: "0-1 number",
                 source: "string",
-                reasoning: "string"
-              }
-            }
-          ]
-        }
-      ]
+                reasoning: "string",
+              },
+            },
+          ],
+        },
+      ],
     },
     constraints: [
       "Only use provided sources.",
       "If unknown, set numeric fields to 0 and explain uncertainty in ai_analysis.reasoning.",
       "Return JSON object, no markdown.",
-      ...profile.constraints
+      ...profile.constraints,
     ],
-    sources: normalizedSources
+    sources: normalizedSources,
   };
 
   return {
     systemPrompt,
     promptScope: profile,
     userPromptObject: userPrompt,
-    userPromptText: JSON.stringify(userPrompt)
+    userPromptText: JSON.stringify(userPrompt),
   };
 };
 
 class RuleBasedModelProvider implements ModelProvider {
   name = "rule_based";
 
-  getPromptPreview(args: { companyName: string; materials: SourceMaterial[] }): ModelPromptPreview {
+  getPromptPreview(args: {
+    companyName: string;
+    materials: SourceMaterial[];
+  }): ModelPromptPreview {
     return {
       provider: this.name,
       model: "deterministic-template",
@@ -302,12 +318,12 @@ class RuleBasedModelProvider implements ModelProvider {
       prompt_scope: {
         focus: PROMPT_PROFILES.rule_based.focus,
         sections: PROMPT_PROFILES.rule_based.sections,
-        constraints: PROMPT_PROFILES.rule_based.constraints
+        constraints: PROMPT_PROFILES.rule_based.constraints,
       },
       user_prompt: JSON.stringify({
         task: "rule_based_default_draft",
         company_name: args.companyName,
-        source_count: args.materials.length
+        source_count: args.materials.length,
       }),
       source_list: args.materials.map((material) => ({
         title: material.title,
@@ -315,20 +331,23 @@ class RuleBasedModelProvider implements ModelProvider {
         source_ref: material.sourceRef,
         source_type: material.sourceType,
         published_year: material.publishedYear,
-        content_preview: truncate(material.content, 600)
-      }))
+        content_preview: truncate(material.content, 600),
+      })),
     };
   }
 
   async extract(args: { companyName: string; materials: SourceMaterial[] }) {
-    const materialHints = args.materials.map((m) => m.content.toLowerCase()).join("\n");
-    const likelyOncology = materialHints.includes("oncology") || materialHints.includes("cancer");
+    const materialHints = args.materials
+      .map((m) => m.content.toLowerCase())
+      .join("\n");
+    const likelyOncology =
+      materialHints.includes("oncology") || materialHints.includes("cancer");
 
     const draft = defaultDraft(
       args.companyName,
       args.materials.length > 0
         ? `Generated from ${args.materials.length} public sources.`
-        : "No external sources returned; used default template."
+        : "No external sources returned; used default template.",
     );
 
     if (!likelyOncology) {
@@ -343,7 +362,7 @@ class RuleBasedModelProvider implements ModelProvider {
       requestPreview: JSON.stringify({
         provider: this.name,
         mode: "internal_fallback",
-        source_count: args.materials.length
+        source_count: args.materials.length,
       }),
       rawOutput: JSON.stringify(draft),
       parseStatus: "parsed",
@@ -351,9 +370,9 @@ class RuleBasedModelProvider implements ModelProvider {
         provider: this.name,
         mode: "internal_fallback",
         company_name: args.companyName,
-        source_count: args.materials.length
+        source_count: args.materials.length,
       },
-      responseSnapshot: draft
+      responseSnapshot: draft,
     } satisfies ModelExtraction;
   }
 }
@@ -405,21 +424,26 @@ class OpenAICompatibleModelProvider implements ModelProvider {
       companyName: args.companyName,
       materials: args.materials,
       maxSourceItems: this.maxSourceItems,
-      maxSourceChars: this.maxSourceChars
+      maxSourceChars: this.maxSourceChars,
     });
 
     const messages = this.includeSystemPrompt
       ? [
           { role: "system", content: prompt.systemPrompt },
-          { role: "user", content: prompt.userPromptText }
+          { role: "user", content: prompt.userPromptText },
         ]
-      : [{ role: "user", content: `${prompt.systemPrompt}\n\n${prompt.userPromptText}` }];
+      : [
+          {
+            role: "user",
+            content: `${prompt.systemPrompt}\n\n${prompt.userPromptText}`,
+          },
+        ];
 
     const baseUrl = normalizeBaseUrl(args.baseUrl ?? this.baseUrl);
 
     const requestBody: any = {
       model: args.model,
-      messages
+      messages,
     };
 
     if (typeof this.temperature === "number") {
@@ -432,7 +456,7 @@ class OpenAICompatibleModelProvider implements ModelProvider {
     return {
       endpoint: `${baseUrl}/chat/completions`,
       requestBody,
-      prompt
+      prompt,
     };
   }
 
@@ -461,18 +485,18 @@ class OpenAICompatibleModelProvider implements ModelProvider {
         "pipelines[].name",
         "pipelines[].indications[].name",
         "pipelines[].indications[].phase",
-        "pipelines[].indications[].params"
+        "pipelines[].indications[].params",
       ],
       constraints: [
         "If unknown, use 0 for numeric fields.",
         "Do not output markdown.",
-        "Do not include explanation outside JSON."
+        "Do not include explanation outside JSON.",
       ],
       sources: args.materials.slice(0, 4).map((material) => ({
         title: material.title,
         source: material.sourceRef,
-        content: truncate(material.content, 800)
-      }))
+        content: truncate(material.content, 800),
+      })),
     };
 
     return {
@@ -482,10 +506,15 @@ class OpenAICompatibleModelProvider implements ModelProvider {
         messages: this.includeSystemPrompt
           ? [
               { role: "system", content: systemPrompt },
-              { role: "user", content: JSON.stringify(compactPayload) }
+              { role: "user", content: JSON.stringify(compactPayload) },
             ]
-          : [{ role: "user", content: `${systemPrompt}\n\n${JSON.stringify(compactPayload)}` }]
-      }
+          : [
+              {
+                role: "user",
+                content: `${systemPrompt}\n\n${JSON.stringify(compactPayload)}`,
+              },
+            ],
+      },
     };
   }
 
@@ -505,7 +534,7 @@ class OpenAICompatibleModelProvider implements ModelProvider {
               {
                 role: "system",
                 content:
-                  "Rewrite the provided text into one valid JSON object only. No markdown. No extra text."
+                  "Rewrite the provided text into one valid JSON object only. No markdown. No extra text.",
               },
               {
                 role: "user",
@@ -517,13 +546,13 @@ class OpenAICompatibleModelProvider implements ModelProvider {
                     financials: {
                       cash_equivalents: "number",
                       total_debt: "number",
-                      shares_outstanding: "number"
+                      shares_outstanding: "number",
                     },
                     platform: {
                       value: "number",
                       description: "string",
                       valuation_method: "string?",
-                      reference_range: "string?"
+                      reference_range: "string?",
                     },
                     pipelines: [
                       {
@@ -531,17 +560,18 @@ class OpenAICompatibleModelProvider implements ModelProvider {
                         indications: [
                           {
                             name: "string",
-                            phase: "Preclinical|Phase 1|Phase 2|Phase 3|NDA|Marketed",
+                            phase:
+                              "Preclinical|Phase 1|Phase 2|Phase 3|NDA|Marketed",
                             params: "object",
-                            ai_analysis: "object"
-                          }
-                        ]
-                      }
-                    ]
+                            ai_analysis: "object",
+                          },
+                        ],
+                      },
+                    ],
                   },
-                  raw_output: truncate(args.rawOutput, 5000)
-                })
-              }
+                  raw_output: truncate(args.rawOutput, 5000),
+                }),
+              },
             ]
           : [
               {
@@ -550,11 +580,11 @@ class OpenAICompatibleModelProvider implements ModelProvider {
                   instruction:
                     "Rewrite the provided text into one valid JSON object only. No markdown. No extra text.",
                   company_name: args.companyName,
-                  raw_output: truncate(args.rawOutput, 5000)
-                })
-              }
-            ]
-      }
+                  raw_output: truncate(args.rawOutput, 5000),
+                }),
+              },
+            ],
+      },
     };
   }
 
@@ -563,9 +593,9 @@ class OpenAICompatibleModelProvider implements ModelProvider {
       method: "POST",
       headers: {
         Authorization: `Bearer ${this.apiKey}`,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
-      body: JSON.stringify(args.requestBody)
+      body: JSON.stringify(args.requestBody),
     });
 
     if (!response.ok) {
@@ -580,15 +610,15 @@ class OpenAICompatibleModelProvider implements ModelProvider {
               err_code: apiErr.err_code,
               message: apiErr.message,
               message_cn: apiErr.message_cn,
-              type: apiErr.type
-            }
+              type: apiErr.type,
+            },
           });
         }
       } catch {
         // keep raw text
       }
       const error = new Error(
-        `${this.name} request failed: ${response.status} ${normalizedError}`
+        `${this.name} request failed: ${response.status} ${normalizedError}`,
       ) as Error & {
         status?: number;
       };
@@ -599,7 +629,10 @@ class OpenAICompatibleModelProvider implements ModelProvider {
     return (await response.json()) as any;
   }
 
-  getPromptPreview(args: { companyName: string; materials: SourceMaterial[] }): ModelPromptPreview {
+  getPromptPreview(args: {
+    companyName: string;
+    materials: SourceMaterial[];
+  }): ModelPromptPreview {
     const built = this.buildRequest({ ...args, model: this.model });
     return {
       provider: this.name,
@@ -610,7 +643,7 @@ class OpenAICompatibleModelProvider implements ModelProvider {
       prompt_scope: {
         focus: built.prompt.promptScope.focus,
         sections: built.prompt.promptScope.sections,
-        constraints: built.prompt.promptScope.constraints
+        constraints: built.prompt.promptScope.constraints,
       },
       source_list: built.prompt.userPromptObject.sources.map((source: any) => ({
         title: String(source.title ?? ""),
@@ -618,13 +651,21 @@ class OpenAICompatibleModelProvider implements ModelProvider {
         source_ref: String(source.source ?? ""),
         source_type: source.source_type,
         published_year:
-          typeof source.published_year === "number" ? source.published_year : undefined,
+          typeof source.published_year === "number"
+            ? source.published_year
+            : undefined,
         query_id: source.query_id ? String(source.query_id) : undefined,
-        query_intent: source.query_intent ? (String(source.query_intent) as any) : undefined,
-        pipeline_name: source.pipeline_name ? String(source.pipeline_name) : undefined,
-        indication_name: source.indication_name ? String(source.indication_name) : undefined,
-        content_preview: String(source.content ?? "")
-      }))
+        query_intent: source.query_intent
+          ? (String(source.query_intent) as any)
+          : undefined,
+        pipeline_name: source.pipeline_name
+          ? String(source.pipeline_name)
+          : undefined,
+        indication_name: source.indication_name
+          ? String(source.indication_name)
+          : undefined,
+        content_preview: String(source.content ?? ""),
+      })),
     };
   }
 
@@ -671,7 +712,9 @@ class OpenAICompatibleModelProvider implements ModelProvider {
       mode: "primary" | "compact_fallback";
     }> = [];
     let payload: any;
-    let built: ReturnType<OpenAICompatibleModelProvider["buildRequest"]> | null = null;
+    let built: ReturnType<
+      OpenAICompatibleModelProvider["buildRequest"]
+    > | null = null;
     let selectedModel = this.model;
     let selectedBaseUrl = this.baseUrl;
     let lastError: unknown = null;
@@ -681,9 +724,13 @@ class OpenAICompatibleModelProvider implements ModelProvider {
         const primaryRequest = this.buildRequest({
           ...args,
           model: modelCandidate,
-          baseUrl: baseUrlCandidate
+          baseUrl: baseUrlCandidate,
         });
-        requestAttempts.push({ model: modelCandidate, base_url: baseUrlCandidate, mode: "primary" });
+        requestAttempts.push({
+          model: modelCandidate,
+          base_url: baseUrlCandidate,
+          mode: "primary",
+        });
 
         try {
           payload = await this.sendRequest(primaryRequest);
@@ -694,20 +741,21 @@ class OpenAICompatibleModelProvider implements ModelProvider {
         } catch (error) {
           lastError = error;
           const status = (error as { status?: number })?.status;
-          const shouldRetryCompact = this.name.startsWith("302_") && status === 400;
+          const shouldRetryCompact =
+            this.name.startsWith("302_") && status === 400;
           if (shouldRetryCompact) {
             requestAttempts.push({
               model: modelCandidate,
               base_url: baseUrlCandidate,
-              mode: "compact_fallback"
+              mode: "compact_fallback",
             });
             try {
               payload = await this.sendRequest(
                 this.buildFallbackRequest({
                   ...args,
                   model: modelCandidate,
-                  baseUrl: baseUrlCandidate
-                })
+                  baseUrl: baseUrlCandidate,
+                }),
               );
               built = primaryRequest;
               selectedModel = modelCandidate;
@@ -729,7 +777,7 @@ class OpenAICompatibleModelProvider implements ModelProvider {
     const requestSnapshot = {
       endpoint: built.endpoint,
       body: built.requestBody,
-      attempts: requestAttempts
+      attempts: requestAttempts,
     };
 
     const content = payload?.choices?.[0]?.message?.content;
@@ -750,8 +798,8 @@ class OpenAICompatibleModelProvider implements ModelProvider {
           companyName: args.companyName,
           rawOutput: content,
           model: selectedModel,
-          baseUrl: selectedBaseUrl
-        })
+          baseUrl: selectedBaseUrl,
+        }),
       );
       const repairedContent = repairedPayload?.choices?.[0]?.message?.content;
       if (typeof repairedContent !== "string" || !repairedContent.trim()) {
@@ -764,7 +812,7 @@ class OpenAICompatibleModelProvider implements ModelProvider {
     const draft: CompanyAnalysisDraft = {
       ...defaultDraft(args.companyName, "Generated by OpenAI model."),
       ...parsed,
-      company_name: parsed?.company_name || args.companyName
+      company_name: parsed?.company_name || args.companyName,
     };
 
     return {
@@ -776,10 +824,12 @@ class OpenAICompatibleModelProvider implements ModelProvider {
         endpoint: built.endpoint,
         model: selectedModel,
         base_url: selectedBaseUrl,
-        message_count: Array.isArray(built.requestBody?.messages) ? built.requestBody.messages.length : 0,
+        message_count: Array.isArray(built.requestBody?.messages)
+          ? built.requestBody.messages.length
+          : 0,
         source_count: built.prompt.userPromptObject.sources.length,
         includes_system_prompt: this.includeSystemPrompt,
-        supports_json_mode: this.supportsJsonMode
+        supports_json_mode: this.supportsJsonMode,
       }),
       rawOutput,
       repairedOutput,
@@ -788,8 +838,8 @@ class OpenAICompatibleModelProvider implements ModelProvider {
       responseSnapshot: {
         raw_provider_payload: payload,
         raw_output_text: rawOutput,
-        repaired_output_text: repairedOutput
-      }
+        repaired_output_text: repairedOutput,
+      },
     } satisfies ModelExtraction;
   }
 }
@@ -809,8 +859,8 @@ export const getModelProviders = (providerNames: string[]): ModelProvider[] => {
           temperature: 0.1,
           maxSourceItems: 8,
           maxSourceChars: 2000,
-          confidenceScore: 0.74
-        })
+          confidenceScore: 0.74,
+        }),
       );
       continue;
     }
@@ -825,8 +875,8 @@ export const getModelProviders = (providerNames: string[]): ModelProvider[] => {
           maxSourceItems: 5,
           maxSourceChars: 1200,
           confidenceScore: 0.68,
-          includeSystemPrompt: false
-        })
+          includeSystemPrompt: false,
+        }),
       );
       continue;
     }
@@ -841,8 +891,8 @@ export const getModelProviders = (providerNames: string[]): ModelProvider[] => {
           maxSourceItems: 3,
           maxSourceChars: 700,
           confidenceScore: 0.7,
-          includeSystemPrompt: false
-        })
+          includeSystemPrompt: false,
+        }),
       );
       continue;
     }
@@ -857,8 +907,8 @@ export const getModelProviders = (providerNames: string[]): ModelProvider[] => {
           temperature: 0.1,
           maxSourceItems: 8,
           maxSourceChars: 1800,
-          confidenceScore: 0.73
-        })
+          confidenceScore: 0.73,
+        }),
       );
       continue;
     }

@@ -1,0 +1,6 @@
+entity_type,canonical_id,canonical_name,alias,alias_type,language,region,external_key_type,external_key_value,parent_canonical_id,source_ref,source_tier,review_status,reviewer,effective_from,effective_to,updated_at,notes
+company,company_cn_0001,江苏恒瑞医药股份有限公司,恒瑞,short_name,zh,CN,stock_code,600276,,https://example.com,tier1,approved,owner,2026-01-01,,2026-02-24T00:00:00Z,
+company,company_cn_0001,江苏恒瑞医药股份有限公司,Hengrui,english_name,en,CN,stock_code,600276,,https://example.com,tier2,pending,,2026-01-01,,2026-02-24T00:00:00Z,
+drug,drug_0001,Tislelizumab,BGB-A317,code,en,GLOBAL,inn,tislelizumab,,https://example.com,tier1,approved,owner,2026-01-01,,2026-02-24T00:00:00Z,
+molecule,mol_0001,Sintilimab,KEGG:D12119,database_id,en,GLOBAL,kegg_drug,D12119,,https://example.com,tier1,approved,owner,2026-01-01,,2026-02-24T00:00:00Z,
+time,time_2022_06_29,2022-06-29,2022-06-29,date_literal,en,GLOBAL,iso_8601,2022-06-29,,https://example.com,tier1,approved,owner,2022-06-29,,2026-02-24T00:00:00Z,

@@ -13,7 +13,7 @@
   duration_nda: 0,
   target_patients: 0,
   price_per_patient: 0,
-  peak_market_share: 0
+  peak_market_share: 0,
 };
 
 export const DEFAULT_DISCOUNT_RATE = 0.1;

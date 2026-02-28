@@ -11,13 +11,15 @@ import type {
   ModelExtraction,
   ModelPromptPreview,
   RetrievalQuery,
-  SourceMaterial
+  SourceMaterial,
 } from "../providers/types";
 import { log } from "../observability/logger";
 import { buildGapPlanFromDraft } from "./paramGapPlanner";
 import { persistSourceMaterials } from "./materialPersistence";
 import { buildRetrievalQueries } from "./retrievalQueryPlanner";
 import { INDICATION_CATALOG } from "./indications";
+import { runIeExtractorShadow } from "../clients/ie-extractor-client";
+import { persistIeShadowRun } from "./ie-shadow-metrics";
 
 type SourceRun = {
   provider: string;
@@ -77,9 +79,9 @@ const collectMaterials = async (args: {
       provider.collect({
         companyName: args.companyName,
         maxItems: ANALYSIS_SOURCE_LIMIT,
-        queries: args.queries
-      })
-    )
+        queries: args.queries,
+      }),
+    ),
   );
 
   const sourceRuns: SourceRun[] = [];
@@ -96,26 +98,29 @@ const collectMaterials = async (args: {
           JSON.stringify({
             provider: providerName,
             query: m.queryId ?? m.queryIntent ?? "n/a",
-            source_ref: m.sourceRef
+            source_ref: m.sourceRef,
           }),
-        responsePreview: m.responsePreview ?? truncateMaterial(m.content, 600)
+        responsePreview: m.responsePreview ?? truncateMaterial(m.content, 600),
       }));
       sourceRuns.push({
         provider: providerName,
         stage: args.stage,
         status: "success",
         item_count: normalized.length,
-        query_count: args.queries?.length ?? 0
+        query_count: args.queries?.length ?? 0,
       });
       perProvider.push(normalized);
       return;
     }
 
     const providerName = providers[index]?.name ?? "unknown";
-    const error = result.reason instanceof Error ? result.reason.message : String(result.reason);
+    const error =
+      result.reason instanceof Error
+        ? result.reason.message
+        : String(result.reason);
     log("warn", "analysis_source_provider_failed", {
       provider: providerName,
-      error
+      error,
     });
     sourceRuns.push({
       provider: providerName,
@@ -123,7 +128,7 @@ const collectMaterials = async (args: {
       status: "failed",
       item_count: 0,
       query_count: args.queries?.length ?? 0,
-      error
+      error,
     });
     perProvider.push([]);
   });
@@ -131,7 +136,11 @@ const collectMaterials = async (args: {
   // Interleave to avoid one provider starving others when we slice to global limit.
   const materials: SourceMaterial[] = [];
   const maxRounds = ANALYSIS_SOURCE_LIMIT * 2;
-  for (let round = 0; round < maxRounds && materials.length < ANALYSIS_SOURCE_LIMIT; round++) {
+  for (
+    let round = 0;
+    round < maxRounds && materials.length < ANALYSIS_SOURCE_LIMIT;
+    round++
+  ) {
     let progressed = false;
     for (const bucket of perProvider) {
       const next = bucket.shift();
@@ -152,12 +161,12 @@ const collectMaterials = async (args: {
     content: `Company selected: ${args.companyName}. Stage: ${args.stage}. Materials collected: ${materials.length}. Queries: ${
       args.queries?.length ?? 0
     }.`,
-    queryIntent: "other"
+    queryIntent: "other",
   });
 
   return {
     materials: dedupeMaterials(materials, ANALYSIS_SOURCE_LIMIT),
-    sourceRuns
+    sourceRuns,
   };
 };
 
@@ -170,7 +179,7 @@ const extractWithModels = async (args: {
     try {
       return provider.getPromptPreview?.({
         companyName: args.companyName,
-        materials: args.materials
+        materials: args.materials,
       });
     } catch (error) {
       return {
@@ -178,7 +187,7 @@ const extractWithModels = async (args: {
         system_prompt: "preview_generation_failed",
         user_prompt: "",
         source_list: [],
-        error: error instanceof Error ? error.message : String(error)
+        error: error instanceof Error ? error.message : String(error),
       };
     }
   });
@@ -186,9 +195,9 @@ const extractWithModels = async (args: {
     providers.map((provider) =>
       provider.extract({
         companyName: args.companyName,
-        materials: args.materials
-      })
-    )
+        materials: args.materials,
+      }),
+    ),
   );
 
   const successful: ModelExtraction[] = [];
@@ -202,35 +211,38 @@ const extractWithModels = async (args: {
       modelRuns.push({
         provider: providerName,
         status: "success",
-        confidence: result.value.confidence
+        confidence: result.value.confidence,
       });
       if (preview) {
         modelInputPreviews.push({
           ...preview,
           provider: preview.provider || providerName,
           status: "success",
-          confidence: result.value.confidence
+          confidence: result.value.confidence,
         });
       }
       return;
     }
 
-    const error = result.reason instanceof Error ? result.reason.message : String(result.reason);
+    const error =
+      result.reason instanceof Error
+        ? result.reason.message
+        : String(result.reason);
     log("warn", "analysis_model_provider_failed", {
       provider: providerName,
-      error
+      error,
     });
     modelRuns.push({
       provider: providerName,
       status: "failed",
-      error
+      error,
     });
     if (preview) {
       modelInputPreviews.push({
         ...preview,
         provider: preview.provider || providerName,
         status: "failed",
-        error
+        error,
       });
     } else {
       modelInputPreviews.push({
@@ -239,7 +251,7 @@ const extractWithModels = async (args: {
         system_prompt: "preview_not_available",
         user_prompt: "",
         source_list: [],
-        error
+        error,
       });
     }
   });
@@ -249,33 +261,45 @@ const extractWithModels = async (args: {
   }
 
   const extractionScore = (entry: ModelExtraction) => {
-    const pipelines = Array.isArray(entry.draft?.pipelines) ? entry.draft.pipelines : [];
+    const pipelines = Array.isArray(entry.draft?.pipelines)
+      ? entry.draft.pipelines
+      : [];
     const pipelineCount = pipelines.length;
     const indicationCount = pipelines.reduce(
-      (sum, pipeline) => sum + (Array.isArray(pipeline.indications) ? pipeline.indications.length : 0),
-      0
+      (sum, pipeline) =>
+        sum +
+        (Array.isArray(pipeline.indications) ? pipeline.indications.length : 0),
+      0,
     );
     const nonZeroParamCount = pipelines.reduce((sum, pipeline) => {
-      const indications = Array.isArray(pipeline.indications) ? pipeline.indications : [];
+      const indications = Array.isArray(pipeline.indications)
+        ? pipeline.indications
+        : [];
       return (
         sum +
         indications.reduce((inner, indication) => {
           const params = indication?.params ?? {};
           return (
             inner +
-            Object.values(params).filter((value) => Number.isFinite(value as number) && Number(value) > 0)
-              .length
+            Object.values(params).filter(
+              (value) => Number.isFinite(value as number) && Number(value) > 0,
+            ).length
           );
         }, 0)
       );
     }, 0);
 
-    const hasFinancialSignal = ["cash_equivalents", "total_debt", "shares_outstanding"].some((key) => {
+    const hasFinancialSignal = [
+      "cash_equivalents",
+      "total_debt",
+      "shares_outstanding",
+    ].some((key) => {
       const value = Number((entry.draft?.financials as any)?.[key]);
       return Number.isFinite(value) && value > 0;
     });
 
-    const hasPlatformSignal = Number.isFinite(Number(entry.draft?.platform?.value)) &&
+    const hasPlatformSignal =
+      Number.isFinite(Number(entry.draft?.platform?.value)) &&
       Number(entry.draft?.platform?.value) > 0;
 
     // Prioritize structurally complete outputs before confidence.
@@ -303,7 +327,7 @@ const phaseRank: Record<string, number> = {
   "Phase 2": 3,
   "Phase 3": 4,
   NDA: 5,
-  Marketed: 6
+  Marketed: 6,
 };
 
 const normalizeName = (value: string | undefined | null) =>
@@ -312,9 +336,13 @@ const normalizeName = (value: string | undefined | null) =>
     .toLowerCase()
     .replace(/\s+/g, " ");
 
-const isPositiveNumber = (value: unknown) => Number.isFinite(Number(value)) && Number(value) > 0;
+const isPositiveNumber = (value: unknown) =>
+  Number.isFinite(Number(value)) && Number(value) > 0;
 
-const mergeDraftFromExtractions = (primary: CompanyAnalysisDraft, all: ModelExtraction[]) => {
+const mergeDraftFromExtractions = (
+  primary: CompanyAnalysisDraft,
+  all: ModelExtraction[],
+) => {
   const merged: CompanyAnalysisDraft = JSON.parse(JSON.stringify(primary));
   const pipelineIndex = new Map<string, number>();
   for (let i = 0; i < (merged.pipelines ?? []).length; i += 1) {
@@ -329,29 +357,51 @@ const mergeDraftFromExtractions = (primary: CompanyAnalysisDraft, all: ModelExtr
     const draft = extraction.draft;
     if (!draft) continue;
 
-    if (!isPositiveNumber(merged.financials.cash_equivalents) && isPositiveNumber(draft.financials.cash_equivalents)) {
-      merged.financials.cash_equivalents = Number(draft.financials.cash_equivalents);
+    if (
+      !isPositiveNumber(merged.financials.cash_equivalents) &&
+      isPositiveNumber(draft.financials.cash_equivalents)
+    ) {
+      merged.financials.cash_equivalents = Number(
+        draft.financials.cash_equivalents,
+      );
     }
-    if (!isPositiveNumber(merged.financials.total_debt) && isPositiveNumber(draft.financials.total_debt)) {
+    if (
+      !isPositiveNumber(merged.financials.total_debt) &&
+      isPositiveNumber(draft.financials.total_debt)
+    ) {
       merged.financials.total_debt = Number(draft.financials.total_debt);
     }
     if (
       !isPositiveNumber(merged.financials.shares_outstanding) &&
       isPositiveNumber(draft.financials.shares_outstanding)
     ) {
-      merged.financials.shares_outstanding = Number(draft.financials.shares_outstanding);
+      merged.financials.shares_outstanding = Number(
+        draft.financials.shares_outstanding,
+      );
     }
 
-    if (!isPositiveNumber(merged.platform.value) && isPositiveNumber(draft.platform.value)) {
+    if (
+      !isPositiveNumber(merged.platform.value) &&
+      isPositiveNumber(draft.platform.value)
+    ) {
       merged.platform.value = Number(draft.platform.value);
     }
-    if (!String(merged.platform.description ?? "").trim() && String(draft.platform.description ?? "").trim()) {
+    if (
+      !String(merged.platform.description ?? "").trim() &&
+      String(draft.platform.description ?? "").trim()
+    ) {
       merged.platform.description = draft.platform.description;
     }
-    if (!String(merged.platform.valuation_method ?? "").trim() && draft.platform.valuation_method) {
+    if (
+      !String(merged.platform.valuation_method ?? "").trim() &&
+      draft.platform.valuation_method
+    ) {
       merged.platform.valuation_method = draft.platform.valuation_method;
     }
-    if (!String(merged.platform.reference_range ?? "").trim() && draft.platform.reference_range) {
+    if (
+      !String(merged.platform.reference_range ?? "").trim() &&
+      draft.platform.reference_range
+    ) {
       merged.platform.reference_range = draft.platform.reference_range;
     }
 
@@ -370,22 +420,34 @@ const mergeDraftFromExtractions = (primary: CompanyAnalysisDraft, all: ModelExtr
       const targetPipeline = merged.pipelines[existingPipelineIndex];
       const indicationIndex = new Map<string, number>();
       for (let i = 0; i < (targetPipeline.indications ?? []).length; i += 1) {
-        indicationIndex.set(normalizeName(targetPipeline.indications[i]?.name), i);
+        indicationIndex.set(
+          normalizeName(targetPipeline.indications[i]?.name),
+          i,
+        );
       }
 
       for (const indication of pipeline.indications ?? []) {
         const normalizedIndicationName = normalizeName(indication.name);
-        const existingIndicationIndex = indicationIndex.get(normalizedIndicationName);
+        const existingIndicationIndex = indicationIndex.get(
+          normalizedIndicationName,
+        );
         if (existingIndicationIndex == null) {
-          targetPipeline.indications.push(JSON.parse(JSON.stringify(indication)));
-          indicationIndex.set(normalizedIndicationName, targetPipeline.indications.length - 1);
+          targetPipeline.indications.push(
+            JSON.parse(JSON.stringify(indication)),
+          );
+          indicationIndex.set(
+            normalizedIndicationName,
+            targetPipeline.indications.length - 1,
+          );
           addedIndications += 1;
           continue;
         }
 
-        const targetIndication = targetPipeline.indications[existingIndicationIndex];
+        const targetIndication =
+          targetPipeline.indications[existingIndicationIndex];
         if (
-          (phaseRank[indication.phase] ?? 0) > (phaseRank[targetIndication.phase] ?? 0) &&
+          (phaseRank[indication.phase] ?? 0) >
+            (phaseRank[targetIndication.phase] ?? 0) &&
           targetIndication.phase !== "Marketed"
         ) {
           targetIndication.phase = indication.phase;
@@ -393,9 +455,14 @@ const mergeDraftFromExtractions = (primary: CompanyAnalysisDraft, all: ModelExtr
 
         const targetParams = targetIndication.params ?? {};
         const candidateParams = indication.params ?? {};
-        for (const [paramKey, candidateValue] of Object.entries(candidateParams)) {
+        for (const [paramKey, candidateValue] of Object.entries(
+          candidateParams,
+        )) {
           const currentValue = (targetParams as any)[paramKey];
-          if (!isPositiveNumber(currentValue) && isPositiveNumber(candidateValue)) {
+          if (
+            !isPositiveNumber(currentValue) &&
+            isPositiveNumber(candidateValue)
+          ) {
             (targetParams as any)[paramKey] = Number(candidateValue);
             patchedParamCount += 1;
           }
@@ -414,8 +481,8 @@ const mergeDraftFromExtractions = (primary: CompanyAnalysisDraft, all: ModelExtr
     stats: {
       added_pipelines: addedPipelines,
       added_indications: addedIndications,
-      patched_param_count: patchedParamCount
-    }
+      patched_param_count: patchedParamCount,
+    },
   };
 };
 
@@ -431,12 +498,16 @@ const summarizeDraftCoverage = (draft: CompanyAnalysisDraft) => {
     "cost_p1",
     "cost_p2",
     "cost_p3",
-    "cost_nda"
+    "cost_nda",
   ] as const;
 
   let total = 0;
   let filled = 0;
-  const missing: Array<{ pipeline: string; indication: string; param_key: string }> = [];
+  const missing: Array<{
+    pipeline: string;
+    indication: string;
+    param_key: string;
+  }> = [];
 
   for (const pipeline of draft.pipelines ?? []) {
     for (const indication of pipeline.indications ?? []) {
@@ -451,7 +522,7 @@ const summarizeDraftCoverage = (draft: CompanyAnalysisDraft) => {
         missing.push({
           pipeline: pipeline.name,
           indication: indication.name,
-          param_key: key
+          param_key: key,
         });
       }
     }
@@ -461,7 +532,7 @@ const summarizeDraftCoverage = (draft: CompanyAnalysisDraft) => {
     total_param_slots: total,
     filled_param_slots: filled,
     missing_param_slots: total - filled,
-    missing_examples: missing.slice(0, 100)
+    missing_examples: missing.slice(0, 100),
   };
 };
 
@@ -476,16 +547,20 @@ const PARAM_KEYS_FOR_REVIEW = [
   "cost_p1",
   "cost_p2",
   "cost_p3",
-  "cost_nda"
+  "cost_nda",
 ] as const;
 
 type ReviewParamKey = (typeof PARAM_KEYS_FOR_REVIEW)[number];
 
 const inferIndicationKey = (indicationName: string) => {
   const normalized = normalizeName(indicationName);
-  const exact = INDICATION_CATALOG.find((item) => normalizeName(item.name) === normalized);
+  const exact = INDICATION_CATALOG.find(
+    (item) => normalizeName(item.name) === normalized,
+  );
   if (exact) return exact.id;
-  return INDICATION_CATALOG.find((item) => normalized.includes(normalizeName(item.name)))?.id;
+  return INDICATION_CATALOG.find((item) =>
+    normalized.includes(normalizeName(item.name)),
+  )?.id;
 };
 
 const unitForParam = (paramKey: string) => {
@@ -501,7 +576,7 @@ const providerWeight: Record<string, number> = {
   "302_wisediag": 1.1,
   "302_baichuan_med": 1.0,
   openai: 1.0,
-  rule_based: 0.55
+  rule_based: 0.55,
 };
 
 type ArbitrationCandidate = {
@@ -520,8 +595,14 @@ type ArbitrationEntry = {
   conflictLevel: "none" | "low" | "medium" | "high";
 };
 
-const pickPipeline = (draft: CompanyAnalysisDraft, primaryName: string, index: number) => {
-  const byName = (draft.pipelines ?? []).find((item) => normalizeName(item.name) === normalizeName(primaryName));
+const pickPipeline = (
+  draft: CompanyAnalysisDraft,
+  primaryName: string,
+  index: number,
+) => {
+  const byName = (draft.pipelines ?? []).find(
+    (item) => normalizeName(item.name) === normalizeName(primaryName),
+  );
   if (byName) return byName;
   return draft.pipelines?.[index];
 };
@@ -529,10 +610,10 @@ const pickPipeline = (draft: CompanyAnalysisDraft, primaryName: string, index: n
 const pickIndication = (
   pipeline: CompanyAnalysisDraft["pipelines"][number] | undefined,
   primaryName: string,
-  index: number
+  index: number,
 ) => {
   const byName = (pipeline?.indications ?? []).find(
-    (item) => normalizeName(item.name) === normalizeName(primaryName)
+    (item) => normalizeName(item.name) === normalizeName(primaryName),
   );
   if (byName) return byName;
   return pipeline?.indications?.[index];
@@ -545,29 +626,47 @@ const arbitrateParamCandidates = (args: {
   const entries: ArbitrationEntry[] = [];
 
   const pipelines = args.primaryDraft.pipelines ?? [];
-  for (let pipelineIndex = 0; pipelineIndex < pipelines.length; pipelineIndex += 1) {
+  for (
+    let pipelineIndex = 0;
+    pipelineIndex < pipelines.length;
+    pipelineIndex += 1
+  ) {
     const pipeline = pipelines[pipelineIndex];
     const indications = pipeline.indications ?? [];
-    for (let indicationIndex = 0; indicationIndex < indications.length; indicationIndex += 1) {
+    for (
+      let indicationIndex = 0;
+      indicationIndex < indications.length;
+      indicationIndex += 1
+    ) {
       const indication = indications[indicationIndex];
       for (const paramKey of PARAM_KEYS_FOR_REVIEW) {
         const candidates: ArbitrationCandidate[] = [];
 
         for (const extraction of args.modelExtractions) {
-          const matchedPipeline = pickPipeline(extraction.draft, pipeline.name, pipelineIndex);
-          const matchedIndication = pickIndication(matchedPipeline, indication.name, indicationIndex);
+          const matchedPipeline = pickPipeline(
+            extraction.draft,
+            pipeline.name,
+            pipelineIndex,
+          );
+          const matchedIndication = pickIndication(
+            matchedPipeline,
+            indication.name,
+            indicationIndex,
+          );
           const value = Number((matchedIndication?.params as any)?.[paramKey]);
           if (!Number.isFinite(value) || value <= 0) continue;
           candidates.push({
             provider: extraction.provider,
             confidence: extraction.confidence,
-            value
+            value,
           });
         }
 
         if (candidates.length === 0) continue;
 
-        const values = candidates.map((item) => item.value).sort((a, b) => a - b);
+        const values = candidates
+          .map((item) => item.value)
+          .sort((a, b) => a - b);
         const min = values[0] ?? 0;
         const max = values[values.length - 1] ?? 0;
         const median = values[Math.floor(values.length / 2)] ?? 0;
@@ -583,8 +682,12 @@ const arbitrateParamCandidates = (args: {
         const chosen = candidates
           .map((item) => {
             const weight = providerWeight[item.provider] ?? 0.9;
-            const distancePenalty = median > 0 ? Math.abs(item.value - median) / median : 0;
-            const score = weight * Math.max(0.1, item.confidence) * (1 / (1 + distancePenalty));
+            const distancePenalty =
+              median > 0 ? Math.abs(item.value - median) / median : 0;
+            const score =
+              weight *
+              Math.max(0.1, item.confidence) *
+              (1 / (1 + distancePenalty));
             return { item, score };
           })
           .sort((a, b) => b.score - a.score)[0]?.item;
@@ -598,7 +701,7 @@ const arbitrateParamCandidates = (args: {
           chosen,
           candidates: candidates.sort((a, b) => b.confidence - a.confidence),
           spreadRatio,
-          conflictLevel
+          conflictLevel,
         });
       }
     }
@@ -606,9 +709,13 @@ const arbitrateParamCandidates = (args: {
 
   return {
     entries,
-    conflict_count: entries.filter((entry) => entry.conflictLevel === "medium" || entry.conflictLevel === "high")
-      .length,
-    high_conflict_count: entries.filter((entry) => entry.conflictLevel === "high").length
+    conflict_count: entries.filter(
+      (entry) =>
+        entry.conflictLevel === "medium" || entry.conflictLevel === "high",
+    ).length,
+    high_conflict_count: entries.filter(
+      (entry) => entry.conflictLevel === "high",
+    ).length,
   };
 };
 
@@ -632,13 +739,13 @@ const createPendingParamCandidates = async (args: {
         confidence: number;
         conflictLevel: "none" | "low" | "medium" | "high";
       }>,
-      arbitration: { entries: [], conflict_count: 0, high_conflict_count: 0 }
+      arbitration: { entries: [], conflict_count: 0, high_conflict_count: 0 },
     };
   }
 
   const arbitration = arbitrateParamCandidates({
     primaryDraft: args.primaryDraft,
-    modelExtractions: args.modelExtractions
+    modelExtractions: args.modelExtractions,
   });
 
   const effectiveDate = new Date();
@@ -658,8 +765,15 @@ const createPendingParamCandidates = async (args: {
     const indicationKey = inferIndicationKey(entry.indication) ?? undefined;
     const baseConfidence = Math.max(0.1, Math.min(1, entry.chosen.confidence));
     const confidencePenalty =
-      entry.conflictLevel === "high" ? 0.6 : entry.conflictLevel === "medium" ? 0.75 : 0.9;
-    const finalConfidence = Math.max(0.1, Math.min(1, baseConfidence * confidencePenalty));
+      entry.conflictLevel === "high"
+        ? 0.6
+        : entry.conflictLevel === "medium"
+          ? 0.75
+          : 0.9;
+    const finalConfidence = Math.max(
+      0.1,
+      Math.min(1, baseConfidence * confidencePenalty),
+    );
 
     const notePayload = {
       arbitration: "weighted_median",
@@ -669,8 +783,8 @@ const createPendingParamCandidates = async (args: {
       candidate_values: entry.candidates.map((item) => ({
         provider: item.provider,
         value: item.value,
-        confidence: Number(item.confidence.toFixed(4))
-      }))
+        confidence: Number(item.confidence.toFixed(4)),
+      })),
     };
     const createdParam = await prisma.referenceParam.create({
       data: {
@@ -700,15 +814,15 @@ const createPendingParamCandidates = async (args: {
           candidates: entry.candidates.map((item) => ({
             provider: item.provider,
             value: item.value,
-            confidence: Number(item.confidence.toFixed(4))
-          }))
+            confidence: Number(item.confidence.toFixed(4)),
+          })),
         },
         confidence: finalConfidence,
         notes: JSON.stringify(notePayload).slice(0, 950),
         evidenceDocumentId: args.evidenceDocumentId,
         status: "pending",
-        createdBy: `analysis:${args.taskId}`
-      }
+        createdBy: `analysis:${args.taskId}`,
+      },
     });
     created += 1;
     createdItems.push({
@@ -718,14 +832,14 @@ const createPendingParamCandidates = async (args: {
       paramKey: entry.paramKey,
       value: entry.chosen.value,
       confidence: finalConfidence,
-      conflictLevel: entry.conflictLevel
+      conflictLevel: entry.conflictLevel,
     });
   }
 
   return {
     created,
     created_items: createdItems,
-    arbitration
+    arbitration,
   };
 };
 
@@ -734,7 +848,13 @@ const buildDataLineage = (args: {
   companyName: string;
   retrievalQueries: RetrievalQuery[];
   materials: SourceMaterial[];
-  persistedDocs: Array<{ id: string; title: string; sourceRef: string; provider?: string; sourceType: string }>;
+  persistedDocs: Array<{
+    id: string;
+    title: string;
+    sourceRef: string;
+    provider?: string;
+    sourceType: string;
+  }>;
   modelExtractions: ModelExtraction[];
   selectedProvider: string;
   arbitration: {
@@ -745,7 +865,11 @@ const buildDataLineage = (args: {
       conflictLevel: string;
       spreadRatio: number;
       chosen: { provider: string; value: number; confidence: number };
-      candidates: Array<{ provider: string; value: number; confidence: number }>;
+      candidates: Array<{
+        provider: string;
+        value: number;
+        confidence: number;
+      }>;
     }>;
     conflict_count: number;
     high_conflict_count: number;
@@ -760,13 +884,16 @@ const buildDataLineage = (args: {
     conflictLevel: string;
   }>;
 }) => {
-  const docBySourceRef = new Map<string, { id: string; title: string; sourceType: string }>();
+  const docBySourceRef = new Map<
+    string,
+    { id: string; title: string; sourceType: string }
+  >();
   for (const doc of args.persistedDocs) {
     if (!doc.sourceRef) continue;
     docBySourceRef.set(doc.sourceRef, {
       id: doc.id,
       title: doc.title,
-      sourceType: doc.sourceType
+      sourceType: doc.sourceType,
     });
   }
 
@@ -775,7 +902,7 @@ const buildDataLineage = (args: {
     intent: query.intent,
     query: query.query,
     pipeline: query.pipelineName,
-    indication: query.indicationName
+    indication: query.indicationName,
   }));
 
   const evidenceEvents = args.materials.slice(0, 300).map((material, index) => {
@@ -794,7 +921,7 @@ const buildDataLineage = (args: {
       response_preview: material.responsePreview,
       retrieved_at: material.retrievedAt,
       evidence_document_id: linkedDoc?.id,
-      evidence_document_title: linkedDoc?.title
+      evidence_document_title: linkedDoc?.title,
     };
   });
 
@@ -804,11 +931,13 @@ const buildDataLineage = (args: {
     selected: entry.provider === args.selectedProvider,
     parse_status: entry.parseStatus ?? "parsed",
     request_preview: entry.requestPreview,
-    raw_output_preview: entry.rawOutput ? truncateMaterial(entry.rawOutput, 1200) : undefined,
+    raw_output_preview: entry.rawOutput
+      ? truncateMaterial(entry.rawOutput, 1200)
+      : undefined,
     repaired_output_preview: entry.repairedOutput
       ? truncateMaterial(entry.repairedOutput, 1200)
       : undefined,
-    reasoning: truncateMaterial(entry.reasoning, 600)
+    reasoning: truncateMaterial(entry.reasoning, 600),
   }));
 
   const snapshotItems: Array<{
@@ -825,7 +954,8 @@ const buildDataLineage = (args: {
 
   let sourceSnapshotIndex = 1;
   for (const material of args.materials) {
-    if (material.requestSnapshot == null && material.responseSnapshot == null) continue;
+    if (material.requestSnapshot == null && material.responseSnapshot == null)
+      continue;
     snapshotItems.push({
       snapshot_id: `src-${String(sourceSnapshotIndex).padStart(4, "0")}`,
       kind: "source",
@@ -834,8 +964,10 @@ const buildDataLineage = (args: {
       pipeline: material.pipelineName,
       indication: material.indicationName,
       created_at: material.retrievedAt ?? new Date().toISOString(),
-      request_json: material.requestSnapshot ?? safeParseJson(material.requestPreview),
-      response_json: material.responseSnapshot ?? safeParseJson(material.responsePreview)
+      request_json:
+        material.requestSnapshot ?? safeParseJson(material.requestPreview),
+      response_json:
+        material.responseSnapshot ?? safeParseJson(material.responsePreview),
     });
     sourceSnapshotIndex += 1;
   }
@@ -847,12 +979,13 @@ const buildDataLineage = (args: {
       kind: "model",
       provider: entry.provider,
       created_at: new Date().toISOString(),
-      request_json: entry.requestSnapshot ?? safeParseJson(entry.requestPreview),
+      request_json:
+        entry.requestSnapshot ?? safeParseJson(entry.requestPreview),
       response_json: entry.responseSnapshot ?? {
         raw_output: entry.rawOutput,
         repaired_output: entry.repairedOutput,
-        parse_status: entry.parseStatus
-      }
+        parse_status: entry.parseStatus,
+      },
     });
     modelSnapshotIndex += 1;
   }
@@ -864,7 +997,7 @@ const buildDataLineage = (args: {
     query_id: item.query_id,
     pipeline: item.pipeline,
     indication: item.indication,
-    created_at: item.created_at
+    created_at: item.created_at,
   }));
 
   return {
@@ -874,32 +1007,32 @@ const buildDataLineage = (args: {
     generated_at: new Date().toISOString(),
     retrieval: {
       query_count: retrievalEvents.length,
-      queries: retrievalEvents
+      queries: retrievalEvents,
     },
     evidence: {
       source_material_count: args.materials.length,
       persisted_document_count: args.persistedDocs.length,
-      materials: evidenceEvents
+      materials: evidenceEvents,
     },
     extraction: {
       model_count: modelEvents.length,
       selected_provider: args.selectedProvider,
-      runs: modelEvents
+      runs: modelEvents,
     },
     snapshots: {
       count: snapshotItems.length,
       manifest: snapshotManifest,
-      items: snapshotItems
+      items: snapshotItems,
     },
     arbitration: {
       conflict_count: args.arbitration.conflict_count,
       high_conflict_count: args.arbitration.high_conflict_count,
-      entries: args.arbitration.entries.slice(0, 120)
+      entries: args.arbitration.entries.slice(0, 120),
     },
     review_queue: {
       pending_param_count: args.pendingParams.length,
-      pending_params: args.pendingParams
-    }
+      pending_params: args.pendingParams,
+    },
   };
 };
 
@@ -913,48 +1046,57 @@ export const runCompanyAnalysis = async (args: {
   await args.onProgress?.(15, "collecting_seed_sources");
   const seedCollected = await collectMaterials({
     companyName: args.companyName,
-    stage: "seed"
+    stage: "seed",
   });
 
   await args.onProgress?.(32, "extracting_seed_models");
   const seedExtraction = await extractWithModels({
     companyName: args.companyName,
-    materials: seedCollected.materials
+    materials: seedCollected.materials,
   });
 
   await args.onProgress?.(48, "planning_pipeline_queries");
   const retrievalQueries = buildRetrievalQueries({
     companyName: args.companyName,
     region: args.region,
-    draft: seedExtraction.primary.draft
+    draft: seedExtraction.primary.draft,
   });
 
   await args.onProgress?.(58, "collecting_pipeline_indication_sources");
   const targetedCollected = await collectMaterials({
     companyName: args.companyName,
     stage: "pipeline_indication",
-    queries: retrievalQueries
+    queries: retrievalQueries,
   });
 
   const materials = dedupeMaterials(
     [...seedCollected.materials, ...targetedCollected.materials],
-    ANALYSIS_SOURCE_LIMIT * 2
+    ANALYSIS_SOURCE_LIMIT * 2,
   );
+  const ieShadowPromise = runIeExtractorShadow({
+    taskId: args.taskId,
+    tenantId: args.tenantId,
+    mode: "research",
+    materials,
+  });
 
   await args.onProgress?.(70, "persisting_sources");
   const persisted = await persistSourceMaterials({
     tenantId: args.tenantId,
     taskId: args.taskId,
     taskKind: "analysis",
-    materials
+    materials,
   });
 
   await args.onProgress?.(80, "extracting_with_models");
   const extraction = await extractWithModels({
     companyName: args.companyName,
-    materials
+    materials,
   });
-  const mergeResult = mergeDraftFromExtractions(extraction.primary.draft, extraction.all);
+  const mergeResult = mergeDraftFromExtractions(
+    extraction.primary.draft,
+    extraction.all,
+  );
   const mergedDraft = mergeResult.draft;
   const coverage = summarizeDraftCoverage(mergedDraft);
 
@@ -962,7 +1104,7 @@ export const runCompanyAnalysis = async (args: {
   const gapPlan = await buildGapPlanFromDraft({
     tenantId: args.tenantId,
     region: args.region,
-    draft: mergedDraft
+    draft: mergedDraft,
   });
 
   await args.onProgress?.(86, "creating_param_candidates");
@@ -972,7 +1114,7 @@ export const runCompanyAnalysis = async (args: {
     region: args.region,
     primaryDraft: mergedDraft,
     modelExtractions: extraction.all,
-    evidenceDocumentId: persisted[0]?.id
+    evidenceDocumentId: persisted[0]?.id,
   });
   const dataLineage = buildDataLineage({
     taskId: args.taskId,
@@ -983,7 +1125,14 @@ export const runCompanyAnalysis = async (args: {
     modelExtractions: extraction.all,
     selectedProvider: extraction.primary.provider,
     arbitration: candidateResult.arbitration,
-    pendingParams: candidateResult.created_items
+    pendingParams: candidateResult.created_items,
+  });
+  const ieShadow = await ieShadowPromise;
+  await persistIeShadowRun({
+    tenantId: args.tenantId,
+    taskId: args.taskId,
+    companyName: args.companyName,
+    summary: ieShadow,
   });
 
   await args.onProgress?.(95, "finalizing");
@@ -1005,13 +1154,16 @@ export const runCompanyAnalysis = async (args: {
         pipeline_count: entry.draft?.pipelines?.length ?? 0,
         indication_count: (entry.draft?.pipelines ?? []).reduce(
           (sum, p) => sum + (p.indications?.length ?? 0),
-          0
-        )
+          0,
+        ),
       })),
       analysis_report: {
         retrieval_query_count: retrievalQueries.length,
         retrieval_queries: retrievalQueries.slice(0, 100),
-        source_runs: [...seedCollected.sourceRuns, ...targetedCollected.sourceRuns],
+        source_runs: [
+          ...seedCollected.sourceRuns,
+          ...targetedCollected.sourceRuns,
+        ],
         seed_model_runs: seedExtraction.modelRuns,
         seed_model_input_preview: seedExtraction.modelInputPreviews,
         model_runs: extraction.modelRuns,
@@ -1021,17 +1173,18 @@ export const runCompanyAnalysis = async (args: {
           candidate_count: candidateResult.arbitration.entries.length,
           conflict_count: candidateResult.arbitration.conflict_count,
           high_conflict_count: candidateResult.arbitration.high_conflict_count,
-          samples: candidateResult.arbitration.entries.slice(0, 40)
-        }
+          samples: candidateResult.arbitration.entries.slice(0, 40),
+        },
+        ie_shadow: ieShadow,
       },
       candidate_param_count: candidateResult.created,
       gap_plan: {
         region_assumed: args.region,
         prompt_library_version: gapPlan.prompt_library_version,
         gap_count: gapPlan.gap_count,
-        gaps: gapPlan.gaps.slice(0, 50)
+        gaps: gapPlan.gaps.slice(0, 50),
       },
-      data_lineage: dataLineage
-    }
+      data_lineage: dataLineage,
+    },
   };
 };

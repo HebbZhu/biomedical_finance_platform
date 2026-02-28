@@ -27,7 +27,13 @@ export const persistSourceMaterials = async (args: {
 }) => {
   ensureDir(UPLOAD_DIR);
 
-  const docs: Array<{ id: string; title: string; sourceRef: string; provider?: string; sourceType: string }> = [];
+  const docs: Array<{
+    id: string;
+    title: string;
+    sourceRef: string;
+    provider?: string;
+    sourceType: string;
+  }> = [];
   for (const material of args.materials) {
     const id = uuidv4();
     const content = material.content.trim();
@@ -40,7 +46,9 @@ export const persistSourceMaterials = async (args: {
     const sha256 = createHash("sha256").update(content).digest("hex");
 
     const notePrefix = args.taskKind === "analysis" ? "analysis" : "gap fill";
-    const noteSuffix = material.provider ? ` provider:${material.provider}` : "";
+    const noteSuffix = material.provider
+      ? ` provider:${material.provider}`
+      : "";
 
     const doc = await prisma.document.create({
       data: {
@@ -56,8 +64,8 @@ export const persistSourceMaterials = async (args: {
         sourceType: mapSourceType(material.sourceType),
         sourceRef: material.sourceRef,
         publishedYear: material.publishedYear ?? null,
-        notes: `Captured by ${notePrefix} task ${args.taskId}${noteSuffix}`
-      }
+        notes: `Captured by ${notePrefix} task ${args.taskId}${noteSuffix}`,
+      },
     });
 
     await prisma.documentSnippet.create({
@@ -67,8 +75,8 @@ export const persistSourceMaterials = async (args: {
         documentId: doc.id,
         content: content.slice(0, 2000),
         extractionMethod: "ai",
-        createdBy: `${args.taskKind}:${args.taskId}`
-      }
+        createdBy: `${args.taskKind}:${args.taskId}`,
+      },
     });
 
     docs.push({
@@ -76,10 +84,9 @@ export const persistSourceMaterials = async (args: {
       title: doc.title,
       sourceRef: doc.sourceRef ?? "",
       provider: material.provider,
-      sourceType: doc.sourceType
+      sourceType: doc.sourceType,
     });
   }
 
   return docs;
 };
-

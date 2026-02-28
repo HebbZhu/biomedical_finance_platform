@@ -8,7 +8,7 @@ import {
   OPENAI_MODEL,
   QWEN_API_KEY,
   QWEN_BASE_URL,
-  QWEN_MODEL
+  QWEN_MODEL,
 } from "../config";
 
 export type KnowledgeCitation = {
@@ -34,7 +34,7 @@ const getChatModelConfig = (): ChatModelConfig | null => {
       provider: "openai",
       baseUrl: normalizeBaseUrl(OPENAI_BASE_URL),
       apiKey: OPENAI_API_KEY,
-      model: OPENAI_MODEL
+      model: OPENAI_MODEL,
     };
   }
   if (QWEN_API_KEY) {
@@ -42,7 +42,7 @@ const getChatModelConfig = (): ChatModelConfig | null => {
       provider: "qwen",
       baseUrl: normalizeBaseUrl(QWEN_BASE_URL),
       apiKey: QWEN_API_KEY,
-      model: QWEN_MODEL
+      model: QWEN_MODEL,
     };
   }
   if (AI302_API_KEY) {
@@ -50,7 +50,7 @@ const getChatModelConfig = (): ChatModelConfig | null => {
       provider: "302",
       baseUrl: normalizeBaseUrl(AI302_BASE_URL),
       apiKey: AI302_API_KEY,
-      model: AI302_WISEDIAG_MODEL
+      model: AI302_WISEDIAG_MODEL,
     };
   }
   return null;
@@ -64,8 +64,8 @@ const tokenize = (text: string) =>
         .replace(/[^a-z0-9\u4e00-\u9fa5\s]+/gi, " ")
         .split(/\s+/)
         .map((item) => item.trim())
-        .filter((item) => item.length >= 2)
-    )
+        .filter((item) => item.length >= 2),
+    ),
   ).slice(0, 24);
 
 const scoreByTokens = (text: string, tokens: string[]) => {
@@ -103,38 +103,42 @@ export const retrieveKnowledgeCitations = async (args: {
         ? [
             { title: { contains: keyword, mode: "insensitive" } },
             { content: { contains: keyword, mode: "insensitive" } },
-            { summary: { contains: keyword, mode: "insensitive" } }
+            { summary: { contains: keyword, mode: "insensitive" } },
           ]
-        : undefined
+        : undefined,
     },
     orderBy: { updatedAt: "desc" },
-    take: 80
+    take: 80,
   });
 
   const snippetRows = await prisma.documentSnippet.findMany({
     where: {
       tenantId: args.tenantId,
       reviewStatus: "approved",
-      OR: keyword ? [{ content: { contains: keyword, mode: "insensitive" } }] : undefined
+      OR: keyword
+        ? [{ content: { contains: keyword, mode: "insensitive" } }]
+        : undefined,
     },
     include: {
       document: {
         select: {
           id: true,
           title: true,
-          sourceRef: true
-        }
-      }
+          sourceRef: true,
+        },
+      },
     },
     orderBy: { createdAt: "desc" },
-    take: 80
+    take: 80,
   });
 
   const knowledgeCitations = knowledgeRows
     .map((row) => {
       const score =
-        scoreByTokens(`${row.title} ${row.content} ${row.summary ?? ""}`, tokens) +
-        (row.status === "published" ? 0.2 : 0);
+        scoreByTokens(
+          `${row.title} ${row.content} ${row.summary ?? ""}`,
+          tokens,
+        ) + (row.status === "published" ? 0.2 : 0);
       return {
         score,
         citation: {
@@ -142,8 +146,8 @@ export const retrieveKnowledgeCitations = async (args: {
           id: row.id,
           title: row.title,
           excerpt: trimExcerpt(row.summary || row.content),
-          sourceRef: row.sourceRef ?? undefined
-        }
+          sourceRef: row.sourceRef ?? undefined,
+        },
       };
     })
     .filter((item) => item.score > 0)
@@ -161,8 +165,8 @@ export const retrieveKnowledgeCitations = async (args: {
           id: row.id,
           title: row.document?.title || "未命名文献",
           excerpt: trimExcerpt(row.content),
-          sourceRef: row.document?.sourceRef ?? undefined
-        }
+          sourceRef: row.document?.sourceRef ?? undefined,
+        },
       };
     })
     .filter((item) => item.score > 0)
@@ -173,7 +177,10 @@ export const retrieveKnowledgeCitations = async (args: {
   return [...knowledgeCitations, ...snippetCitations].slice(0, 8);
 };
 
-const buildFallbackAnswer = (message: string, citations: KnowledgeCitation[]) => {
+const buildFallbackAnswer = (
+  message: string,
+  citations: KnowledgeCitation[],
+) => {
   if (citations.length === 0) {
     return `我在当前知识库里没有找到与“${message}”高度相关的已确认内容。你可以先进行文献检索或上传PDF后再试。`;
   }
@@ -196,14 +203,14 @@ const askModelWithCitations = async (args: {
     type: item.type,
     title: item.title,
     excerpt: item.excerpt,
-    source_ref: item.sourceRef
+    source_ref: item.sourceRef,
   }));
 
   const response = await fetch(`${modelConfig.baseUrl}/chat/completions`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${modelConfig.apiKey}`,
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       model: modelConfig.model,
@@ -212,7 +219,7 @@ const askModelWithCitations = async (args: {
         {
           role: "system",
           content:
-            "你是生物医药估值知识助手。只可基于给定证据回答，不得臆造。回答用中文，尽量结构化且简洁。"
+            "你是生物医药估值知识助手。只可基于给定证据回答，不得臆造。回答用中文，尽量结构化且简洁。",
         },
         {
           role: "user",
@@ -223,12 +230,12 @@ const askModelWithCitations = async (args: {
             rules: [
               "如果证据不足，明确写“证据不足”。",
               "结尾给出“证据编号”列表，例如 [1][3]。",
-              "不要输出JSON。"
-            ]
-          })
-        }
-      ]
-    })
+              "不要输出JSON。",
+            ],
+          }),
+        },
+      ],
+    }),
   });
 
   if (!response.ok) {
@@ -249,7 +256,10 @@ export const runKnowledgeAssistant = async (args: {
   projectId?: string;
 }) => {
   const citations = await retrieveKnowledgeCitations(args);
-  const llmAnswer = citations.length > 0 ? await askModelWithCitations({ message: args.message, citations }) : null;
+  const llmAnswer =
+    citations.length > 0
+      ? await askModelWithCitations({ message: args.message, citations })
+      : null;
   const answer = llmAnswer ?? buildFallbackAnswer(args.message, citations);
   return { answer, citations };
 };

@@ -13,25 +13,25 @@ const run = async () => {
       OR: targets.map((name) => ({
         inputs: {
           path: ["company_name"],
-          equals: name
-        }
-      }))
-    }
+          equals: name,
+        },
+      })),
+    },
   });
 
   const deletedParams = await prisma.referenceParam.deleteMany({
-    where: { sourceRef: "smoke" }
+    where: { sourceRef: "smoke" },
   });
 
   console.log(
     JSON.stringify(
       {
         deleted_valuation_tasks: deletedTasks.count,
-        deleted_reference_params: deletedParams.count
+        deleted_reference_params: deletedParams.count,
       },
       null,
-      2
-    )
+      2,
+    ),
   );
 };
 
@@ -43,4 +43,3 @@ run()
   .finally(async () => {
     await prisma.$disconnect();
   });
-

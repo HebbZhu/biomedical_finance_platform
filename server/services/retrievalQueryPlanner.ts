@@ -1,7 +1,8 @@
 import type { ReferenceRegion } from "../../shared/schema";
 import type { CompanyAnalysisDraft, RetrievalQuery } from "../providers/types";
 
-const normalizeWhitespace = (value: string) => value.replace(/\s+/g, " ").trim();
+const normalizeWhitespace = (value: string) =>
+  value.replace(/\s+/g, " ").trim();
 
 const slugify = (value: string) =>
   normalizeWhitespace(value)
@@ -23,19 +24,22 @@ type PlannerArgs = {
   maxQueries?: number;
 };
 
-const baseCompanyQueries = (args: { companyName: string; region: ReferenceRegion }): RetrievalQuery[] => {
+const baseCompanyQueries = (args: {
+  companyName: string;
+  region: ReferenceRegion;
+}): RetrievalQuery[] => {
   const region = regionToHuman(args.region);
   return [
     {
       id: `company-overview-${slugify(args.companyName)}`,
       query: `${args.companyName} company profile pipeline R&D`,
-      intent: "company_overview"
+      intent: "company_overview",
     },
     {
       id: `company-financial-${slugify(args.companyName)}`,
       query: `${args.companyName} annual report cash debt shares ${region}`,
-      intent: "company_overview"
-    }
+      intent: "company_overview",
+    },
   ];
 };
 
@@ -56,29 +60,29 @@ const pipelineQueries = (args: {
       query: `${args.companyName} ${pipeline} ${indication} clinical trial`,
       intent: "pipeline_trial",
       pipelineName: pipeline,
-      indicationName: indication
+      indicationName: indication,
     },
     {
       id: `${idPrefix}-epidemiology`,
       query: `${indication} epidemiology prevalence incidence treated population ${region}`,
       intent: "indication_epidemiology",
       pipelineName: pipeline,
-      indicationName: indication
+      indicationName: indication,
     },
     {
       id: `${idPrefix}-treatment`,
       query: `${indication} standard of care unmet need ${region}`,
       intent: "indication_treatment",
       pipelineName: pipeline,
-      indicationName: indication
+      indicationName: indication,
     },
     {
       id: `${idPrefix}-pricing`,
       query: `${indication} annual treatment cost price per patient ${region}`,
       intent: "indication_pricing",
       pipelineName: pipeline,
-      indicationName: indication
-    }
+      indicationName: indication,
+    },
   ];
 };
 
@@ -93,11 +97,14 @@ export const buildRetrievalQueries = (args: PlannerArgs) => {
     dedup.add(key);
     queries.push({
       ...query,
-      query: normalizeWhitespace(query.query)
+      query: normalizeWhitespace(query.query),
     });
   };
 
-  for (const query of baseCompanyQueries({ companyName: args.companyName, region: args.region })) {
+  for (const query of baseCompanyQueries({
+    companyName: args.companyName,
+    region: args.region,
+  })) {
     push(query);
   }
 
@@ -112,7 +119,7 @@ export const buildRetrievalQueries = (args: PlannerArgs) => {
         companyName: args.companyName,
         region: args.region,
         pipelineName,
-        indicationName
+        indicationName,
       })) {
         push(query);
       }
@@ -121,4 +128,3 @@ export const buildRetrievalQueries = (args: PlannerArgs) => {
 
   return queries;
 };
-

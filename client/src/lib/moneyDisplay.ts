@@ -2,16 +2,20 @@ import type { Language } from "@/contexts/LanguageContext";
 
 type NumberInput = number | null | undefined;
 
-const formatNumeric = (value: number, locale: "zh-CN" | "en-US", fractionDigits = 1) =>
+const formatNumeric = (
+  value: number,
+  locale: "zh-CN" | "en-US",
+  fractionDigits = 1,
+) =>
   value.toLocaleString(locale, {
     minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits
+    maximumFractionDigits: fractionDigits,
   });
 
 export const formatUsdHumanByLanguage = (
   usd: NumberInput,
   language: Language,
-  fractionDigits = 1
+  fractionDigits = 1,
 ) => {
   if (usd == null || !Number.isFinite(usd)) return "-";
   const abs = Math.abs(usd);
@@ -29,4 +33,3 @@ export const formatUsdHumanByLanguage = (
 
 export const formatUsdAxisHumanByLanguage = (usd: number, language: Language) =>
   formatUsdHumanByLanguage(usd, language, 0);
-

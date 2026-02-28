@@ -1,0 +1,22 @@
+{
+  "mode": "dry-run",
+  "tenantName": "Default Tenant",
+  "tenantId": "tenant-default",
+  "sourceTag": "pipeline_gold_master",
+  "scannedDrugs": 4471,
+  "desiredRelations": 23784,
+  "byType": {
+    "owns_pipeline": 4471,
+    "treats": 12740,
+    "targets": 6573
+  },
+  "summary": {
+    "unchanged": 23784,
+    "toCreate": 0,
+    "toUpdate": 0,
+    "toDeactivateStale": 0,
+    "skippedForeignCurrent": 0,
+    "invalidByOntology": 0
+  },
+  "warnings": []
+}

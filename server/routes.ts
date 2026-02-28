@@ -1,4 +1,4 @@
-﻿import express, { Request, Response } from "express";
+import express, { Request, Response } from "express";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash, randomBytes } from "node:crypto";
@@ -21,7 +21,7 @@ import {
   DocumentSnippetReviewSchema,
   KnowledgeChatRequestSchema,
   KnowledgeItemCreateSchema,
-  KnowledgeStatusSchema
+  KnowledgeStatusSchema,
 } from "../shared/schema";
 import { MAX_PDF_UPLOAD_BYTES, UPLOAD_DIR } from "./config";
 import { authenticate, getAuthContext, requireRole } from "./auth";
@@ -32,6 +32,42 @@ import { buildAnalysisPlan } from "./services/analysisPlan";
 import { extractEvidenceSnippetsFromPdf } from "./services/documentSnippetExtractor";
 import { runKnowledgeAssistant } from "./services/knowledgeAssistant";
 import { log } from "./observability/logger";
+import articlesRoutes from "./routes/articles";
+import companiesRoutes from "./routes/companies";
+import agentsRoutes from "./routes/agents";
+import drugsRoutes from "./routes/drugs";
+import clinicalTrialsRoutes from "./routes/clinical-trials";
+import transactionsRoutes from "./routes/transactions";
+import knowledgeGraphRoutes from "./routes/knowledge-graph";
+import entityResolutionRoutes from "./routes/entity-resolution";
+import nl2cypherRoutes from "./routes/nl2cypher";
+import wechatSourceRoutes from "./routes/wechat-source";
+import wechatSchedulerRoutes from "./routes/wechat-scheduler";
+import wechatCrawlerRoutes from "./routes/wechat-crawler";
+import knowledgeGovernanceRoutes from "./routes/knowledge-governance";
+import temporalGraphRoutes from "./routes/temporal-graph";
+import userFeedbackRoutes from "./routes/user-feedback";
+import graphCacheRoutes from "./routes/graph-cache";
+import abTestingRoutes from "./routes/ab-testing";
+import governanceRoutes from "./routes/governance";
+import contentStudioRoutes from "./routes/content-studio";
+import valuationRoutes from "./routes/valuation-routes";
+import analyticsRoutes from "./routes/analytics-routes";
+import knowledgeRoutes from "./routes/knowledge-routes";
+import documentsRoutes from "./routes/documents-routes";
+import referenceParamsRoutes from "./routes/reference-params-routes";
+import adminRoutes from "./routes/admin-routes";
+import { runDomainGovernanceAgent } from "./services/governance";
+import { AccuracyMode } from "./services/governance/types";
+import {
+  inferLogicTypeFromSource,
+  inferRelationTypeFromPayload,
+  mapDocumentSnippet,
+  mapKnowledgeItem,
+  mapKnowledgeSession,
+  mapReferenceParam,
+  mapValuationTaskSummary,
+} from "./routes/routeMappers";
 
 const router = express.Router();
 
@@ -43,260 +79,13 @@ const sendError = (
   status: number,
   message: string,
   code = "ERR_GENERIC",
-  details?: unknown
-) => res.status(status).json({ success: false, error: { message, code, details } });
+  details?: unknown,
+) =>
+  res
+    .status(status)
+    .json({ success: false, error: { message, code, details } });
 
 const toIso = (d?: Date | null) => (d ? d.toISOString() : undefined);
-
-const mapValuationTaskSummary = (task: {
-  id: string;
-  status: string;
-  progress: number;
-  createdAt: Date;
-  completedAt: Date | null;
-  errorMessage: string | null;
-  inputs: unknown;
-  result: unknown;
-}) => {
-  const result = task.result as any | null;
-  return {
-    task_id: task.id,
-    status: task.status,
-    progress: task.progress,
-    created_at: task.createdAt.toISOString(),
-    completed_at: toIso(task.completedAt),
-    error_message: task.errorMessage,
-    inputs: task.inputs,
-    final_valuation: result?.final_valuation ?? null,
-    currency: "USD"
-  };
-};
-
-const mapReferenceParam = (p: {
-  id: string;
-  scopeLevel: string;
-  region: string;
-  paramKey: string;
-  therapeuticArea: string | null;
-  indicationKey: string | null;
-  indicationName: string | null;
-  modality: string | null;
-  projectId: string | null;
-  assetKey: string | null;
-  relationType: string;
-  pipelineName: string | null;
-  valueNumber: number | null;
-  unit: string;
-  version: string;
-  effectiveDate: Date;
-  sourceType: string;
-  sourceRef: string | null;
-  logicType: string | null;
-  logicSummary: string | null;
-  formulaExpression: string | null;
-  formulaInputs: unknown | null;
-  confidence: number;
-  notes: string | null;
-  evidenceDocumentId: string | null;
-  status: string;
-  approvedBy: string | null;
-  approvedAt: Date | null;
-  rejectedReason: string | null;
-  locked: boolean;
-  createdAt: Date;
-}) => ({
-  id: p.id,
-  scopeLevel: p.scopeLevel,
-  region: p.region,
-  paramKey: p.paramKey,
-  therapeuticArea: p.therapeuticArea ?? undefined,
-  indicationKey: p.indicationKey ?? undefined,
-  indicationName: p.indicationName ?? undefined,
-  modality: p.modality ?? undefined,
-  projectId: p.projectId ?? undefined,
-  assetKey: p.assetKey ?? undefined,
-  relationType: p.relationType as "company" | "pipeline",
-  pipelineName: p.pipelineName ?? undefined,
-  valueNumber: p.valueNumber ?? undefined,
-  unit: p.unit,
-  version: p.version,
-  effectiveDate: p.effectiveDate.toISOString(),
-  sourceType: p.sourceType,
-  sourceRef: p.sourceRef ?? undefined,
-  logicType: p.logicType as
-    | "manual_entry"
-    | "api_ingest"
-    | "model_estimate"
-    | "model_arbitration"
-    | "preset_rule"
-    | "document_extract"
-    | "other"
-    | undefined,
-  logicSummary: p.logicSummary ?? undefined,
-  formulaExpression: p.formulaExpression ?? undefined,
-  formulaInputs: p.formulaInputs ?? undefined,
-  confidence: p.confidence,
-  notes: p.notes ?? undefined,
-  evidenceDocumentId: p.evidenceDocumentId ?? undefined,
-  status: p.status as "pending" | "approved" | "rejected",
-  approvedBy: p.approvedBy ?? undefined,
-  approvedAt: p.approvedAt?.toISOString(),
-  rejectedReason: p.rejectedReason ?? undefined,
-  locked: p.locked,
-  createdAt: p.createdAt.toISOString()
-});
-
-const inferRelationTypeFromPayload = (payload: {
-  relationType?: "company" | "pipeline";
-  indicationKey?: string;
-  indicationName?: string;
-  assetKey?: string;
-  therapeuticArea?: string;
-  modality?: string;
-}): "company" | "pipeline" => {
-  if (payload.relationType) return payload.relationType;
-  if (
-    payload.indicationKey ||
-    payload.indicationName ||
-    payload.assetKey ||
-    payload.therapeuticArea ||
-    payload.modality
-  ) {
-    return "pipeline";
-  }
-  return "company";
-};
-
-const inferLogicTypeFromSource = (
-  sourceType: string,
-  fallback?: "manual_entry" | "api_ingest" | "model_estimate" | "model_arbitration" | "preset_rule" | "document_extract" | "other"
-):
-  | "manual_entry"
-  | "api_ingest"
-  | "model_estimate"
-  | "model_arbitration"
-  | "preset_rule"
-  | "document_extract"
-  | "other" => {
-  if (fallback) return fallback;
-  const normalized = sourceType.trim().toLowerCase();
-  if (!normalized) return "other";
-  if (normalized.includes("api") || normalized.includes("crawler")) return "api_ingest";
-  if (
-    normalized.includes("llm") ||
-    normalized.includes("model") ||
-    normalized.includes("gpt") ||
-    normalized.includes("openai") ||
-    normalized.includes("qwen") ||
-    normalized.includes("claude") ||
-    normalized === "ai"
-  ) {
-    return "model_estimate";
-  }
-  if (normalized.includes("preset") || normalized.includes("rule") || normalized.includes("default")) {
-    return "preset_rule";
-  }
-  if (
-    normalized.includes("paper") ||
-    normalized.includes("pdf") ||
-    normalized.includes("document") ||
-    normalized.includes("snippet")
-  ) {
-    return "document_extract";
-  }
-  if (normalized.includes("manual") || normalized.includes("user") || normalized.includes("human")) {
-    return "manual_entry";
-  }
-  return "other";
-};
-
-const mapDocumentSnippet = (snippet: {
-  id: string;
-  documentId: string;
-  content: string;
-  pageStart: number | null;
-  pageEnd: number | null;
-  extractionMethod: string;
-  extractionModel: string | null;
-  extractionConfidence: number | null;
-  reviewStatus: string;
-  reviewedBy: string | null;
-  reviewedAt: Date | null;
-  reviewComment: string | null;
-  createdBy: string | null;
-  createdAt: Date;
-}) => ({
-  id: snippet.id,
-  documentId: snippet.documentId,
-  content: snippet.content,
-  pageStart: snippet.pageStart ?? undefined,
-  pageEnd: snippet.pageEnd ?? undefined,
-  extractionMethod: snippet.extractionMethod as "ai" | "manual",
-  extractionModel: snippet.extractionModel ?? undefined,
-  extractionConfidence: snippet.extractionConfidence ?? undefined,
-  reviewStatus: snippet.reviewStatus as "pending" | "approved" | "rejected",
-  reviewedBy: snippet.reviewedBy ?? undefined,
-  reviewedAt: snippet.reviewedAt?.toISOString(),
-  reviewComment: snippet.reviewComment ?? undefined,
-  createdBy: snippet.createdBy ?? undefined,
-  createdAt: snippet.createdAt.toISOString()
-});
-
-const mapKnowledgeItem = (item: {
-  id: string;
-  title: string;
-  content: string;
-  summary: string | null;
-  status: string;
-  projectId: string | null;
-  sourceType: string;
-  sourceRef: string | null;
-  tags: unknown;
-  documentId: string | null;
-  documentSnippetId: string | null;
-  contributorName: string;
-  createdBy: string | null;
-  confirmedBy: string | null;
-  confirmedAt: Date | null;
-  publishedBy: string | null;
-  publishedAt: Date | null;
-  createdAt: Date;
-  updatedAt: Date;
-}) => ({
-  id: item.id,
-  title: item.title,
-  content: item.content,
-  summary: item.summary ?? undefined,
-  status: item.status as "candidate" | "confirmed" | "published",
-  projectId: item.projectId ?? undefined,
-  sourceType: item.sourceType,
-  sourceRef: item.sourceRef ?? undefined,
-  tags: Array.isArray(item.tags) ? (item.tags as string[]) : undefined,
-  documentId: item.documentId ?? undefined,
-  documentSnippetId: item.documentSnippetId ?? undefined,
-  contributorName: item.contributorName,
-  createdBy: item.createdBy ?? undefined,
-  confirmedBy: item.confirmedBy ?? undefined,
-  confirmedAt: item.confirmedAt?.toISOString(),
-  publishedBy: item.publishedBy ?? undefined,
-  publishedAt: item.publishedAt?.toISOString(),
-  createdAt: item.createdAt.toISOString(),
-  updatedAt: item.updatedAt.toISOString()
-});
-
-const mapKnowledgeSession = (session: {
-  id: string;
-  title: string;
-  createdBy: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-}) => ({
-  id: session.id,
-  title: session.title,
-  createdBy: session.createdBy ?? undefined,
-  createdAt: session.createdAt.toISOString(),
-  updatedAt: session.updatedAt.toISOString()
-});
 
 const writeReferenceParamReviewLog = async (args: {
   tenantId: string;
@@ -313,19 +102,22 @@ const writeReferenceParamReviewLog = async (args: {
       action: args.action,
       actor: args.actor,
       comment: args.comment ?? null,
-      meta: (args.meta ?? undefined) as any
-    }
+      meta: (args.meta ?? undefined) as any,
+    },
   });
 };
 
 const buildRecommendedParams = (phase: string) => {
   const phaseKey = phase.toLowerCase();
-  const posMap: Record<string, { p1: number; p2: number; p3: number; nda: number }> = {
+  const posMap: Record<
+    string,
+    { p1: number; p2: number; p3: number; nda: number }
+  > = {
     "phase 1": { p1: 0.6, p2: 0.35, p3: 0.6, nda: 0.9 },
     "phase 2": { p1: 0.6, p2: 0.4, p3: 0.6, nda: 0.9 },
     "phase 3": { p1: 0.6, p2: 0.4, p3: 0.65, nda: 0.9 },
     nda: { p1: 0.6, p2: 0.4, p3: 0.65, nda: 0.92 },
-    marketed: { p1: 1, p2: 1, p3: 1, nda: 1 }
+    marketed: { p1: 1, p2: 1, p3: 1, nda: 1 },
   };
 
   const pos = posMap[phaseKey] ?? posMap["phase 1"];
@@ -333,26 +125,27 @@ const buildRecommendedParams = (phase: string) => {
   return {
     source: "Internal Benchmark Dataset v1.0",
     confidence_score: 0.55,
-    ai_analysis_summary: "Benchmarked against historical clinical transition and cost distributions.",
+    ai_analysis_summary:
+      "Benchmarked against historical clinical transition and cost distributions.",
     pos: {
       phase1_to_phase2: pos.p1,
       phase2_to_phase3: pos.p2,
       phase3_to_nda: pos.p3,
-      nda_to_approval: pos.nda
+      nda_to_approval: pos.nda,
     },
     cost_usd_m: {
       phase1: 5,
       phase2: 15,
       phase3: 45,
-      nda: 6
+      nda: 6,
     },
     duration_months: {
       phase1: 18,
       phase2: 24,
       phase3: 30,
-      nda: 12
+      nda: 12,
     },
-    discount_rate: 0.12
+    discount_rate: 0.12,
   };
 };
 
@@ -375,10 +168,14 @@ const buildValuationCsv = (task: any) => {
   lines.push(`summary,net_cash,${escapeCsv(task.net_cash)}`);
 
   for (const moduleItem of task.value_modules ?? []) {
-    lines.push(`value_module,${escapeCsv(moduleItem.name)},${escapeCsv(moduleItem.value)}`);
+    lines.push(
+      `value_module,${escapeCsv(moduleItem.name)},${escapeCsv(moduleItem.value)}`,
+    );
   }
 
-  lines.push("pipeline,pipeline_name,indication_name,rnpv,peak_sales,launch_year,loa");
+  lines.push(
+    "pipeline,pipeline_name,indication_name,rnpv,peak_sales,launch_year,loa",
+  );
   for (const row of task.pipeline_results ?? []) {
     lines.push(
       [
@@ -388,15 +185,16 @@ const buildValuationCsv = (task: any) => {
         escapeCsv(row.rnpv),
         escapeCsv(row.peak_sales),
         escapeCsv(row.launch_year),
-        escapeCsv(row.loa)
-      ].join(",")
+        escapeCsv(row.loa),
+      ].join(","),
     );
   }
 
   return lines.join("\n");
 };
 
-const hashApiKey = (rawKey: string) => createHash("sha256").update(rawKey).digest("hex");
+const hashApiKey = (rawKey: string) =>
+  createHash("sha256").update(rawKey).digest("hex");
 
 const trimToOptional = (value: string | undefined) => {
   const v = value?.trim();
@@ -404,7 +202,8 @@ const trimToOptional = (value: string | undefined) => {
 };
 
 const toMetadataObject = (value: unknown): Prisma.JsonObject | undefined => {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    return undefined;
   return value as Prisma.JsonObject;
 };
 
@@ -447,8 +246,9 @@ const mapAnalyticsEvent = (event: {
   ipAddress: event.ipAddress ?? undefined,
   userAgent: event.userAgent ?? undefined,
   referrer: event.referrer ?? undefined,
-  metadata: (event.metadata as Record<string, unknown> | undefined) ?? undefined,
-  createdAt: event.createdAt.toISOString()
+  metadata:
+    (event.metadata as Record<string, unknown> | undefined) ?? undefined,
+  createdAt: event.createdAt.toISOString(),
 });
 
 const recordAnalyticsEvent = async (args: {
@@ -465,23 +265,30 @@ const recordAnalyticsEvent = async (args: {
       data: {
         tenantId: args.tenantId,
         eventType: args.eventType,
-        actorName: trimToOptional(args.req.header("x-user-name") ?? args.fallbackActorName) ?? null,
+        actorName:
+          trimToOptional(
+            args.req.header("x-user-name") ?? args.fallbackActorName,
+          ) ?? null,
         actorApiKeyId: args.apiKeyId ?? null,
-        sessionId: trimToOptional(args.req.header("x-session-id") ?? undefined) ?? null,
-        clientId: trimToOptional(args.req.header("x-client-id") ?? undefined) ?? null,
+        sessionId:
+          trimToOptional(args.req.header("x-session-id") ?? undefined) ?? null,
+        clientId:
+          trimToOptional(args.req.header("x-client-id") ?? undefined) ?? null,
         requestPath: trimToOptional(args.req.originalUrl.split("?")[0]) ?? null,
         requestMethod: trimToOptional(args.req.method) ?? null,
         pagePath: trimToOptional(args.pagePath) ?? null,
         ipAddress: getClientIp(args.req) ?? null,
-        userAgent: trimToOptional(args.req.header("user-agent") ?? undefined) ?? null,
-        referrer: trimToOptional(args.req.header("referer") ?? undefined) ?? null,
-        metadata: (toMetadataObject(args.metadata) ?? Prisma.JsonNull) as any
-      }
+        userAgent:
+          trimToOptional(args.req.header("user-agent") ?? undefined) ?? null,
+        referrer:
+          trimToOptional(args.req.header("referer") ?? undefined) ?? null,
+        metadata: (toMetadataObject(args.metadata) ?? Prisma.JsonNull) as any,
+      },
     });
   } catch (error) {
     log("warn", "analytics_event_write_failed", {
       eventType: args.eventType,
-      reason: error instanceof Error ? error.message : String(error)
+      reason: error instanceof Error ? error.message : String(error),
     });
   }
 };
@@ -490,13 +297,12 @@ const AnalyticsEventListQuerySchema = z.object({
   eventType: AnalyticsEventTrackSchema.shape.eventType.optional(),
   actorName: z.string().max(128).optional(),
   days: z.coerce.number().int().min(1).max(90).default(7),
-  limit: z.coerce.number().int().min(1).max(500).default(200)
+  limit: z.coerce.number().int().min(1).max(500).default(200),
 });
 
 const AnalyticsSummaryQuerySchema = z.object({
-  days: z.coerce.number().int().min(1).max(90).default(7)
+  days: z.coerce.number().int().min(1).max(90).default(7),
 });
-
 
 router.get("/health", (_req, res) => sendSuccess(res, { status: "ok" }));
 router.use(authenticate);
@@ -507,7 +313,7 @@ router.get("/auth/me", (req, res) => {
     tenant_id: auth.tenantId,
     api_key_id: auth.apiKeyId,
     role: auth.role,
-    key_name: auth.keyName
+    key_name: auth.keyName,
   });
 });
 
@@ -515,7 +321,13 @@ router.post("/analytics/events", async (req, res) => {
   const auth = getAuthContext(req);
   const parsed = AnalyticsEventTrackSchema.safeParse(req.body);
   if (!parsed.success) {
-    return sendError(res, 400, "Invalid analytics event payload", "VALIDATION_ERROR", parsed.error.flatten());
+    return sendError(
+      res,
+      400,
+      "Invalid analytics event payload",
+      "VALIDATION_ERROR",
+      parsed.error.flatten(),
+    );
   }
 
   const payload = parsed.data;
@@ -526,7 +338,7 @@ router.post("/analytics/events", async (req, res) => {
     fallbackActorName: payload.userName ?? auth.keyName,
     eventType: payload.eventType,
     pagePath: payload.pagePath,
-    metadata: payload.metadata
+    metadata: payload.metadata,
   });
 
   return sendSuccess(res, { tracked: true });
@@ -536,7 +348,13 @@ router.get("/analytics/events", requireRole("admin"), async (req, res) => {
   const auth = getAuthContext(req);
   const parsed = AnalyticsEventListQuerySchema.safeParse(req.query);
   if (!parsed.success) {
-    return sendError(res, 400, "Invalid analytics query", "VALIDATION_ERROR", parsed.error.flatten());
+    return sendError(
+      res,
+      400,
+      "Invalid analytics query",
+      "VALIDATION_ERROR",
+      parsed.error.flatten(),
+    );
   }
   const q = parsed.data;
   const since = new Date(Date.now() - q.days * 24 * 60 * 60 * 1000);
@@ -545,17 +363,19 @@ router.get("/analytics/events", requireRole("admin"), async (req, res) => {
     where: {
       tenantId: auth.tenantId,
       eventType: q.eventType ?? undefined,
-      actorName: q.actorName ? { contains: q.actorName, mode: "insensitive" } : undefined,
-      createdAt: { gte: since }
+      actorName: q.actorName
+        ? { contains: q.actorName, mode: "insensitive" }
+        : undefined,
+      createdAt: { gte: since },
     },
     orderBy: { createdAt: "desc" },
-    take: q.limit
+    take: q.limit,
   });
 
   return sendSuccess(res, {
     days: q.days,
     count: events.length,
-    events: events.map(mapAnalyticsEvent)
+    events: events.map(mapAnalyticsEvent),
   });
 });
 
@@ -563,7 +383,13 @@ router.get("/analytics/summary", requireRole("admin"), async (req, res) => {
   const auth = getAuthContext(req);
   const parsed = AnalyticsSummaryQuerySchema.safeParse(req.query);
   if (!parsed.success) {
-    return sendError(res, 400, "Invalid analytics summary query", "VALIDATION_ERROR", parsed.error.flatten());
+    return sendError(
+      res,
+      400,
+      "Invalid analytics summary query",
+      "VALIDATION_ERROR",
+      parsed.error.flatten(),
+    );
   }
   const q = parsed.data;
   const since = new Date(Date.now() - q.days * 24 * 60 * 60 * 1000);
@@ -571,10 +397,10 @@ router.get("/analytics/summary", requireRole("admin"), async (req, res) => {
   const events = await prisma.analyticsEvent.findMany({
     where: {
       tenantId: auth.tenantId,
-      createdAt: { gte: since }
+      createdAt: { gte: since },
     },
     orderBy: { createdAt: "desc" },
-    take: 5000
+    take: 5000,
   });
 
   const byEventTypeMap = new Map<string, number>();
@@ -582,7 +408,10 @@ router.get("/analytics/summary", requireRole("admin"), async (req, res) => {
   const sessionSet = new Set<string>();
 
   for (const event of events) {
-    byEventTypeMap.set(event.eventType, (byEventTypeMap.get(event.eventType) ?? 0) + 1);
+    byEventTypeMap.set(
+      event.eventType,
+      (byEventTypeMap.get(event.eventType) ?? 0) + 1,
+    );
     if (event.actorName) {
       byUserMap.set(event.actorName, (byUserMap.get(event.actorName) ?? 0) + 1);
     }
@@ -610,7 +439,7 @@ router.get("/analytics/summary", requireRole("admin"), async (req, res) => {
     uniqueUsers: byUserMap.size,
     uniqueSessions: sessionSet.size,
     byEventType,
-    topUsers
+    topUsers,
   });
 });
 
@@ -622,7 +451,7 @@ router.get("/valuation/tasks", async (req, res) => {
   const auth = getAuthContext(req);
   const tasks = await prisma.valuationTask.findMany({
     where: { tenantId: auth.tenantId },
-    orderBy: { createdAt: "desc" }
+    orderBy: { createdAt: "desc" },
   });
 
   return sendSuccess(res, tasks.map(mapValuationTaskSummary));
@@ -630,12 +459,14 @@ router.get("/valuation/tasks", async (req, res) => {
 
 router.post("/valuation/submit", async (req, res) => {
   const auth = getAuthContext(req);
+  const mode: AccuracyMode =
+    req.query.mode === "disclosure" ? "disclosure" : "research";
   const parsed = EnterpriseInputSchema.safeParse(req.body);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((issue) => ({
       path: issue.path.join("."),
       message: issue.message,
-      code: issue.code
+      code: issue.code,
     }));
     return sendError(
       res,
@@ -644,8 +475,31 @@ router.post("/valuation/submit", async (req, res) => {
       "VALIDATION_ERROR",
       {
         flatten: parsed.error.flatten(),
-        issues
-      }
+        issues,
+      },
+    );
+  }
+
+  const governance = runDomainGovernanceAgent({
+    domain: "valuation",
+    mode,
+    payload: req.body as Record<string, unknown>,
+    provenance: {
+      sourceType: "valuation_submit",
+      sourceRef: `tenant:${auth.tenantId}`,
+      capturedAt: new Date().toISOString(),
+      extractorVersion: "valuation_submit_v1",
+    },
+  });
+  if (mode === "disclosure" && governance.decision !== "auto_pass") {
+    return sendError(
+      res,
+      412,
+      "Quality gate failed for disclosure mode",
+      "QUALITY_GATE_BLOCKED",
+      {
+        governance,
+      },
     );
   }
 
@@ -656,7 +510,13 @@ router.post("/valuation/submit", async (req, res) => {
   if (rawOverrides != null) {
     const ov = ValuationOverridesSchema.safeParse(rawOverrides);
     if (!ov.success) {
-      return sendError(res, 400, "Invalid overrides payload", "VALIDATION_ERROR", ov.error.flatten());
+      return sendError(
+        res,
+        400,
+        "Invalid overrides payload",
+        "VALIDATION_ERROR",
+        ov.error.flatten(),
+      );
     }
     (parsed.data as any).valuation_overrides = ov.data;
   }
@@ -669,8 +529,8 @@ router.post("/valuation/submit", async (req, res) => {
       tenantId: auth.tenantId,
       status: "queued",
       progress: 0,
-      inputs: payload as any
-    }
+      inputs: payload as any,
+    },
   });
 
   enqueueValuation(taskId);
@@ -684,8 +544,8 @@ router.post("/valuation/submit", async (req, res) => {
     metadata: {
       taskId,
       companyName: payload.company_name,
-      region
-    }
+      region,
+    },
   });
 
   return sendSuccess(
@@ -694,9 +554,10 @@ router.post("/valuation/submit", async (req, res) => {
       task_id: taskId,
       status: "queued",
       progress: 0,
-      created_at: new Date().toISOString()
+      created_at: new Date().toISOString(),
+      governance,
     },
-    202
+    202,
   );
 });
 
@@ -712,7 +573,7 @@ router.post("/valuation/recalculate", async (req, res) => {
 
   if (!enterpriseInput && taskIdFromBody) {
     const previous = await prisma.valuationTask.findFirst({
-      where: { id: taskIdFromBody, tenantId: auth.tenantId }
+      where: { id: taskIdFromBody, tenantId: auth.tenantId },
     });
     if (!previous) {
       return sendError(res, 404, "Task not found", "NOT_FOUND");
@@ -722,7 +583,12 @@ router.post("/valuation/recalculate", async (req, res) => {
   }
 
   if (!enterpriseInput) {
-    return sendError(res, 400, "Missing enterprise payload or task_id", "VALIDATION_ERROR");
+    return sendError(
+      res,
+      400,
+      "Missing enterprise payload or task_id",
+      "VALIDATION_ERROR",
+    );
   }
 
   const parsed = EnterpriseInputSchema.safeParse(enterpriseInput);
@@ -730,7 +596,7 @@ router.post("/valuation/recalculate", async (req, res) => {
     const issues = parsed.error.issues.map((issue) => ({
       path: issue.path.join("."),
       message: issue.message,
-      code: issue.code
+      code: issue.code,
     }));
     return sendError(
       res,
@@ -739,19 +605,26 @@ router.post("/valuation/recalculate", async (req, res) => {
       "VALIDATION_ERROR",
       {
         flatten: parsed.error.flatten(),
-        issues
-      }
+        issues,
+      },
     );
   }
 
   const taskId = uuidv4();
-  const region = (req.body?.region as string | undefined) ?? inheritedRegion ?? "GLOBAL";
+  const region =
+    (req.body?.region as string | undefined) ?? inheritedRegion ?? "GLOBAL";
 
   const rawOverrides = (req.body as any)?.overrides;
   if (rawOverrides != null) {
     const ov = ValuationOverridesSchema.safeParse(rawOverrides);
     if (!ov.success) {
-      return sendError(res, 400, "Invalid overrides payload", "VALIDATION_ERROR", ov.error.flatten());
+      return sendError(
+        res,
+        400,
+        "Invalid overrides payload",
+        "VALIDATION_ERROR",
+        ov.error.flatten(),
+      );
     }
     (parsed.data as any).valuation_overrides = ov.data;
   }
@@ -764,8 +637,8 @@ router.post("/valuation/recalculate", async (req, res) => {
       tenantId: auth.tenantId,
       status: "queued",
       progress: 0,
-      inputs: payload as any
-    }
+      inputs: payload as any,
+    },
   });
 
   enqueueValuation(taskId);
@@ -780,8 +653,8 @@ router.post("/valuation/recalculate", async (req, res) => {
       taskId,
       sourceTaskId: taskIdFromBody,
       companyName: payload.company_name,
-      region
-    }
+      region,
+    },
   });
 
   return sendSuccess(
@@ -790,16 +663,16 @@ router.post("/valuation/recalculate", async (req, res) => {
       task_id: taskId,
       status: "queued",
       progress: 0,
-      created_at: new Date().toISOString()
+      created_at: new Date().toISOString(),
     },
-    202
+    202,
   );
 });
 
 router.get("/valuation/results/:taskId", async (req, res) => {
   const auth = getAuthContext(req);
   const task = await prisma.valuationTask.findFirst({
-    where: { id: req.params.taskId, tenantId: auth.tenantId }
+    where: { id: req.params.taskId, tenantId: auth.tenantId },
   });
 
   if (!task) {
@@ -818,14 +691,14 @@ router.get("/valuation/results/:taskId", async (req, res) => {
     started_at: toIso(task.startedAt),
     completed_at: toIso(task.completedAt),
     error_message: task.errorMessage,
-    final_valuation: null
+    final_valuation: null,
   });
 });
 
 router.get("/valuation/export/:taskId", async (req, res) => {
   const auth = getAuthContext(req);
   const task = await prisma.valuationTask.findFirst({
-    where: { id: req.params.taskId, tenantId: auth.tenantId }
+    where: { id: req.params.taskId, tenantId: auth.tenantId },
   });
 
   if (!task) {
@@ -839,16 +712,17 @@ router.get("/valuation/export/:taskId", async (req, res) => {
   const csv = buildValuationCsv({
     ...result,
     task_id: task.id,
-    status: task.status
+    status: task.status,
   });
 
-  const companyName = (result?.inputs?.company_name as string | undefined) ?? "valuation";
+  const companyName =
+    (result?.inputs?.company_name as string | undefined) ?? "valuation";
   const safeName = companyName.replace(/[^a-zA-Z0-9_-]/g, "_");
 
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader(
     "Content-Disposition",
-    `attachment; filename=\"Valuation_Report_${safeName}_${task.id.slice(0, 8)}.csv\"`
+    `attachment; filename=\"Valuation_Report_${safeName}_${task.id.slice(0, 8)}.csv\"`,
   );
   return res.status(200).send(csv);
 });
@@ -856,7 +730,7 @@ router.get("/valuation/export/:taskId", async (req, res) => {
 router.delete("/valuation/tasks/:taskId", async (req, res) => {
   const auth = getAuthContext(req);
   const existing = await prisma.valuationTask.findFirst({
-    where: { id: req.params.taskId, tenantId: auth.tenantId }
+    where: { id: req.params.taskId, tenantId: auth.tenantId },
   });
   if (!existing) {
     return sendError(res, 404, "Task not found", "NOT_FOUND");
@@ -880,14 +754,17 @@ router.post("/parameters/recommend", (req, res) => {
     return sendError(res, 400, "Missing phase", "VALIDATION_ERROR");
   }
 
-  const indication = INDICATION_CATALOG.find((item) => item.id === indication_id);
-  const indicationName = custom_indication_name || indication?.name || "Unknown Indication";
+  const indication = INDICATION_CATALOG.find(
+    (item) => item.id === indication_id,
+  );
+  const indicationName =
+    custom_indication_name || indication?.name || "Unknown Indication";
   const recommended = buildRecommendedParams(phase);
 
   return sendSuccess(res, {
     indication_id: indication_id || "custom",
     indication_name: indicationName,
-    ...recommended
+    ...recommended,
   });
 });
 
@@ -897,18 +774,56 @@ router.post("/parameters/recommend", (req, res) => {
 
 router.post("/parameters/analyze-company", async (req, res) => {
   const auth = getAuthContext(req);
+  const mode: AccuracyMode =
+    req.query.mode === "disclosure" ? "disclosure" : "research";
   const parsed = AnalyzeCompanyRequestSchema.safeParse(req.body);
   if (!parsed.success) {
-    return sendError(res, 400, "Invalid analysis request", "VALIDATION_ERROR", parsed.error.flatten());
+    return sendError(
+      res,
+      400,
+      "Invalid analysis request",
+      "VALIDATION_ERROR",
+      parsed.error.flatten(),
+    );
+  }
+
+  const governance = runDomainGovernanceAgent({
+    domain: "valuation",
+    mode,
+    payload: parsed.data as unknown as Record<string, unknown>,
+    provenance: {
+      sourceType: "analysis_submit",
+      sourceRef: `tenant:${auth.tenantId}`,
+      capturedAt: new Date().toISOString(),
+      extractorVersion: "analysis_submit_v1",
+    },
+  });
+  if (mode === "disclosure" && governance.decision !== "auto_pass") {
+    return sendError(
+      res,
+      412,
+      "Quality gate failed for disclosure mode",
+      "QUALITY_GATE_BLOCKED",
+      {
+        governance,
+      },
+    );
   }
 
   const taskId = uuidv4();
   const { company_name } = parsed.data;
-  const region = String(parsed.data?.region ?? "US").trim().toUpperCase();
+  const region = String(parsed.data?.region ?? "US")
+    .trim()
+    .toUpperCase();
   const normalizedRegion =
-    region === "GLOBAL" || region === "CN" ? (region as "GLOBAL" | "CN") : ("US" as const);
+    region === "GLOBAL" || region === "CN"
+      ? (region as "GLOBAL" | "CN")
+      : ("US" as const);
 
-  const plan = buildAnalysisPlan({ companyName: company_name, region: normalizedRegion });
+  const plan = buildAnalysisPlan({
+    companyName: company_name,
+    region: normalizedRegion,
+  });
 
   await prisma.analysisTask.create({
     data: {
@@ -920,13 +835,13 @@ router.post("/parameters/analyze-company", async (req, res) => {
       result: {
         company_name,
         region: normalizedRegion,
-        plan
-      } as any
-    }
+        plan,
+      } as any,
+    },
   });
 
   const task = await prisma.analysisTask.findFirst({
-    where: { id: taskId, tenantId: auth.tenantId }
+    where: { id: taskId, tenantId: auth.tenantId },
   });
 
   await recordAnalyticsEvent({
@@ -938,8 +853,8 @@ router.post("/parameters/analyze-company", async (req, res) => {
     metadata: {
       taskId,
       companyName: company_name,
-      region: normalizedRegion
-    }
+      region: normalizedRegion,
+    },
   });
 
   return sendSuccess(
@@ -949,23 +864,30 @@ router.post("/parameters/analyze-company", async (req, res) => {
       status: task?.status ?? "awaiting_confirmation",
       progress: task?.progress ?? 0,
       current_step: task?.currentStep ?? "awaiting_confirmation",
-      plan
+      plan,
+      governance,
     },
-    202
+    202,
   );
 });
 
 router.post("/parameters/analyze-company/confirm/:taskId", async (req, res) => {
   const auth = getAuthContext(req);
   const task = await prisma.analysisTask.findFirst({
-    where: { id: req.params.taskId, tenantId: auth.tenantId }
+    where: { id: req.params.taskId, tenantId: auth.tenantId },
   });
   if (!task) return sendError(res, 404, "Task not found", "NOT_FOUND");
 
   if (task.status !== "awaiting_confirmation") {
-    return sendError(res, 409, "Task is not awaiting confirmation", "INVALID_STATE", {
-      status: task.status
-    });
+    return sendError(
+      res,
+      409,
+      "Task is not awaiting confirmation",
+      "INVALID_STATE",
+      {
+        status: task.status,
+      },
+    );
   }
 
   const updated = await prisma.analysisTask.update({
@@ -973,8 +895,8 @@ router.post("/parameters/analyze-company/confirm/:taskId", async (req, res) => {
     data: {
       status: "queued",
       currentStep: "queued",
-      progress: 0
-    }
+      progress: 0,
+    },
   });
 
   enqueueAnalysis(updated.id);
@@ -986,15 +908,15 @@ router.post("/parameters/analyze-company/confirm/:taskId", async (req, res) => {
     fallbackActorName: auth.keyName ?? undefined,
     eventType: "analysis_confirm",
     metadata: {
-      taskId: updated.id
-    }
+      taskId: updated.id,
+    },
   });
 
   return sendSuccess(res, {
     task_id: updated.id,
     status: updated.status,
     progress: updated.progress,
-    current_step: updated.currentStep
+    current_step: updated.currentStep,
   });
 });
 
@@ -1009,30 +931,41 @@ const GapFillCreateSchema = z.object({
       z.object({
         paramKey: ReferenceParamKeySchema,
         scopeLevel: z.enum(["baseline", "domain"]),
-        indicationKey: z.string().optional()
-      })
+        indicationKey: z.string().optional(),
+      }),
     )
     .min(1)
-    .max(50)
+    .max(50),
 });
 
 router.post("/parameters/gap-fill", async (req, res) => {
   const auth = getAuthContext(req);
   const parsed = GapFillCreateSchema.safeParse(req.body);
   if (!parsed.success) {
-    return sendError(res, 400, "Invalid gap fill request", "VALIDATION_ERROR", parsed.error.flatten());
+    return sendError(
+      res,
+      400,
+      "Invalid gap fill request",
+      "VALIDATION_ERROR",
+      parsed.error.flatten(),
+    );
   }
 
   const sourceTask = await prisma.analysisTask.findFirst({
-    where: { id: parsed.data.analysis_task_id, tenantId: auth.tenantId }
+    where: { id: parsed.data.analysis_task_id, tenantId: auth.tenantId },
   });
-  if (!sourceTask) return sendError(res, 404, "Source analysis task not found", "NOT_FOUND");
+  if (!sourceTask)
+    return sendError(res, 404, "Source analysis task not found", "NOT_FOUND");
 
   const sourceResult = (sourceTask.result as any) ?? {};
   const companyName = String(sourceResult?.company_name ?? "").trim();
-  const region = String(sourceResult?.region ?? "US").trim().toUpperCase();
+  const region = String(sourceResult?.region ?? "US")
+    .trim()
+    .toUpperCase();
   const normalizedRegion =
-    region === "GLOBAL" || region === "CN" ? (region as "GLOBAL" | "CN") : ("US" as const);
+    region === "GLOBAL" || region === "CN"
+      ? (region as "GLOBAL" | "CN")
+      : ("US" as const);
 
   const gapPlan = sourceResult?.metadata?.gap_plan;
   const gapItems = Array.isArray(gapPlan?.gaps) ? (gapPlan.gaps as any[]) : [];
@@ -1042,16 +975,24 @@ router.post("/parameters/gap-fill", async (req, res) => {
 
   const selectedSet = new Set(
     parsed.data.selected.map(
-      (s) => `${s.paramKey}|${s.scopeLevel}|${s.indicationKey ?? ""}|${normalizedRegion}`
-    )
+      (s) =>
+        `${s.paramKey}|${s.scopeLevel}|${s.indicationKey ?? ""}|${normalizedRegion}`,
+    ),
   );
 
   const selectedGaps = gapItems
-    .filter((g) => selectedSet.has(selectedKey({ ...g, region: normalizedRegion })))
+    .filter((g) =>
+      selectedSet.has(selectedKey({ ...g, region: normalizedRegion })),
+    )
     .map((g) => ({ ...g, region: normalizedRegion }));
 
   if (selectedGaps.length === 0) {
-    return sendError(res, 400, "No selected gaps matched the analysis gap plan", "VALIDATION_ERROR");
+    return sendError(
+      res,
+      400,
+      "No selected gaps matched the analysis gap plan",
+      "VALIDATION_ERROR",
+    );
   }
 
   const taskId = uuidv4();
@@ -1070,9 +1011,9 @@ router.post("/parameters/gap-fill", async (req, res) => {
         company_name: companyName,
         region: normalizedRegion,
         gaps: selectedGaps,
-        plan
-      } as any
-    }
+        plan,
+      } as any,
+    },
   });
 
   await recordAnalyticsEvent({
@@ -1086,8 +1027,8 @@ router.post("/parameters/gap-fill", async (req, res) => {
       sourceAnalysisTaskId: sourceTask.id,
       selectedCount: selectedGaps.length,
       companyName,
-      region: normalizedRegion
-    }
+      region: normalizedRegion,
+    },
   });
 
   return sendSuccess(
@@ -1097,16 +1038,16 @@ router.post("/parameters/gap-fill", async (req, res) => {
       status: "awaiting_confirmation",
       progress: 0,
       current_step: "awaiting_confirmation",
-      plan
+      plan,
     },
-    202
+    202,
   );
 });
 
 router.post("/parameters/gap-fill/confirm/:taskId", async (req, res) => {
   const auth = getAuthContext(req);
   const task = await prisma.analysisTask.findFirst({
-    where: { id: req.params.taskId, tenantId: auth.tenantId }
+    where: { id: req.params.taskId, tenantId: auth.tenantId },
   });
   if (!task) return sendError(res, 404, "Task not found", "NOT_FOUND");
 
@@ -1116,9 +1057,15 @@ router.post("/parameters/gap-fill/confirm/:taskId", async (req, res) => {
   }
 
   if (task.status !== "awaiting_confirmation") {
-    return sendError(res, 409, "Task is not awaiting confirmation", "INVALID_STATE", {
-      status: task.status
-    });
+    return sendError(
+      res,
+      409,
+      "Task is not awaiting confirmation",
+      "INVALID_STATE",
+      {
+        status: task.status,
+      },
+    );
   }
 
   const updated = await prisma.analysisTask.update({
@@ -1126,8 +1073,8 @@ router.post("/parameters/gap-fill/confirm/:taskId", async (req, res) => {
     data: {
       status: "queued",
       currentStep: "queued",
-      progress: 0
-    }
+      progress: 0,
+    },
   });
 
   enqueueAnalysis(updated.id);
@@ -1139,22 +1086,22 @@ router.post("/parameters/gap-fill/confirm/:taskId", async (req, res) => {
     fallbackActorName: auth.keyName ?? undefined,
     eventType: "gap_fill_confirm",
     metadata: {
-      taskId: updated.id
-    }
+      taskId: updated.id,
+    },
   });
 
   return sendSuccess(res, {
     task_id: updated.id,
     status: updated.status,
     progress: updated.progress,
-    current_step: updated.currentStep
+    current_step: updated.currentStep,
   });
 });
 
 router.get("/parameters/gap-fill/status/:taskId", async (req, res) => {
   const auth = getAuthContext(req);
   const task = await prisma.analysisTask.findFirst({
-    where: { id: req.params.taskId, tenantId: auth.tenantId }
+    where: { id: req.params.taskId, tenantId: auth.tenantId },
   });
   if (!task) return sendError(res, 404, "Task not found", "NOT_FOUND");
 
@@ -1172,7 +1119,7 @@ router.get("/parameters/gap-fill/status/:taskId", async (req, res) => {
     completed_at: toIso(task.completedAt),
     error_message: task.errorMessage,
     error: task.errorMessage ?? undefined,
-    result: task.result ?? undefined
+    result: task.result ?? undefined,
   });
 });
 
@@ -1181,7 +1128,7 @@ router.get("/parameters/gap-fill/materials/:taskId", async (req, res) => {
   const taskId = req.params.taskId;
 
   const task = await prisma.analysisTask.findFirst({
-    where: { id: taskId, tenantId: auth.tenantId }
+    where: { id: taskId, tenantId: auth.tenantId },
   });
   if (!task) return sendError(res, 404, "Task not found", "NOT_FOUND");
 
@@ -1194,15 +1141,15 @@ router.get("/parameters/gap-fill/materials/:taskId", async (req, res) => {
   const docs = await prisma.document.findMany({
     where: {
       tenantId: auth.tenantId,
-      notes: { contains: marker }
+      notes: { contains: marker },
     },
     orderBy: { createdAt: "desc" },
     include: {
       snippets: {
         orderBy: { createdAt: "desc" },
-        take: 10
-      }
-    }
+        take: 10,
+      },
+    },
   });
 
   const providerFromNotes = (notes?: string | null) => {
@@ -1231,72 +1178,75 @@ router.get("/parameters/gap-fill/materials/:taskId", async (req, res) => {
         pageEnd: s.pageEnd ?? undefined,
         extractionMethod: s.extractionMethod as "ai" | "manual",
         createdBy: s.createdBy ?? undefined,
-        createdAt: s.createdAt.toISOString()
-      }))
-    }))
+        createdAt: s.createdAt.toISOString(),
+      })),
+    })),
   });
 });
 
-router.get("/parameters/analyze-company/materials/:taskId", async (req, res) => {
-  const auth = getAuthContext(req);
-  const taskId = req.params.taskId;
+router.get(
+  "/parameters/analyze-company/materials/:taskId",
+  async (req, res) => {
+    const auth = getAuthContext(req);
+    const taskId = req.params.taskId;
 
-  const task = await prisma.analysisTask.findFirst({
-    where: { id: taskId, tenantId: auth.tenantId }
-  });
-  if (!task) return sendError(res, 404, "Task not found", "NOT_FOUND");
+    const task = await prisma.analysisTask.findFirst({
+      where: { id: taskId, tenantId: auth.tenantId },
+    });
+    if (!task) return sendError(res, 404, "Task not found", "NOT_FOUND");
 
-  const marker = `Captured by analysis task ${taskId}`;
-  const docs = await prisma.document.findMany({
-    where: {
-      tenantId: auth.tenantId,
-      notes: { contains: marker }
-    },
-    orderBy: { createdAt: "desc" },
-    include: {
-      snippets: {
-        orderBy: { createdAt: "desc" },
-        take: 5
-      }
-    }
-  });
+    const marker = `Captured by analysis task ${taskId}`;
+    const docs = await prisma.document.findMany({
+      where: {
+        tenantId: auth.tenantId,
+        notes: { contains: marker },
+      },
+      orderBy: { createdAt: "desc" },
+      include: {
+        snippets: {
+          orderBy: { createdAt: "desc" },
+          take: 5,
+        },
+      },
+    });
 
-  const providerFromNotes = (notes?: string | null) => {
-    if (!notes) return undefined;
-    const match = notes.match(/provider:([^\s]+)/);
-    return match?.[1];
-  };
+    const providerFromNotes = (notes?: string | null) => {
+      if (!notes) return undefined;
+      const match = notes.match(/provider:([^\s]+)/);
+      return match?.[1];
+    };
 
-  return sendSuccess(res, {
-    task_id: taskId,
-    status: task.status,
-    document_count: docs.length,
-    documents: docs.map((d) => ({
-      id: d.id,
-      title: d.title,
-      sourceType: d.sourceType,
-      sourceRef: d.sourceRef ?? undefined,
-      publishedYear: d.publishedYear ?? undefined,
-      notes: d.notes ?? undefined,
-      provider: providerFromNotes(d.notes),
-      createdAt: d.createdAt.toISOString(),
-      snippets: d.snippets.map((s) => ({
-        id: s.id,
-        content: s.content,
-        pageStart: s.pageStart ?? undefined,
-        pageEnd: s.pageEnd ?? undefined,
-        extractionMethod: s.extractionMethod as "ai" | "manual",
-        createdBy: s.createdBy ?? undefined,
-        createdAt: s.createdAt.toISOString()
-      }))
-    }))
-  });
-});
+    return sendSuccess(res, {
+      task_id: taskId,
+      status: task.status,
+      document_count: docs.length,
+      documents: docs.map((d) => ({
+        id: d.id,
+        title: d.title,
+        sourceType: d.sourceType,
+        sourceRef: d.sourceRef ?? undefined,
+        publishedYear: d.publishedYear ?? undefined,
+        notes: d.notes ?? undefined,
+        provider: providerFromNotes(d.notes),
+        createdAt: d.createdAt.toISOString(),
+        snippets: d.snippets.map((s) => ({
+          id: s.id,
+          content: s.content,
+          pageStart: s.pageStart ?? undefined,
+          pageEnd: s.pageEnd ?? undefined,
+          extractionMethod: s.extractionMethod as "ai" | "manual",
+          createdBy: s.createdBy ?? undefined,
+          createdAt: s.createdAt.toISOString(),
+        })),
+      })),
+    });
+  },
+);
 
 router.get("/parameters/analyze-company/status/:taskId", async (req, res) => {
   const auth = getAuthContext(req);
   const task = await prisma.analysisTask.findFirst({
-    where: { id: req.params.taskId, tenantId: auth.tenantId }
+    where: { id: req.params.taskId, tenantId: auth.tenantId },
   });
   if (!task) return sendError(res, 404, "Task not found", "NOT_FOUND");
 
@@ -1309,14 +1259,14 @@ router.get("/parameters/analyze-company/status/:taskId", async (req, res) => {
     completed_at: toIso(task.completedAt),
     error_message: task.errorMessage,
     error: task.errorMessage ?? undefined,
-    result: task.result ?? undefined
+    result: task.result ?? undefined,
   });
 });
 
 router.get("/parameters/analyze-company/lineage/:taskId", async (req, res) => {
   const auth = getAuthContext(req);
   const task = await prisma.analysisTask.findFirst({
-    where: { id: req.params.taskId, tenantId: auth.tenantId }
+    where: { id: req.params.taskId, tenantId: auth.tenantId },
   });
   if (!task) return sendError(res, 404, "Task not found", "NOT_FOUND");
 
@@ -1326,62 +1276,74 @@ router.get("/parameters/analyze-company/lineage/:taskId", async (req, res) => {
     return sendSuccess(res, {
       task_id: task.id,
       status: task.status,
-      data_lineage: null
+      data_lineage: null,
     });
   }
 
   return sendSuccess(res, {
     task_id: task.id,
     status: task.status,
-    data_lineage: lineage
+    data_lineage: lineage,
   });
 });
 
-router.get("/parameters/analyze-company/snapshots/:taskId", async (req, res) => {
-  const auth = getAuthContext(req);
-  const task = await prisma.analysisTask.findFirst({
-    where: { id: req.params.taskId, tenantId: auth.tenantId }
-  });
-  if (!task) return sendError(res, 404, "Task not found", "NOT_FOUND");
+router.get(
+  "/parameters/analyze-company/snapshots/:taskId",
+  async (req, res) => {
+    const auth = getAuthContext(req);
+    const task = await prisma.analysisTask.findFirst({
+      where: { id: req.params.taskId, tenantId: auth.tenantId },
+    });
+    if (!task) return sendError(res, 404, "Task not found", "NOT_FOUND");
 
-  const payload = (task.result as any) ?? {};
-  const snapshots = payload?.metadata?.data_lineage?.snapshots;
-  return sendSuccess(res, {
-    task_id: task.id,
-    status: task.status,
-    count: Number(snapshots?.count ?? 0),
-    manifest: Array.isArray(snapshots?.manifest) ? snapshots.manifest : []
-  });
-});
+    const payload = (task.result as any) ?? {};
+    const snapshots = payload?.metadata?.data_lineage?.snapshots;
+    return sendSuccess(res, {
+      task_id: task.id,
+      status: task.status,
+      count: Number(snapshots?.count ?? 0),
+      manifest: Array.isArray(snapshots?.manifest) ? snapshots.manifest : [],
+    });
+  },
+);
 
-router.get("/parameters/analyze-company/snapshots/:taskId/:snapshotId/download", async (req, res) => {
-  const auth = getAuthContext(req);
-  const task = await prisma.analysisTask.findFirst({
-    where: { id: req.params.taskId, tenantId: auth.tenantId }
-  });
-  if (!task) return sendError(res, 404, "Task not found", "NOT_FOUND");
+router.get(
+  "/parameters/analyze-company/snapshots/:taskId/:snapshotId/download",
+  async (req, res) => {
+    const auth = getAuthContext(req);
+    const task = await prisma.analysisTask.findFirst({
+      where: { id: req.params.taskId, tenantId: auth.tenantId },
+    });
+    if (!task) return sendError(res, 404, "Task not found", "NOT_FOUND");
 
-  const payload = (task.result as any) ?? {};
-  const snapshotItems = payload?.metadata?.data_lineage?.snapshots?.items;
-  const snapshots = Array.isArray(snapshotItems) ? snapshotItems : [];
-  const selected = snapshots.find((item: any) => item?.snapshot_id === req.params.snapshotId);
-  if (!selected) return sendError(res, 404, "Snapshot not found", "NOT_FOUND");
+    const payload = (task.result as any) ?? {};
+    const snapshotItems = payload?.metadata?.data_lineage?.snapshots?.items;
+    const snapshots = Array.isArray(snapshotItems) ? snapshotItems : [];
+    const selected = snapshots.find(
+      (item: any) => item?.snapshot_id === req.params.snapshotId,
+    );
+    if (!selected)
+      return sendError(res, 404, "Snapshot not found", "NOT_FOUND");
 
-  const fileName = `analysis_snapshot_${req.params.taskId}_${req.params.snapshotId}.json`;
-  res.setHeader("Content-Type", "application/json; charset=utf-8");
-  res.setHeader("Content-Disposition", `attachment; filename=\"${fileName}\"`);
-  return res.status(200).send(
-    JSON.stringify(
-      {
-        task_id: req.params.taskId,
-        snapshot_id: req.params.snapshotId,
-        snapshot: selected
-      },
-      null,
-      2
-    )
-  );
-});
+    const fileName = `analysis_snapshot_${req.params.taskId}_${req.params.snapshotId}.json`;
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename=\"${fileName}\"`,
+    );
+    return res.status(200).send(
+      JSON.stringify(
+        {
+          task_id: req.params.taskId,
+          snapshot_id: req.params.snapshotId,
+          snapshot: selected,
+        },
+        null,
+        2,
+      ),
+    );
+  },
+);
 
 // -----------------------------------------------------------------------------
 // Reference Parameters: baseline/domain/project library
@@ -1408,23 +1370,20 @@ router.get("/reference-params", async (req, res) => {
       status: status ?? undefined,
       projectId: projectId ?? undefined,
       relationType: relationType ?? undefined,
-      logicType: logicType ?? undefined
+      logicType: logicType ?? undefined,
     },
     orderBy: { effectiveDate: "desc" },
-    take: 200
+    take: 200,
   });
 
-  return sendSuccess(
-    res,
-    params.map(mapReferenceParam)
-  );
+  return sendSuccess(res, params.map(mapReferenceParam));
 });
 
 router.get("/reference-params/:id/review-logs", async (req, res) => {
   const auth = getAuthContext(req);
   const referenceParam = await prisma.referenceParam.findFirst({
     where: { id: req.params.id, tenantId: auth.tenantId },
-    select: { id: true }
+    select: { id: true },
   });
 
   if (!referenceParam) {
@@ -1434,7 +1393,7 @@ router.get("/reference-params/:id/review-logs", async (req, res) => {
   const logs = await prisma.referenceParamReviewLog.findMany({
     where: { tenantId: auth.tenantId, referenceParamId: req.params.id },
     orderBy: { createdAt: "desc" },
-    take: 100
+    take: 100,
   });
 
   return sendSuccess(
@@ -1446,8 +1405,8 @@ router.get("/reference-params/:id/review-logs", async (req, res) => {
       actor: log.actor,
       comment: log.comment ?? undefined,
       meta: log.meta ?? undefined,
-      createdAt: log.createdAt.toISOString()
-    }))
+      createdAt: log.createdAt.toISOString(),
+    })),
   );
 });
 
@@ -1455,12 +1414,21 @@ router.post("/reference-params", async (req, res) => {
   const auth = getAuthContext(req);
   const parsed = ReferenceParamCreateSchema.safeParse(req.body);
   if (!parsed.success) {
-    return sendError(res, 400, "Invalid reference param payload", "VALIDATION_ERROR", parsed.error.flatten());
+    return sendError(
+      res,
+      400,
+      "Invalid reference param payload",
+      "VALIDATION_ERROR",
+      parsed.error.flatten(),
+    );
   }
 
   const payload = parsed.data;
   const relationType = inferRelationTypeFromPayload(payload);
-  const logicType = inferLogicTypeFromSource(payload.sourceType, payload.logicType);
+  const logicType = inferLogicTypeFromSource(
+    payload.sourceType,
+    payload.logicType,
+  );
   const effectiveDate = new Date(payload.effectiveDate);
   if (Number.isNaN(effectiveDate.getTime())) {
     return sendError(res, 400, "Invalid effectiveDate", "VALIDATION_ERROR");
@@ -1468,10 +1436,15 @@ router.post("/reference-params", async (req, res) => {
 
   if (payload.evidenceDocumentId) {
     const evidenceDoc = await prisma.document.findFirst({
-      where: { id: payload.evidenceDocumentId, tenantId: auth.tenantId }
+      where: { id: payload.evidenceDocumentId, tenantId: auth.tenantId },
     });
     if (!evidenceDoc) {
-      return sendError(res, 400, "Invalid evidence document", "VALIDATION_ERROR");
+      return sendError(
+        res,
+        400,
+        "Invalid evidence document",
+        "VALIDATION_ERROR",
+      );
     }
   }
 
@@ -1492,16 +1465,16 @@ router.post("/reference-params", async (req, res) => {
       pipelineName: payload.pipelineName ?? null,
       version: payload.version,
       status: "approved",
-      locked: true
+      locked: true,
     },
-    select: { id: true }
+    select: { id: true },
   });
   if (lockedVersion) {
     return sendError(
       res,
       409,
       "Version is locked for this parameter scope. Create a new version instead.",
-      "VERSION_LOCKED"
+      "VERSION_LOCKED",
     );
   }
 
@@ -1535,8 +1508,8 @@ router.post("/reference-params", async (req, res) => {
       notes: payload.notes ?? null,
       evidenceDocumentId: payload.evidenceDocumentId ?? null,
       status: "pending",
-      createdBy: payload.createdBy ?? auth.keyName ?? null
-    }
+      createdBy: payload.createdBy ?? auth.keyName ?? null,
+    },
   });
 
   await writeReferenceParamReviewLog({
@@ -1544,156 +1517,182 @@ router.post("/reference-params", async (req, res) => {
     referenceParamId: created.id,
     action: "submitted",
     actor: created.createdBy ?? auth.keyName ?? "unknown",
-    comment: "Parameter submitted for review"
+    comment: "Parameter submitted for review",
   });
 
   return sendSuccess(res, mapReferenceParam(created));
 });
 
-router.post("/reference-params/:id/approve", requireRole("admin"), async (req, res) => {
-  const auth = getAuthContext(req);
-  const approvedBy = String(req.body?.approvedBy ?? auth.keyName ?? "").trim();
-  const lock = Boolean(req.body?.lock ?? true);
-  const reviewComment = String(req.body?.reviewComment ?? "").trim();
-  if (!approvedBy) {
-    return sendError(res, 400, "Missing approvedBy", "VALIDATION_ERROR");
-  }
-
-  const existing = await prisma.referenceParam.findFirst({
-    where: { id: req.params.id, tenantId: auth.tenantId }
-  });
-  if (!existing) {
-    return sendError(res, 404, "Reference param not found", "NOT_FOUND");
-  }
-  if (existing.locked && existing.status === "approved") {
-    return sendError(
-      res,
-      409,
-      "Reference param is already approved and locked",
-      "VERSION_LOCKED"
-    );
-  }
-
-  const updated = await prisma.referenceParam.update({
-    where: { id: req.params.id },
-    data: {
-      status: "approved",
-      approvedBy,
-      approvedAt: new Date(),
-      rejectedReason: null,
-      locked: lock
+router.post(
+  "/reference-params/:id/approve",
+  requireRole("admin"),
+  async (req, res) => {
+    const auth = getAuthContext(req);
+    const approvedBy = String(
+      req.body?.approvedBy ?? auth.keyName ?? "",
+    ).trim();
+    const lock = Boolean(req.body?.lock ?? true);
+    const reviewComment = String(req.body?.reviewComment ?? "").trim();
+    if (!approvedBy) {
+      return sendError(res, 400, "Missing approvedBy", "VALIDATION_ERROR");
     }
-  });
 
-  await writeReferenceParamReviewLog({
-    tenantId: auth.tenantId,
-    referenceParamId: updated.id,
-    action: "approved",
-    actor: approvedBy,
-    comment: reviewComment || undefined,
-    meta: {
-      status: updated.status,
-      locked: updated.locked
+    const existing = await prisma.referenceParam.findFirst({
+      where: { id: req.params.id, tenantId: auth.tenantId },
+    });
+    if (!existing) {
+      return sendError(res, 404, "Reference param not found", "NOT_FOUND");
     }
-  });
-
-  return sendSuccess(res, mapReferenceParam(updated));
-});
-
-router.post("/reference-params/:id/reject", requireRole("admin"), async (req, res) => {
-  const auth = getAuthContext(req);
-  const rejectedReason = String(req.body?.rejectedReason ?? "").trim();
-  const reviewedBy = String(req.body?.reviewedBy ?? auth.keyName ?? "").trim();
-  if (!rejectedReason || !reviewedBy) {
-    return sendError(res, 400, "Missing rejectedReason or reviewedBy", "VALIDATION_ERROR");
-  }
-
-  const existing = await prisma.referenceParam.findFirst({
-    where: { id: req.params.id, tenantId: auth.tenantId }
-  });
-  if (!existing) {
-    return sendError(res, 404, "Reference param not found", "NOT_FOUND");
-  }
-  if (existing.locked) {
-    return sendError(
-      res,
-      409,
-      "Reference param is locked and cannot be rejected",
-      "VERSION_LOCKED"
-    );
-  }
-
-  const updated = await prisma.referenceParam.update({
-    where: { id: req.params.id },
-    data: {
-      status: "rejected",
-      rejectedReason,
-      approvedBy: reviewedBy,
-      approvedAt: new Date(),
-      locked: true
+    if (existing.locked && existing.status === "approved") {
+      return sendError(
+        res,
+        409,
+        "Reference param is already approved and locked",
+        "VERSION_LOCKED",
+      );
     }
-  });
 
-  await writeReferenceParamReviewLog({
-    tenantId: auth.tenantId,
-    referenceParamId: updated.id,
-    action: "rejected",
-    actor: reviewedBy,
-    comment: rejectedReason,
-    meta: {
-      status: updated.status,
-      locked: updated.locked
+    const updated = await prisma.referenceParam.update({
+      where: { id: req.params.id },
+      data: {
+        status: "approved",
+        approvedBy,
+        approvedAt: new Date(),
+        rejectedReason: null,
+        locked: lock,
+      },
+    });
+
+    await writeReferenceParamReviewLog({
+      tenantId: auth.tenantId,
+      referenceParamId: updated.id,
+      action: "approved",
+      actor: approvedBy,
+      comment: reviewComment || undefined,
+      meta: {
+        status: updated.status,
+        locked: updated.locked,
+      },
+    });
+
+    return sendSuccess(res, mapReferenceParam(updated));
+  },
+);
+
+router.post(
+  "/reference-params/:id/reject",
+  requireRole("admin"),
+  async (req, res) => {
+    const auth = getAuthContext(req);
+    const rejectedReason = String(req.body?.rejectedReason ?? "").trim();
+    const reviewedBy = String(
+      req.body?.reviewedBy ?? auth.keyName ?? "",
+    ).trim();
+    if (!rejectedReason || !reviewedBy) {
+      return sendError(
+        res,
+        400,
+        "Missing rejectedReason or reviewedBy",
+        "VALIDATION_ERROR",
+      );
     }
-  });
 
-  return sendSuccess(res, mapReferenceParam(updated));
-});
-
-router.post("/reference-params/:id/lock", requireRole("admin"), async (req, res) => {
-  const auth = getAuthContext(req);
-  const locked = Boolean(req.body?.locked);
-  const lockedBy = String(req.body?.lockedBy ?? auth.keyName ?? "").trim();
-  const lockComment = String(req.body?.comment ?? "").trim();
-  const unlockReason = String(req.body?.unlockReason ?? "").trim();
-  if (!lockedBy) {
-    return sendError(res, 400, "Missing lockedBy", "VALIDATION_ERROR");
-  }
-
-  const existing = await prisma.referenceParam.findFirst({
-    where: { id: req.params.id, tenantId: auth.tenantId }
-  });
-  if (!existing) {
-    return sendError(res, 404, "Reference param not found", "NOT_FOUND");
-  }
-  if (existing.status !== "approved") {
-    return sendError(res, 409, "Only approved parameters can be locked", "INVALID_STATE");
-  }
-  if (!locked && !unlockReason) {
-    return sendError(res, 400, "Missing unlockReason", "VALIDATION_ERROR");
-  }
-  if (existing.locked === locked) {
-    return sendSuccess(res, mapReferenceParam(existing));
-  }
-
-  const updated = await prisma.referenceParam.update({
-    where: { id: req.params.id },
-    data: { locked }
-  });
-
-  await writeReferenceParamReviewLog({
-    tenantId: auth.tenantId,
-    referenceParamId: updated.id,
-    action: "lock_changed",
-    actor: lockedBy,
-    comment: locked ? lockComment || "Locked by reviewer" : unlockReason,
-    meta: {
-      from: existing.locked,
-      to: updated.locked
+    const existing = await prisma.referenceParam.findFirst({
+      where: { id: req.params.id, tenantId: auth.tenantId },
+    });
+    if (!existing) {
+      return sendError(res, 404, "Reference param not found", "NOT_FOUND");
     }
-  });
+    if (existing.locked) {
+      return sendError(
+        res,
+        409,
+        "Reference param is locked and cannot be rejected",
+        "VERSION_LOCKED",
+      );
+    }
 
-  return sendSuccess(res, mapReferenceParam(updated));
-});
+    const updated = await prisma.referenceParam.update({
+      where: { id: req.params.id },
+      data: {
+        status: "rejected",
+        rejectedReason,
+        approvedBy: reviewedBy,
+        approvedAt: new Date(),
+        locked: true,
+      },
+    });
+
+    await writeReferenceParamReviewLog({
+      tenantId: auth.tenantId,
+      referenceParamId: updated.id,
+      action: "rejected",
+      actor: reviewedBy,
+      comment: rejectedReason,
+      meta: {
+        status: updated.status,
+        locked: updated.locked,
+      },
+    });
+
+    return sendSuccess(res, mapReferenceParam(updated));
+  },
+);
+
+router.post(
+  "/reference-params/:id/lock",
+  requireRole("admin"),
+  async (req, res) => {
+    const auth = getAuthContext(req);
+    const locked = Boolean(req.body?.locked);
+    const lockedBy = String(req.body?.lockedBy ?? auth.keyName ?? "").trim();
+    const lockComment = String(req.body?.comment ?? "").trim();
+    const unlockReason = String(req.body?.unlockReason ?? "").trim();
+    if (!lockedBy) {
+      return sendError(res, 400, "Missing lockedBy", "VALIDATION_ERROR");
+    }
+
+    const existing = await prisma.referenceParam.findFirst({
+      where: { id: req.params.id, tenantId: auth.tenantId },
+    });
+    if (!existing) {
+      return sendError(res, 404, "Reference param not found", "NOT_FOUND");
+    }
+    if (existing.status !== "approved") {
+      return sendError(
+        res,
+        409,
+        "Only approved parameters can be locked",
+        "INVALID_STATE",
+      );
+    }
+    if (!locked && !unlockReason) {
+      return sendError(res, 400, "Missing unlockReason", "VALIDATION_ERROR");
+    }
+    if (existing.locked === locked) {
+      return sendSuccess(res, mapReferenceParam(existing));
+    }
+
+    const updated = await prisma.referenceParam.update({
+      where: { id: req.params.id },
+      data: { locked },
+    });
+
+    await writeReferenceParamReviewLog({
+      tenantId: auth.tenantId,
+      referenceParamId: updated.id,
+      action: "lock_changed",
+      actor: lockedBy,
+      comment: locked ? lockComment || "Locked by reviewer" : unlockReason,
+      meta: {
+        from: existing.locked,
+        to: updated.locked,
+      },
+    });
+
+    return sendSuccess(res, mapReferenceParam(updated));
+  },
+);
 
 // -----------------------------------------------------------------------------
 // Documents: upload PDF literature for the evidence/knowledge base
@@ -1708,7 +1707,7 @@ const upload = multer({
       return;
     }
     cb(null, true);
-  }
+  },
 });
 
 const isProbablyPdf = (buf: Buffer) => {
@@ -1729,15 +1728,25 @@ router.post("/documents/upload", upload.single("file"), async (req, res) => {
     title: req.body?.title ?? path.parse(file.originalname).name,
     sourceType: req.body?.sourceType ?? "paper",
     sourceRef: req.body?.sourceRef,
-    publishedYear: req.body?.publishedYear ? Number(req.body.publishedYear) : undefined,
-    notes: req.body?.notes
+    publishedYear: req.body?.publishedYear
+      ? Number(req.body.publishedYear)
+      : undefined,
+    notes: req.body?.notes,
   });
 
   if (!metaParsed.success) {
-    return sendError(res, 400, "Invalid document metadata", "VALIDATION_ERROR", metaParsed.error.flatten());
+    return sendError(
+      res,
+      400,
+      "Invalid document metadata",
+      "VALIDATION_ERROR",
+      metaParsed.error.flatten(),
+    );
   }
 
-  const sourceTypeParsed = DocumentSourceTypeSchema.safeParse(metaParsed.data.sourceType);
+  const sourceTypeParsed = DocumentSourceTypeSchema.safeParse(
+    metaParsed.data.sourceType,
+  );
   if (!sourceTypeParsed.success) {
     return sendError(res, 400, "Invalid sourceType", "VALIDATION_ERROR");
   }
@@ -1764,8 +1773,8 @@ router.post("/documents/upload", upload.single("file"), async (req, res) => {
       sourceType: metaParsed.data.sourceType,
       sourceRef: metaParsed.data.sourceRef ?? null,
       publishedYear: metaParsed.data.publishedYear ?? null,
-      notes: metaParsed.data.notes ?? null
-    }
+      notes: metaParsed.data.notes ?? null,
+    },
   });
 
   await recordAnalyticsEvent({
@@ -1777,8 +1786,8 @@ router.post("/documents/upload", upload.single("file"), async (req, res) => {
     metadata: {
       documentId: doc.id,
       sourceType: doc.sourceType,
-      title: doc.title
-    }
+      title: doc.title,
+    },
   });
 
   return sendSuccess(res, {
@@ -1786,7 +1795,7 @@ router.post("/documents/upload", upload.single("file"), async (req, res) => {
     title: doc.title,
     sourceType: doc.sourceType,
     publishedYear: doc.publishedYear,
-    createdAt: doc.createdAt.toISOString()
+    createdAt: doc.createdAt.toISOString(),
   });
 });
 
@@ -1795,7 +1804,7 @@ router.get("/documents", async (req, res) => {
   const docs = await prisma.document.findMany({
     where: { tenantId: auth.tenantId },
     orderBy: { createdAt: "desc" },
-    take: 50
+    take: 50,
   });
 
   return sendSuccess(
@@ -1807,8 +1816,8 @@ router.get("/documents", async (req, res) => {
       sourceRef: d.sourceRef ?? undefined,
       publishedYear: d.publishedYear ?? undefined,
       sizeBytes: d.sizeBytes,
-      createdAt: d.createdAt.toISOString()
-    }))
+      createdAt: d.createdAt.toISOString(),
+    })),
   );
 });
 
@@ -1817,27 +1826,30 @@ router.get("/documents/:id/snippets", async (req, res) => {
   const snippets = await prisma.documentSnippet.findMany({
     where: { tenantId: auth.tenantId, documentId: req.params.id },
     orderBy: { createdAt: "desc" },
-    take: 50
+    take: 50,
   });
 
-  return sendSuccess(
-    res,
-    snippets.map(mapDocumentSnippet)
-  );
+  return sendSuccess(res, snippets.map(mapDocumentSnippet));
 });
 
 router.post("/documents/:id/snippets", async (req, res) => {
   const auth = getAuthContext(req);
   const parsed = DocumentSnippetCreateSchema.safeParse({
     ...req.body,
-    documentId: req.params.id
+    documentId: req.params.id,
   });
   if (!parsed.success) {
-    return sendError(res, 400, "Invalid snippet payload", "VALIDATION_ERROR", parsed.error.flatten());
+    return sendError(
+      res,
+      400,
+      "Invalid snippet payload",
+      "VALIDATION_ERROR",
+      parsed.error.flatten(),
+    );
   }
 
   const doc = await prisma.document.findFirst({
-    where: { id: req.params.id, tenantId: auth.tenantId }
+    where: { id: req.params.id, tenantId: auth.tenantId },
   });
   if (!doc) {
     return sendError(res, 404, "Document not found", "NOT_FOUND");
@@ -1852,10 +1864,11 @@ router.post("/documents/:id/snippets", async (req, res) => {
       pageStart: payload.pageStart ?? null,
       pageEnd: payload.pageEnd ?? null,
       extractionMethod: payload.extractionMethod,
-      extractionModel: payload.extractionMethod === "manual" ? "manual-input" : null,
+      extractionModel:
+        payload.extractionMethod === "manual" ? "manual-input" : null,
       extractionConfidence: payload.extractionMethod === "manual" ? 1 : null,
-      createdBy: payload.createdBy ?? auth.keyName ?? null
-    }
+      createdBy: payload.createdBy ?? auth.keyName ?? null,
+    },
   });
 
   return sendSuccess(res, mapDocumentSnippet(created));
@@ -1870,12 +1883,12 @@ router.post("/documents/:id/snippets/auto-extract", async (req, res) => {
       400,
       "Invalid auto extract payload",
       "VALIDATION_ERROR",
-      parsed.error.flatten()
+      parsed.error.flatten(),
     );
   }
 
   const doc = await prisma.document.findFirst({
-    where: { id: req.params.id, tenantId: auth.tenantId }
+    where: { id: req.params.id, tenantId: auth.tenantId },
   });
   if (!doc) {
     return sendError(res, 404, "Document not found", "NOT_FOUND");
@@ -1890,10 +1903,10 @@ router.post("/documents/:id/snippets/auto-extract", async (req, res) => {
       where: {
         tenantId: auth.tenantId,
         documentId: doc.id,
-        extractionMethod: "ai"
+        extractionMethod: "ai",
       },
       orderBy: { createdAt: "desc" },
-      take: maxSnippets
+      take: maxSnippets,
     });
     if (existing.length > 0) {
       return sendSuccess(res, existing.map(mapDocumentSnippet));
@@ -1903,7 +1916,7 @@ router.post("/documents/:id/snippets/auto-extract", async (req, res) => {
   const drafts = await extractEvidenceSnippetsFromPdf({
     storagePath: doc.storagePath,
     documentTitle: doc.title,
-    maxSnippets
+    maxSnippets,
   });
   if (drafts.length === 0) {
     return sendSuccess(res, []);
@@ -1919,50 +1932,60 @@ router.post("/documents/:id/snippets/auto-extract", async (req, res) => {
           extractionMethod: draft.extractionMethod,
           extractionModel: draft.extractionModel ?? null,
           extractionConfidence: draft.extractionConfidence ?? null,
-          createdBy: auth.keyName ?? "system-ai"
-        }
-      })
-    )
+          createdBy: auth.keyName ?? "system-ai",
+        },
+      }),
+    ),
   );
 
   return sendSuccess(res, created.map(mapDocumentSnippet));
 });
 
-router.post("/documents/:id/snippets/:snippetId/review", requireRole("admin"), async (req, res) => {
-  const auth = getAuthContext(req);
-  const parsed = DocumentSnippetReviewSchema.safeParse(req.body);
-  if (!parsed.success) {
-    return sendError(res, 400, "Invalid snippet review payload", "VALIDATION_ERROR", parsed.error.flatten());
-  }
-
-  const snippet = await prisma.documentSnippet.findFirst({
-    where: {
-      id: req.params.snippetId,
-      documentId: req.params.id,
-      tenantId: auth.tenantId
+router.post(
+  "/documents/:id/snippets/:snippetId/review",
+  requireRole("admin"),
+  async (req, res) => {
+    const auth = getAuthContext(req);
+    const parsed = DocumentSnippetReviewSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return sendError(
+        res,
+        400,
+        "Invalid snippet review payload",
+        "VALIDATION_ERROR",
+        parsed.error.flatten(),
+      );
     }
-  });
-  if (!snippet) {
-    return sendError(res, 404, "Snippet not found", "NOT_FOUND");
-  }
 
-  const updated = await prisma.documentSnippet.update({
-    where: { id: snippet.id },
-    data: {
-      reviewStatus: parsed.data.status,
-      reviewedBy: parsed.data.reviewedBy,
-      reviewedAt: new Date(),
-      reviewComment: parsed.data.reviewComment ?? null
+    const snippet = await prisma.documentSnippet.findFirst({
+      where: {
+        id: req.params.snippetId,
+        documentId: req.params.id,
+        tenantId: auth.tenantId,
+      },
+    });
+    if (!snippet) {
+      return sendError(res, 404, "Snippet not found", "NOT_FOUND");
     }
-  });
 
-  return sendSuccess(res, mapDocumentSnippet(updated));
-});
+    const updated = await prisma.documentSnippet.update({
+      where: { id: snippet.id },
+      data: {
+        reviewStatus: parsed.data.status,
+        reviewedBy: parsed.data.reviewedBy,
+        reviewedAt: new Date(),
+        reviewComment: parsed.data.comment ?? null,
+      },
+    });
+
+    return sendSuccess(res, mapDocumentSnippet(updated));
+  },
+);
 
 router.get("/documents/:id/download", async (req, res) => {
   const auth = getAuthContext(req);
   const doc = await prisma.document.findFirst({
-    where: { id: req.params.id, tenantId: auth.tenantId }
+    where: { id: req.params.id, tenantId: auth.tenantId },
   });
   if (!doc) return sendError(res, 404, "Document not found", "NOT_FOUND");
 
@@ -1973,12 +1996,18 @@ router.get("/documents/:id/download", async (req, res) => {
   res.setHeader("Content-Type", doc.contentType);
   res.setHeader(
     "Content-Disposition",
-    `attachment; filename=\"${encodeURIComponent(doc.originalName)}\"`
+    `attachment; filename=\"${encodeURIComponent(doc.originalName)}\"`,
   );
 
   const stream = fs.createReadStream(doc.storagePath);
   stream.on("error", (err) => {
-    return sendError(res, 500, "Failed to read document file", "IO_ERROR", String(err));
+    return sendError(
+      res,
+      500,
+      "Failed to read document file",
+      "IO_ERROR",
+      String(err),
+    );
   });
   stream.pipe(res);
 });
@@ -1988,7 +2017,7 @@ router.get("/documents/:id/download", async (req, res) => {
 // -----------------------------------------------------------------------------
 
 const KnowledgeStatusUpdateSchema = z.object({
-  actor: z.string().min(1)
+  actor: z.string().min(1),
 });
 
 router.get("/knowledge/items", async (req, res) => {
@@ -2012,12 +2041,12 @@ router.get("/knowledge/items", async (req, res) => {
             { title: { contains: q, mode: "insensitive" } },
             { content: { contains: q, mode: "insensitive" } },
             { summary: { contains: q, mode: "insensitive" } },
-            { contributorName: { contains: q, mode: "insensitive" } }
+            { contributorName: { contains: q, mode: "insensitive" } },
           ]
-        : undefined
+        : undefined,
     },
     orderBy: { updatedAt: "desc" },
-    take: 200
+    take: 200,
   });
 
   return sendSuccess(res, items.map(mapKnowledgeItem));
@@ -2027,23 +2056,36 @@ router.post("/knowledge/items", async (req, res) => {
   const auth = getAuthContext(req);
   const parsed = KnowledgeItemCreateSchema.safeParse(req.body);
   if (!parsed.success) {
-    return sendError(res, 400, "Invalid knowledge item payload", "VALIDATION_ERROR", parsed.error.flatten());
+    return sendError(
+      res,
+      400,
+      "Invalid knowledge item payload",
+      "VALIDATION_ERROR",
+      parsed.error.flatten(),
+    );
   }
 
   const payload = parsed.data;
   if (payload.documentId) {
     const doc = await prisma.document.findFirst({
       where: { id: payload.documentId, tenantId: auth.tenantId },
-      select: { id: true }
+      select: { id: true },
     });
-    if (!doc) return sendError(res, 400, "Invalid documentId", "VALIDATION_ERROR");
+    if (!doc)
+      return sendError(res, 400, "Invalid documentId", "VALIDATION_ERROR");
   }
   if (payload.documentSnippetId) {
     const snippet = await prisma.documentSnippet.findFirst({
       where: { id: payload.documentSnippetId, tenantId: auth.tenantId },
-      select: { id: true }
+      select: { id: true },
     });
-    if (!snippet) return sendError(res, 400, "Invalid documentSnippetId", "VALIDATION_ERROR");
+    if (!snippet)
+      return sendError(
+        res,
+        400,
+        "Invalid documentSnippetId",
+        "VALIDATION_ERROR",
+      );
   }
 
   const created = await prisma.knowledgeItem.create({
@@ -2060,73 +2102,105 @@ router.post("/knowledge/items", async (req, res) => {
       documentId: payload.documentId ?? null,
       documentSnippetId: payload.documentSnippetId ?? null,
       contributorName: payload.contributorName,
-      createdBy: payload.createdBy ?? auth.keyName ?? null
-    }
+      createdBy: payload.createdBy ?? auth.keyName ?? null,
+    },
   });
 
   return sendSuccess(res, mapKnowledgeItem(created), 201);
 });
 
-router.post("/knowledge/items/:id/confirm", requireRole("admin"), async (req, res) => {
-  const auth = getAuthContext(req);
-  const parsed = KnowledgeStatusUpdateSchema.safeParse(req.body);
-  if (!parsed.success) {
-    return sendError(res, 400, "Invalid confirm payload", "VALIDATION_ERROR", parsed.error.flatten());
-  }
-
-  const existing = await prisma.knowledgeItem.findFirst({
-    where: { id: req.params.id, tenantId: auth.tenantId }
-  });
-  if (!existing) return sendError(res, 404, "Knowledge item not found", "NOT_FOUND");
-  if (existing.status === "published") {
-    return sendError(res, 409, "Published item cannot be re-confirmed", "INVALID_STATE");
-  }
-
-  const updated = await prisma.knowledgeItem.update({
-    where: { id: req.params.id },
-    data: {
-      status: "confirmed",
-      confirmedBy: parsed.data.actor,
-      confirmedAt: new Date()
+router.post(
+  "/knowledge/items/:id/confirm",
+  requireRole("admin"),
+  async (req, res) => {
+    const auth = getAuthContext(req);
+    const parsed = KnowledgeStatusUpdateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return sendError(
+        res,
+        400,
+        "Invalid confirm payload",
+        "VALIDATION_ERROR",
+        parsed.error.flatten(),
+      );
     }
-  });
 
-  return sendSuccess(res, mapKnowledgeItem(updated));
-});
-
-router.post("/knowledge/items/:id/publish", requireRole("admin"), async (req, res) => {
-  const auth = getAuthContext(req);
-  const parsed = KnowledgeStatusUpdateSchema.safeParse(req.body);
-  if (!parsed.success) {
-    return sendError(res, 400, "Invalid publish payload", "VALIDATION_ERROR", parsed.error.flatten());
-  }
-
-  const existing = await prisma.knowledgeItem.findFirst({
-    where: { id: req.params.id, tenantId: auth.tenantId }
-  });
-  if (!existing) return sendError(res, 404, "Knowledge item not found", "NOT_FOUND");
-  if (existing.status !== "confirmed") {
-    return sendError(res, 409, "Only confirmed item can be published", "INVALID_STATE");
-  }
-
-  const updated = await prisma.knowledgeItem.update({
-    where: { id: req.params.id },
-    data: {
-      status: "published",
-      publishedBy: parsed.data.actor,
-      publishedAt: new Date()
+    const existing = await prisma.knowledgeItem.findFirst({
+      where: { id: req.params.id, tenantId: auth.tenantId },
+    });
+    if (!existing)
+      return sendError(res, 404, "Knowledge item not found", "NOT_FOUND");
+    if (existing.status === "published") {
+      return sendError(
+        res,
+        409,
+        "Published item cannot be re-confirmed",
+        "INVALID_STATE",
+      );
     }
-  });
 
-  return sendSuccess(res, mapKnowledgeItem(updated));
-});
+    const updated = await prisma.knowledgeItem.update({
+      where: { id: req.params.id },
+      data: {
+        status: "confirmed",
+        confirmedBy: parsed.data.actor,
+        confirmedAt: new Date(),
+      },
+    });
+
+    return sendSuccess(res, mapKnowledgeItem(updated));
+  },
+);
+
+router.post(
+  "/knowledge/items/:id/publish",
+  requireRole("admin"),
+  async (req, res) => {
+    const auth = getAuthContext(req);
+    const parsed = KnowledgeStatusUpdateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return sendError(
+        res,
+        400,
+        "Invalid publish payload",
+        "VALIDATION_ERROR",
+        parsed.error.flatten(),
+      );
+    }
+
+    const existing = await prisma.knowledgeItem.findFirst({
+      where: { id: req.params.id, tenantId: auth.tenantId },
+    });
+    if (!existing)
+      return sendError(res, 404, "Knowledge item not found", "NOT_FOUND");
+    if (existing.status !== "confirmed") {
+      return sendError(
+        res,
+        409,
+        "Only confirmed item can be published",
+        "INVALID_STATE",
+      );
+    }
+
+    const updated = await prisma.knowledgeItem.update({
+      where: { id: req.params.id },
+      data: {
+        status: "published",
+        publishedBy: parsed.data.actor,
+        publishedAt: new Date(),
+      },
+    });
+
+    return sendSuccess(res, mapKnowledgeItem(updated));
+  },
+);
 
 router.get("/knowledge/chat/sessions", async (req, res) => {
   const auth = getAuthContext(req);
   const sessions = await prisma.knowledgeChatSession.findMany({
     where: { tenantId: auth.tenantId },
     orderBy: { updatedAt: "desc" },
-    take: 30
+    take: 30,
   });
 
   return sendSuccess(res, sessions.map(mapKnowledgeSession));
@@ -2136,7 +2210,7 @@ router.get("/knowledge/chat/sessions/:id/messages", async (req, res) => {
   const auth = getAuthContext(req);
   const session = await prisma.knowledgeChatSession.findFirst({
     where: { id: req.params.id, tenantId: auth.tenantId },
-    select: { id: true }
+    select: { id: true },
   });
   if (!session) {
     return sendError(res, 404, "Chat session not found", "NOT_FOUND");
@@ -2145,7 +2219,7 @@ router.get("/knowledge/chat/sessions/:id/messages", async (req, res) => {
   const messages = await prisma.knowledgeChatMessage.findMany({
     where: { tenantId: auth.tenantId, sessionId: req.params.id },
     orderBy: { createdAt: "asc" },
-    take: 300
+    take: 300,
   });
 
   return sendSuccess(
@@ -2155,8 +2229,8 @@ router.get("/knowledge/chat/sessions/:id/messages", async (req, res) => {
       role: m.role as "user" | "assistant",
       content: m.content,
       citations: Array.isArray(m.citations) ? m.citations : [],
-      createdAt: m.createdAt.toISOString()
-    }))
+      createdAt: m.createdAt.toISOString(),
+    })),
   );
 });
 
@@ -2164,13 +2238,19 @@ router.post("/knowledge/chat", async (req, res) => {
   const auth = getAuthContext(req);
   const parsed = KnowledgeChatRequestSchema.safeParse(req.body);
   if (!parsed.success) {
-    return sendError(res, 400, "Invalid chat payload", "VALIDATION_ERROR", parsed.error.flatten());
+    return sendError(
+      res,
+      400,
+      "Invalid chat payload",
+      "VALIDATION_ERROR",
+      parsed.error.flatten(),
+    );
   }
 
   const payload = parsed.data;
   let session = payload.sessionId
     ? await prisma.knowledgeChatSession.findFirst({
-        where: { id: payload.sessionId, tenantId: auth.tenantId }
+        where: { id: payload.sessionId, tenantId: auth.tenantId },
       })
     : null;
 
@@ -2179,8 +2259,8 @@ router.post("/knowledge/chat", async (req, res) => {
       data: {
         tenantId: auth.tenantId,
         title: payload.message.slice(0, 80),
-        createdBy: payload.userName
-      }
+        createdBy: payload.userName,
+      },
     });
   }
 
@@ -2189,14 +2269,14 @@ router.post("/knowledge/chat", async (req, res) => {
       tenantId: auth.tenantId,
       sessionId: session.id,
       role: "user",
-      content: payload.message
-    }
+      content: payload.message,
+    },
   });
 
   const assistant = await runKnowledgeAssistant({
     tenantId: auth.tenantId,
     message: payload.message,
-    projectId: payload.projectId
+    projectId: payload.projectId,
   });
 
   const createdAssistantMessage = await prisma.knowledgeChatMessage.create({
@@ -2205,13 +2285,13 @@ router.post("/knowledge/chat", async (req, res) => {
       sessionId: session.id,
       role: "assistant",
       content: assistant.answer,
-      citations: assistant.citations as unknown as any
-    }
+      citations: assistant.citations as unknown as any,
+    },
   });
 
   await prisma.knowledgeChatSession.update({
     where: { id: session.id },
-    data: { updatedAt: new Date() }
+    data: { updatedAt: new Date() },
   });
 
   await recordAnalyticsEvent({
@@ -2223,8 +2303,8 @@ router.post("/knowledge/chat", async (req, res) => {
     metadata: {
       sessionId: session.id,
       projectId: payload.projectId ?? null,
-      messageLength: payload.message.length
-    }
+      messageLength: payload.message.length,
+    },
   });
 
   return sendSuccess(res, {
@@ -2234,8 +2314,8 @@ router.post("/knowledge/chat", async (req, res) => {
       role: "assistant",
       content: createdAssistantMessage.content,
       citations: assistant.citations,
-      createdAt: createdAssistantMessage.createdAt.toISOString()
-    }
+      createdAt: createdAssistantMessage.createdAt.toISOString(),
+    },
   });
 });
 
@@ -2246,14 +2326,14 @@ router.post("/knowledge/chat", async (req, res) => {
 const AdminApiKeyCreateSchema = z.object({
   name: z.string().min(1),
   role: z.enum(["admin", "analyst"]).default("analyst"),
-  key: z.string().min(12).optional()
+  key: z.string().min(12).optional(),
 });
 
 router.get("/admin/api-keys", requireRole("admin"), async (req, res) => {
   const auth = getAuthContext(req);
   const keys = await prisma.apiKey.findMany({
     where: { tenantId: auth.tenantId },
-    orderBy: { createdAt: "desc" }
+    orderBy: { createdAt: "desc" },
   });
 
   return sendSuccess(
@@ -2264,8 +2344,8 @@ router.get("/admin/api-keys", requireRole("admin"), async (req, res) => {
       role: k.role,
       last_used_at: toIso(k.lastUsedAt),
       revoked_at: toIso(k.revokedAt),
-      created_at: k.createdAt.toISOString()
-    }))
+      created_at: k.createdAt.toISOString(),
+    })),
   );
 });
 
@@ -2273,7 +2353,13 @@ router.post("/admin/api-keys", requireRole("admin"), async (req, res) => {
   const auth = getAuthContext(req);
   const parsed = AdminApiKeyCreateSchema.safeParse(req.body);
   if (!parsed.success) {
-    return sendError(res, 400, "Invalid API key payload", "VALIDATION_ERROR", parsed.error.flatten());
+    return sendError(
+      res,
+      400,
+      "Invalid API key payload",
+      "VALIDATION_ERROR",
+      parsed.error.flatten(),
+    );
   }
 
   const rawKey = parsed.data.key ?? `bk_${randomBytes(24).toString("hex")}`;
@@ -2288,8 +2374,8 @@ router.post("/admin/api-keys", requireRole("admin"), async (req, res) => {
       tenantId: auth.tenantId,
       name: parsed.data.name,
       role: parsed.data.role,
-      keyHash
-    }
+      keyHash,
+    },
   });
 
   return sendSuccess(
@@ -2299,48 +2385,98 @@ router.post("/admin/api-keys", requireRole("admin"), async (req, res) => {
       name: created.name,
       role: created.role,
       api_key: rawKey,
-      created_at: created.createdAt.toISOString()
+      created_at: created.createdAt.toISOString(),
     },
-    201
+    201,
   );
 });
 
-router.post("/admin/api-keys/:id/revoke", requireRole("admin"), async (req, res) => {
-  const auth = getAuthContext(req);
-  const existing = await prisma.apiKey.findFirst({
-    where: { id: req.params.id, tenantId: auth.tenantId }
-  });
+router.post(
+  "/admin/api-keys/:id/revoke",
+  requireRole("admin"),
+  async (req, res) => {
+    const auth = getAuthContext(req);
+    const existing = await prisma.apiKey.findFirst({
+      where: { id: req.params.id, tenantId: auth.tenantId },
+    });
 
-  if (!existing) {
-    return sendError(res, 404, "API key not found", "NOT_FOUND");
-  }
+    if (!existing) {
+      return sendError(res, 404, "API key not found", "NOT_FOUND");
+    }
 
-  const updated = await prisma.apiKey.update({
-    where: { id: existing.id },
-    data: { revokedAt: new Date() }
-  });
+    const updated = await prisma.apiKey.update({
+      where: { id: existing.id },
+      data: { revokedAt: new Date() },
+    });
 
-  return sendSuccess(res, {
-    id: updated.id,
-    revoked_at: toIso(updated.revokedAt)
-  });
-});
+    return sendSuccess(res, {
+      id: updated.id,
+      revoked_at: toIso(updated.revokedAt),
+    });
+  },
+);
 
-router.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  if (err instanceof multer.MulterError) {
-    if (err.code === "LIMIT_FILE_SIZE") {
-      return sendError(res, 413, "PDF file is too large", "UPLOAD_TOO_LARGE", {
-        maxBytes: MAX_PDF_UPLOAD_BYTES
+router.use(
+  (
+    err: unknown,
+    _req: express.Request,
+    res: express.Response,
+    _next: express.NextFunction,
+  ) => {
+    if (err instanceof multer.MulterError) {
+      if (err.code === "LIMIT_FILE_SIZE") {
+        return sendError(
+          res,
+          413,
+          "PDF file is too large",
+          "UPLOAD_TOO_LARGE",
+          {
+            maxBytes: MAX_PDF_UPLOAD_BYTES,
+          },
+        );
+      }
+      return sendError(res, 400, "Upload failed", "UPLOAD_ERROR", {
+        code: err.code,
       });
     }
-    return sendError(res, 400, "Upload failed", "UPLOAD_ERROR", { code: err.code });
-  }
 
-  if (err instanceof Error && err.message === "Only PDF files are allowed") {
-    return sendError(res, 400, "Only PDF files are allowed", "VALIDATION_ERROR");
-  }
+    if (err instanceof Error && err.message === "Only PDF files are allowed") {
+      return sendError(
+        res,
+        400,
+        "Only PDF files are allowed",
+        "VALIDATION_ERROR",
+      );
+    }
 
-  return sendError(res, 500, "Internal server error", "INTERNAL_ERROR");
-});
+    return sendError(res, 500, "Internal server error", "INTERNAL_ERROR");
+  },
+);
+
+router.use("/content", articlesRoutes);
+router.use("/research", companiesRoutes);
+router.use("/agents", agentsRoutes);
+router.use(drugsRoutes);
+router.use(clinicalTrialsRoutes);
+router.use(transactionsRoutes);
+router.use(knowledgeGraphRoutes);
+router.use(entityResolutionRoutes);
+router.use(nl2cypherRoutes);
+router.use(wechatSourceRoutes);
+router.use(wechatSchedulerRoutes);
+router.use(wechatCrawlerRoutes);
+router.use(knowledgeGovernanceRoutes);
+router.use("/temporal", temporalGraphRoutes);
+router.use("/feedback", userFeedbackRoutes);
+router.use(graphCacheRoutes);
+router.use("/ab-testing", abTestingRoutes);
+router.use(governanceRoutes);
+router.use(contentStudioRoutes);
+router.use(valuationRoutes);
+router.use(analyticsRoutes);
+router.use(knowledgeRoutes);
+router.use(documentsRoutes);
+router.use(referenceParamsRoutes);
+router.use(adminRoutes);
 
 export default router;

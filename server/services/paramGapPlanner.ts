@@ -1,7 +1,10 @@
 import prisma from "../db/prisma";
 import type { ReferenceParamKey, ReferenceRegion } from "../../shared/schema";
 import { INDICATION_CATALOG } from "./indications";
-import { PROMPT_LIBRARY_VERSION, getParamPromptSpec } from "./paramPromptLibrary";
+import {
+  PROMPT_LIBRARY_VERSION,
+  getParamPromptSpec,
+} from "./paramPromptLibrary";
 import type { CompanyAnalysisDraft } from "../providers/types";
 
 export type GapPlanItem = {
@@ -15,7 +18,9 @@ export type GapPlanItem = {
 };
 
 const inferIndicationKey = (name: string): string | null => {
-  const found = INDICATION_CATALOG.find((item) => item.name.toLowerCase() === name.toLowerCase());
+  const found = INDICATION_CATALOG.find(
+    (item) => item.name.toLowerCase() === name.toLowerCase(),
+  );
   return found?.id ?? null;
 };
 
@@ -27,7 +32,7 @@ const hasApprovedParam = async (args: {
   indicationKey?: string;
 }) => {
   const regions = [args.region, "GLOBAL" as const].filter(
-    (region, idx, arr) => arr.indexOf(region) === idx
+    (region, idx, arr) => arr.indexOf(region) === idx,
   );
 
   for (const region of regions) {
@@ -39,9 +44,9 @@ const hasApprovedParam = async (args: {
         region,
         indicationKey: args.indicationKey ?? undefined,
         status: "approved",
-        effectiveDate: { lte: new Date() }
+        effectiveDate: { lte: new Date() },
       },
-      select: { id: true }
+      select: { id: true },
     });
     if (found) return true;
   }
@@ -50,7 +55,11 @@ const hasApprovedParam = async (args: {
 };
 
 const requiredKeysForIndication = (phase: string): ReferenceParamKey[] => {
-  const base: ReferenceParamKey[] = ["target_patients", "price_per_patient", "peak_market_share"];
+  const base: ReferenceParamKey[] = [
+    "target_patients",
+    "price_per_patient",
+    "peak_market_share",
+  ];
   if (phase === "Marketed") return base;
   return [
     ...base,
@@ -65,7 +74,7 @@ const requiredKeysForIndication = (phase: string): ReferenceParamKey[] => {
     "duration_p1",
     "duration_p2",
     "duration_p3",
-    "duration_nda"
+    "duration_nda",
   ];
 };
 
@@ -82,7 +91,7 @@ export const buildGapPlanFromDraft = async (args: {
       tenantId: args.tenantId,
       paramKey,
       region: args.region,
-      scopeLevel: "baseline"
+      scopeLevel: "baseline",
     });
     if (exists) continue;
 
@@ -92,7 +101,7 @@ export const buildGapPlanFromDraft = async (args: {
       scopeLevel: "baseline",
       paramKey,
       suggestedQueries: spec.buildSearchQueries({ region: args.region }),
-      promptLibraryVersion: PROMPT_LIBRARY_VERSION
+      promptLibraryVersion: PROMPT_LIBRARY_VERSION,
     });
   }
 
@@ -108,7 +117,8 @@ export const buildGapPlanFromDraft = async (args: {
           paramKey,
           region: args.region,
           scopeLevel: spec.scopeHint,
-          indicationKey: spec.scopeHint === "domain" ? indicationKey : undefined
+          indicationKey:
+            spec.scopeHint === "domain" ? indicationKey : undefined,
         });
         if (exists) continue;
 
@@ -121,9 +131,9 @@ export const buildGapPlanFromDraft = async (args: {
           suggestedQueries: spec.buildSearchQueries({
             companyName: args.draft.company_name,
             indicationName: indication.name,
-            region: args.region
+            region: args.region,
           }),
-          promptLibraryVersion: PROMPT_LIBRARY_VERSION
+          promptLibraryVersion: PROMPT_LIBRARY_VERSION,
         });
       }
     }
@@ -132,7 +142,6 @@ export const buildGapPlanFromDraft = async (args: {
   return {
     prompt_library_version: PROMPT_LIBRARY_VERSION,
     gap_count: plan.length,
-    gaps: plan
+    gaps: plan,
   };
 };
-

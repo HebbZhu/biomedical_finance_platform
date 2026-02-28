@@ -15,13 +15,17 @@ export const enqueueAnalysis = (taskId: string) => {
   void processQueue();
 };
 
-const updateProgress = async (taskId: string, progress: number, currentStep: string) => {
+const updateProgress = async (
+  taskId: string,
+  progress: number,
+  currentStep: string,
+) => {
   await prisma.analysisTask.update({
     where: { id: taskId },
     data: {
       progress,
-      currentStep
-    }
+      currentStep,
+    },
   });
 };
 
@@ -35,7 +39,7 @@ const processQueue = async () => {
       if (!job) continue;
 
       const task = await prisma.analysisTask.findUnique({
-        where: { id: job.taskId }
+        where: { id: job.taskId },
       });
       if (!task || task.status !== "queued") continue;
 
@@ -46,23 +50,26 @@ const processQueue = async () => {
           progress: 10,
           currentStep: "starting",
           startedAt: new Date(),
-          errorMessage: null
-        }
+          errorMessage: null,
+        },
       });
 
       try {
         const payload = (task.result as any) ?? {};
-        const taskType = String(payload?.task_type ?? "company_analysis").trim();
+        const taskType = String(
+          payload?.task_type ?? "company_analysis",
+        ).trim();
         const companyName = String(payload?.company_name ?? "").trim();
         if (!companyName) {
           throw new Error("Missing company_name in analysis task payload");
         }
 
-        const regionRaw = String(payload?.region ?? "US").trim().toUpperCase();
-        const region = (regionRaw === "GLOBAL" || regionRaw === "CN" ? regionRaw : "US") as
-          | "GLOBAL"
-          | "US"
-          | "CN";
+        const regionRaw = String(payload?.region ?? "US")
+          .trim()
+          .toUpperCase();
+        const region = (
+          regionRaw === "GLOBAL" || regionRaw === "CN" ? regionRaw : "US"
+        ) as "GLOBAL" | "US" | "CN";
 
         const runner = async () => {
           if (taskType === "gap_fill") {
@@ -73,7 +80,8 @@ const processQueue = async () => {
               companyName,
               region,
               gaps,
-              onProgress: (progress, step) => updateProgress(task.id, progress, step)
+              onProgress: (progress, step) =>
+                updateProgress(task.id, progress, step),
             });
           }
 
@@ -82,12 +90,16 @@ const processQueue = async () => {
             tenantId: task.tenantId,
             companyName,
             region,
-            onProgress: (progress, step) => updateProgress(task.id, progress, step)
+            onProgress: (progress, step) =>
+              updateProgress(task.id, progress, step),
           });
         };
 
         const result = await runner();
-        const storedResult = taskType === "gap_fill" ? ({ ...payload, ...result } as any) : (result as any);
+        const storedResult =
+          taskType === "gap_fill"
+            ? ({ ...payload, ...result } as any)
+            : (result as any);
 
         await prisma.analysisTask.update({
           where: { id: task.id },
@@ -96,12 +108,15 @@ const processQueue = async () => {
             progress: 100,
             currentStep: "done",
             completedAt: new Date(),
-            result: storedResult
-          }
+            result: storedResult,
+          },
         });
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        log("error", "analysis_job_failed", { taskId: task.id, error: message });
+        log("error", "analysis_job_failed", {
+          taskId: task.id,
+          error: message,
+        });
         await prisma.analysisTask.update({
           where: { id: task.id },
           data: {
@@ -109,8 +124,8 @@ const processQueue = async () => {
             progress: 100,
             currentStep: "failed",
             completedAt: new Date(),
-            errorMessage: message
-          }
+            errorMessage: message,
+          },
         });
       }
     }
@@ -126,14 +141,14 @@ export const bootstrapQueuedAnalysis = async () => {
       status: "queued",
       progress: 0,
       currentStep: "queued",
-      startedAt: null
-    }
+      startedAt: null,
+    },
   });
 
   const queued = await prisma.analysisTask.findMany({
     where: { status: "queued" },
     orderBy: { createdAt: "asc" },
-    select: { id: true }
+    select: { id: true },
   });
 
   for (const task of queued) {

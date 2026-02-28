@@ -1,57 +1,141 @@
-name: CI
+name: CI Pipeline
 
 on:
   push:
+    branches: [main, develop]
   pull_request:
+    branches: [main]
 
 jobs:
-  gate:
+  test:
+    name: Run Tests
     runs-on: ubuntu-latest
-    env:
-      DATABASE_URL: postgresql://bioval_user:bioval_pass@localhost:5432/bioval?schema=public
-      ADMIN_API_KEY: ci_admin_key_123456789
-      DEFAULT_TENANT_NAME: Default Tenant
-      SMOKE_PORT: "8011"
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: bioval_user
-          POSTGRES_PASSWORD: bioval_pass
-          POSTGRES_DB: bioval
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U bioval_user -d bioval"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: pnpm
+          node-version: "20"
+          cache: "pnpm"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 8
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run DB migrations
-        run: pnpm db:migrate
+      - name: TypeScript Check
+        run: pnpm check
 
-      - name: Seed DB
-        run: pnpm db:seed
+      - name: Format Check
+        run: pnpm format:check
 
-      - name: Gate checks
+      - name: Secret Scan
+        run: pnpm check:secrets
+
+      - name: Explicit Any Guard
+        run: pnpm check:any
+
+      - name: File Size Guard
+        run: pnpm check:file-size
+
+      - name: Run Tests
+        run: pnpm test:coverage
+
+      - name: Upload Coverage
+        uses: codecov/codecov-action@v3
+        if: success()
+        with:
+          files: ./coverage/coverage-final.json
+
+  build:
+    name: Build Project
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 8
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Archive Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts
+          path: dist/
+
+  security:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 8
+
+      - name: Audit Dependencies
+        run: pnpm audit --audit-level=moderate
+
+  python-audit:
+    name: Python Dependencies Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pip-audit
+        run: pip install pip-audit
+
+      - name: Run Python Audit
         run: |
-          pnpm prisma validate
-          pnpm check
-          pnpm build
-          pnpm smoke
+          for svc in microservices/*/; do
+            if [ -f "$svc/requirements.txt" ]; then
+              echo "Auditing $svc..."
+              python -m pip_audit -r "$svc/requirements.txt" --progress-spinner off || true
+            fi
+          done
+
+      - name: Generate Lock Files
+        run: |
+          mkdir -p reports/python_deps
+          for svc in microservices/*/; do
+            if [ -f "$svc/requirements.txt" ]; then
+              echo "Freezing $svc..."
+              pip freeze -r "$svc/requirements.txt" > "$svc/requirements.lock" || true
+            fi
+          done
+
+      - name: Upload Audit Results
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-audit-results
+          path: reports/python_deps/

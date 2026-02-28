@@ -1,0 +1,251 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: biomedical-platform-db
+    environment:
+      POSTGRES_USER: bioplatform_user
+      POSTGRES_PASSWORD: bioplatform_pass_secure_2026
+      POSTGRES_DB: bioplatform
+    ports:
+      - "55432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bioplatform_user -d bioplatform"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bioplatform-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: biomedical-platform-redis
+    ports:
+      - "56379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bioplatform-network
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: biomedical-platform-rabbitmq
+    ports:
+      - "55672:5672"
+      - "55673:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: bioplatform
+      RABBITMQ_DEFAULT_PASS: bioplatform_pass_secure_2026
+      RABBITMQ_DEFAULT_VHOST: bioplatform_vhost
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bioplatform-network
+
+  elasticsearch:
+    image: elasticsearch:8.11.0
+    container_name: biomedical-platform-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "59200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test:
+        ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - bioplatform-network
+
+  logstash:
+    image: logstash:8.11.0
+    container_name: biomedical-platform-logstash
+    ports:
+      - "55044:5044"
+      - "59600:9600"
+    volumes:
+      - ./logstash/pipeline:/usr/share/logstash/pipeline
+      - ./logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - bioplatform-network
+
+  kibana:
+    image: kibana:8.11.0
+    container_name: biomedical-platform-kibana
+    ports:
+      - "55601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5601/api/status || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - bioplatform-network
+
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    container_name: biomedical-platform-prometheus
+    ports:
+      - "59090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.console.libraries=/usr/share/prometheus/console_libraries"
+      - "--web.console.templates=/usr/share/prometheus/consoles"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget --no-verbose --tries=1 --spider http://localhost:9090/-/healthy || exit 1",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - bioplatform-network
+
+  grafana:
+    image: grafana/grafana:10.2.0
+    container_name: biomedical-platform-grafana
+    ports:
+      - "53001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget --no-verbose --tries=1 --spider http://localhost:3000/api/health || exit 1",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - bioplatform-network
+
+  # microservice-wechat:
+  #   build:
+  #     context: ../microservices/wechat-crawler
+  #     dockerfile: Dockerfile
+  #   container_name: biomedical-platform-microservice-wechat
+  #   ports:
+  #     - "8001:8000"
+  #   environment:
+  #     - LOG_LEVEL=INFO
+  #     - DATABASE_URL=postgresql://bioplatform_user:bioplatform_pass_secure_2026@db:5432/bioplatform?schema=public
+  #     - REDIS_URL=redis://redis:6379/0
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+  #   volumes:
+  #     - ../microservices/wechat-crawler:/app
+  #     - wechat_crawler_data:/app/data
+  #   networks:
+  #     - bioplatform-network
+
+  # microservice-company:
+  #   build:
+  #     context: ../microservices/company-analysis
+  #     dockerfile: Dockerfile
+  #   container_name: biomedical-platform-microservice-company
+  #   ports:
+  #     - "8002:8000"
+  #   environment:
+  #     - LOG_LEVEL=INFO
+  #     - DATABASE_URL=postgresql://bioplatform_user:bioplatform_pass_secure_2026@db:5432/bioplatform?schema=public
+  #     - REDIS_URL=redis://redis:6379/1
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+  #   volumes:
+  #     - ../microservices/company-analysis:/app
+  #     - company_analysis_data:/app/data
+  #   networks:
+  #     - bioplatform-network
+
+  # microservice-agent:
+  #   build:
+  #     context: ../microservices/biotech-agent
+  #     dockerfile: Dockerfile
+  #   container_name: biomedical-platform-microservice-agent
+  #   ports:
+  #     - "8003:8000"
+  #   environment:
+  #     - LOG_LEVEL=INFO
+  #     - DATABASE_URL=postgresql://bioplatform_user:bioplatform_pass_secure_2026@db:5432/bioplatform?schema=public
+  #     - REDIS_URL=redis://redis:6379/2
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+  #   volumes:
+  #     - ../microservices/biotech-agent:/app
+  #     - agent_data:/app/data
+  #   networks:
+  #     - bioplatform-network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  rabbitmq_data:
+    driver: local
+  elasticsearch_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+  wechat_crawler_data:
+    driver: local
+  company_analysis_data:
+    driver: local
+  agent_data:
+    driver: local
+
+networks:
+  bioplatform-network:
+    driver: bridge

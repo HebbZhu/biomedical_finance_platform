@@ -3,12 +3,19 @@ import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
-const norm = (value: unknown) => String(value ?? "").trim().toLowerCase();
+const norm = (value: unknown) =>
+  String(value ?? "")
+    .trim()
+    .toLowerCase();
 
 export default function DataLineagePanel({ report }: { report: any }) {
   const lineage = report?.data_lineage;
   if (!lineage) {
-    return <div className="text-xs text-muted-foreground">No structured data lineage recorded.</div>;
+    return (
+      <div className="text-xs text-muted-foreground">
+        No structured data lineage recorded.
+      </div>
+    );
   }
 
   const retrieval = lineage?.retrieval ?? {};
@@ -58,9 +65,15 @@ export default function DataLineagePanel({ report }: { report: any }) {
       pipelines: Array.from(pipelines).sort(),
       indications: Array.from(indications).sort(),
       providers: Array.from(providers).sort(),
-      paramKeys: Array.from(paramKeys).sort()
+      paramKeys: Array.from(paramKeys).sort(),
     };
-  }, [retrieval.queries, evidence.materials, extraction.runs, arbitration.entries, reviewQueue.pending_params]);
+  }, [
+    retrieval.queries,
+    evidence.materials,
+    extraction.runs,
+    arbitration.entries,
+    reviewQueue.pending_params,
+  ]);
 
   const matches = (args: {
     pipeline?: unknown;
@@ -68,51 +81,63 @@ export default function DataLineagePanel({ report }: { report: any }) {
     provider?: unknown;
     paramKey?: unknown;
   }) => {
-    if (pipelineFilter && norm(args.pipeline) !== norm(pipelineFilter)) return false;
-    if (indicationFilter && norm(args.indication) !== norm(indicationFilter)) return false;
-    if (providerFilter && norm(args.provider) !== norm(providerFilter)) return false;
-    if (paramKeyFilter && norm(args.paramKey) !== norm(paramKeyFilter)) return false;
+    if (pipelineFilter && norm(args.pipeline) !== norm(pipelineFilter))
+      return false;
+    if (indicationFilter && norm(args.indication) !== norm(indicationFilter))
+      return false;
+    if (providerFilter && norm(args.provider) !== norm(providerFilter))
+      return false;
+    if (paramKeyFilter && norm(args.paramKey) !== norm(paramKeyFilter))
+      return false;
     return true;
   };
 
   const filteredRetrieval = (retrieval.queries || []).filter((q: any) =>
-    matches({ pipeline: q.pipeline, indication: q.indication })
+    matches({ pipeline: q.pipeline, indication: q.indication }),
   );
   const filteredEvidence = (evidence.materials || []).filter((m: any) =>
-    matches({ pipeline: m.pipeline, indication: m.indication, provider: m.provider })
+    matches({
+      pipeline: m.pipeline,
+      indication: m.indication,
+      provider: m.provider,
+    }),
   );
   const filteredExtraction = (extraction.runs || []).filter((run: any) =>
-    matches({ provider: run.provider })
+    matches({ provider: run.provider }),
   );
   const filteredArbitration = (arbitration.entries || []).filter((entry: any) =>
     matches({
       pipeline: entry.pipeline,
       indication: entry.indication,
       provider: entry?.chosen?.provider,
-      paramKey: entry.paramKey
-    })
+      paramKey: entry.paramKey,
+    }),
   );
   const filteredPending = (reviewQueue.pending_params || []).filter((p: any) =>
     matches({
       pipeline: p.pipeline,
       indication: p.indication,
-      paramKey: p.paramKey
-    })
+      paramKey: p.paramKey,
+    }),
   );
   const filteredSnapshots = (snapshots.manifest || []).filter((s: any) =>
     matches({
       pipeline: s.pipeline,
       indication: s.indication,
-      provider: s.provider
-    })
+      provider: s.provider,
+    }),
   );
 
   return (
     <div className="space-y-2">
       <div className="font-semibold">Data Lineage</div>
       <div className="rounded border bg-muted/20 p-2 text-xs">
-        <div>version={lineage.version} generated_at={lineage.generated_at}</div>
-        <div>task_id={lineage.task_id} company={lineage.company_name}</div>
+        <div>
+          version={lineage.version} generated_at={lineage.generated_at}
+        </div>
+        <div>
+          task_id={lineage.task_id} company={lineage.company_name}
+        </div>
       </div>
 
       <div className="rounded border bg-muted/20 p-2">
@@ -189,7 +214,8 @@ export default function DataLineagePanel({ report }: { report: any }) {
 
       <details className="rounded border bg-muted/20 p-2">
         <summary className="cursor-pointer text-sm font-medium">
-          Evidence ({filteredEvidence.length}/{evidence.source_material_count ?? 0})
+          Evidence ({filteredEvidence.length}/
+          {evidence.source_material_count ?? 0})
         </summary>
         <div className="mt-2 space-y-1 text-xs">
           {filteredEvidence.slice(0, 40).map((m: any) => (
@@ -220,11 +246,16 @@ export default function DataLineagePanel({ report }: { report: any }) {
                 <div className="font-medium">{run.provider}</div>
                 <div className="flex items-center gap-2">
                   {run.selected ? <Badge>selected</Badge> : null}
-                  <Badge variant="secondary">{run.parse_status || "parsed"}</Badge>
+                  <Badge variant="secondary">
+                    {run.parse_status || "parsed"}
+                  </Badge>
                 </div>
               </div>
               <div className="text-muted-foreground">
-                confidence={typeof run.confidence === "number" ? run.confidence.toFixed(2) : "-"}
+                confidence=
+                {typeof run.confidence === "number"
+                  ? run.confidence.toFixed(2)
+                  : "-"}
               </div>
             </div>
           ))}
@@ -250,7 +281,10 @@ export default function DataLineagePanel({ report }: { report: any }) {
               {taskId ? (
                 <a
                   className="text-primary underline underline-offset-4"
-                  href={api.analysisSnapshotDownloadUrl(taskId, item.snapshot_id)}
+                  href={api.analysisSnapshotDownloadUrl(
+                    taskId,
+                    item.snapshot_id,
+                  )}
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -264,11 +298,15 @@ export default function DataLineagePanel({ report }: { report: any }) {
 
       <details className="rounded border bg-muted/20 p-2">
         <summary className="cursor-pointer text-sm font-medium">
-          Arbitration (filtered={filteredArbitration.length}, high={arbitration.high_conflict_count ?? 0})
+          Arbitration (filtered={filteredArbitration.length}, high=
+          {arbitration.high_conflict_count ?? 0})
         </summary>
         <div className="mt-2 space-y-1 text-xs">
           {filteredArbitration.slice(0, 40).map((entry: any, idx: number) => (
-            <div key={`${entry.pipeline}-${entry.indication}-${entry.paramKey}-${idx}`} className="rounded border p-2">
+            <div
+              key={`${entry.pipeline}-${entry.indication}-${entry.paramKey}-${idx}`}
+              className="rounded border p-2"
+            >
               <div className="font-medium">
                 {entry.pipeline} / {entry.indication} / {entry.paramKey}
               </div>
@@ -282,14 +320,16 @@ export default function DataLineagePanel({ report }: { report: any }) {
 
       <details className="rounded border bg-muted/20 p-2">
         <summary className="cursor-pointer text-sm font-medium">
-          Pending Review ({filteredPending.length}/{reviewQueue.pending_param_count ?? 0})
+          Pending Review ({filteredPending.length}/
+          {reviewQueue.pending_param_count ?? 0})
         </summary>
         <div className="mt-2 space-y-1 text-xs">
           {filteredPending.slice(0, 50).map((p: any) => (
             <div key={p.id} className="rounded border p-2">
               <div className="font-medium">{p.paramKey}</div>
               <div className="text-muted-foreground">
-                {p.pipeline} / {p.indication} value={p.value} conf={p.confidence}
+                {p.pipeline} / {p.indication} value={p.value} conf=
+                {p.confidence}
               </div>
             </div>
           ))}
@@ -298,4 +338,3 @@ export default function DataLineagePanel({ report }: { report: any }) {
     </div>
   );
 }
-

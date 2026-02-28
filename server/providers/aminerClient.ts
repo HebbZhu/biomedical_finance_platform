@@ -50,14 +50,14 @@ export const aminerPaperQaSearch = async (args: {
     {
       user_id: AMINER_USER_ID,
       exp: expSec,
-      timestamp: nowSec
+      timestamp: nowSec,
     },
-    AMINER_API_KEY
+    AMINER_API_KEY,
   );
 
   const body: any = {
     size: Math.max(1, Math.min(100, args.size)),
-    offset: args.offset ?? 0
+    offset: args.offset ?? 0,
   };
 
   if (args.useTopic) {
@@ -72,9 +72,9 @@ export const aminerPaperQaSearch = async (args: {
     method: "POST",
     headers: {
       Authorization: token,
-      "Content-Type": "application/json;charset=utf-8"
+      "Content-Type": "application/json;charset=utf-8",
     },
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
   });
 
   if (!response.ok) {
@@ -84,4 +84,3 @@ export const aminerPaperQaSearch = async (args: {
 
   return (await response.json()) as AMinerPaperQaSearchResponse;
 };
-

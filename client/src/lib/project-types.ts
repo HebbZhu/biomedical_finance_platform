@@ -1,7 +1,7 @@
 // Project Data Architecture
 // Defines the structure for the "Dynamic Monitoring Terminal"
 
-import { EnterpriseSchema, ValuationResponse } from './api';
+import { EnterpriseSchema, ValuationResponse } from "./api";
 
 // 1. Base Layer: Metadata
 export interface ProjectMetadata {
@@ -19,12 +19,12 @@ export interface ProjectMetadata {
 export interface ProjectStaticModel {
   // Core valuation inputs
   enterprise_params: EnterpriseSchema;
-  
+
   // Extended static attributes (e.g., epidemiology, scientific data)
   // These are less likely to change frequently
   epidemiology?: Record<string, any>;
   scientific_data?: Record<string, any>;
-  
+
   // Versioning for the model
   version: string;
   last_calibrated: string;
@@ -38,10 +38,10 @@ export interface ProjectMarketData {
   market_cap?: number;
   change_percent?: number;
   last_updated?: string;
-  
+
   // Comparison metrics (Model vs Market)
   valuation_gap?: number; // (Model Value - Market Cap) / Market Cap
-  status?: 'undervalued' | 'overvalued' | 'fair';
+  status?: "undervalued" | "overvalued" | "fair";
 }
 
 // 4. Result Layer: The output of the valuation model
@@ -56,7 +56,7 @@ export interface Project {
   static_data: ProjectStaticModel;
   market_data?: ProjectMarketData;
   latest_valuation?: ProjectValuationResult;
-  
+
   // History of valuations
   valuation_history?: Array<{
     id: string;
@@ -78,10 +78,10 @@ export const createEmptyProject = (name: string, code?: string): Project => ({
     enterprise_params: {
       company_name: name,
       financials: { cash_equivalents: 0, total_debt: 0, shares_outstanding: 0 },
-      platform: { value: 0, description: '' },
-      pipelines: []
+      platform: { value: 0, description: "" },
+      pipelines: [],
     },
-    version: '1.0.0',
+    version: "1.0.0",
     last_calibrated: new Date().toISOString(),
-  }
+  },
 });

@@ -8,7 +8,7 @@ import {
   OPENAI_MODEL,
   QWEN_API_KEY,
   QWEN_BASE_URL,
-  QWEN_MODEL
+  QWEN_MODEL,
 } from "../config";
 
 import type { SourceMaterial } from "./types";
@@ -96,7 +96,11 @@ const parseJsonObject = (raw: string) => {
 class RuleBasedParamModelProvider implements ParamModelProvider {
   name = "rule_based";
 
-  async extract(args: { prompt: string; expectedUnit: string; materials: SourceMaterial[] }) {
+  async extract(args: {
+    prompt: string;
+    expectedUnit: string;
+    materials: SourceMaterial[];
+  }) {
     const reasoning =
       args.materials.length > 0
         ? "Insufficient structured evidence for numeric extraction; return 0."
@@ -107,7 +111,7 @@ class RuleBasedParamModelProvider implements ParamModelProvider {
       confidence: 0.25,
       valueNumber: 0,
       unit: args.expectedUnit,
-      reasoning
+      reasoning,
     } satisfies ParamExtraction;
   }
 }
@@ -145,31 +149,39 @@ class OpenAICompatibleParamModelProvider implements ParamModelProvider {
     this.includeSystemPrompt = args.includeSystemPrompt ?? true;
   }
 
-  async extract(args: { prompt: string; expectedUnit: string; materials: SourceMaterial[] }) {
-    const systemPrompt = "You extract a single numeric parameter. Return strict JSON only.";
+  async extract(args: {
+    prompt: string;
+    expectedUnit: string;
+    materials: SourceMaterial[];
+  }) {
+    const systemPrompt =
+      "You extract a single numeric parameter. Return strict JSON only.";
 
     const userPayload = {
       prompt: args.prompt,
       expected_unit: args.expectedUnit,
-      sources: args.materials
-        .slice(0, this.maxSourceItems)
-        .map((material) => ({
+      sources: args.materials.slice(0, this.maxSourceItems).map((material) => ({
         title: material.title,
         source: material.sourceRef,
-        content: truncate(material.content, this.maxSourceChars)
-      }))
+        content: truncate(material.content, this.maxSourceChars),
+      })),
     };
 
     const messages = this.includeSystemPrompt
       ? [
           { role: "system", content: systemPrompt },
-          { role: "user", content: JSON.stringify(userPayload) }
+          { role: "user", content: JSON.stringify(userPayload) },
         ]
-      : [{ role: "user", content: `${systemPrompt}\n\n${JSON.stringify(userPayload)}` }];
+      : [
+          {
+            role: "user",
+            content: `${systemPrompt}\n\n${JSON.stringify(userPayload)}`,
+          },
+        ];
 
     const requestBody: any = {
       model: this.model,
-      messages
+      messages,
     };
     if (typeof this.temperature === "number") {
       requestBody.temperature = this.temperature;
@@ -183,13 +195,15 @@ class OpenAICompatibleParamModelProvider implements ParamModelProvider {
         method: "POST",
         headers: {
           Authorization: `Bearer ${this.apiKey}`,
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
-        body: JSON.stringify(body)
+        body: JSON.stringify(body),
       });
       if (!response.ok) {
         const text = await response.text();
-        const err = new Error(`${this.name} request failed: ${response.status} ${text}`) as Error & {
+        const err = new Error(
+          `${this.name} request failed: ${response.status} ${text}`,
+        ) as Error & {
           status?: number;
         };
         err.status = response.status;
@@ -213,17 +227,22 @@ class OpenAICompatibleParamModelProvider implements ParamModelProvider {
         sources: args.materials.slice(0, 2).map((material) => ({
           title: material.title,
           source: material.sourceRef,
-          content: truncate(material.content, 600)
-        }))
+          content: truncate(material.content, 600),
+        })),
       };
       payload = await sendRequest({
         model: this.model,
         messages: this.includeSystemPrompt
           ? [
               { role: "system", content: systemPrompt },
-              { role: "user", content: JSON.stringify(compactPayload) }
+              { role: "user", content: JSON.stringify(compactPayload) },
             ]
-          : [{ role: "user", content: `${systemPrompt}\n\n${JSON.stringify(compactPayload)}` }]
+          : [
+              {
+                role: "user",
+                content: `${systemPrompt}\n\n${JSON.stringify(compactPayload)}`,
+              },
+            ],
       });
     }
 
@@ -243,22 +262,26 @@ class OpenAICompatibleParamModelProvider implements ParamModelProvider {
       ? {
           sourceRef: String(parsed.evidence.sourceRef ?? ""),
           title: String(parsed.evidence.title ?? ""),
-          quote: String(parsed.evidence.quote ?? "")
+          quote: String(parsed.evidence.quote ?? ""),
         }
       : undefined;
 
     return {
       provider: this.name,
       valueNumber: Number.isFinite(valueNumber) ? valueNumber : 0,
-      confidence: Number.isFinite(confidence) ? Math.max(0, Math.min(1, confidence)) : 0,
+      confidence: Number.isFinite(confidence)
+        ? Math.max(0, Math.min(1, confidence))
+        : 0,
       unit,
       evidence,
-      reasoning
+      reasoning,
     } satisfies ParamExtraction;
   }
 }
 
-export const getParamModelProviders = (providerNames: string[]): ParamModelProvider[] => {
+export const getParamModelProviders = (
+  providerNames: string[],
+): ParamModelProvider[] => {
   const providers: ParamModelProvider[] = [];
 
   for (const name of providerNames) {
@@ -272,8 +295,8 @@ export const getParamModelProviders = (providerNames: string[]): ParamModelProvi
           supportsJsonMode: true,
           temperature: 0.1,
           maxSourceItems: 8,
-          maxSourceChars: 1800
-        })
+          maxSourceChars: 1800,
+        }),
       );
       continue;
     }
@@ -287,8 +310,8 @@ export const getParamModelProviders = (providerNames: string[]): ParamModelProvi
           supportsJsonMode: false,
           maxSourceItems: 5,
           maxSourceChars: 1200,
-          includeSystemPrompt: false
-        })
+          includeSystemPrompt: false,
+        }),
       );
       continue;
     }
@@ -302,8 +325,8 @@ export const getParamModelProviders = (providerNames: string[]): ParamModelProvi
           supportsJsonMode: false,
           maxSourceItems: 3,
           maxSourceChars: 700,
-          includeSystemPrompt: false
-        })
+          includeSystemPrompt: false,
+        }),
       );
       continue;
     }
@@ -317,8 +340,8 @@ export const getParamModelProviders = (providerNames: string[]): ParamModelProvi
           supportsJsonMode: true,
           temperature: 0.1,
           maxSourceItems: 8,
-          maxSourceChars: 1800
-        })
+          maxSourceChars: 1800,
+        }),
       );
       continue;
     }

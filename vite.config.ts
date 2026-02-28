@@ -150,7 +150,13 @@ function vitePluginManusDebugCollector(): Plugin {
   };
 }
 
-const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector()];
+const plugins = [
+  react(),
+  tailwindcss(),
+  jsxLocPlugin(),
+  vitePluginManusRuntime(),
+  vitePluginManusDebugCollector(),
+];
 
 export default defineConfig(({ mode }) => {
   // Keep Vite proxy in sync with backend PORT from root `.env` (default 8000).
@@ -171,6 +177,50 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: path.resolve(import.meta.dirname, "dist/public"),
       emptyOutDir: true,
+      chunkSizeWarningLimit: 800,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes("node_modules")) {
+              if (
+                id.includes("react-dom") ||
+                id.includes("react-dom/client") ||
+                id.includes("scheduler")
+              ) {
+                return "vendor-react-dom";
+              }
+              if (
+                id.includes("react/") &&
+                !id.includes("react-dom")
+              ) {
+                return "vendor-react-core";
+              }
+              if (id.includes("react-router")) {
+                return "vendor-router";
+              }
+              if (id.includes("@radix-ui") || id.includes("ant-design/icons")) {
+                return "vendor-ui";
+              }
+              if (
+                id.includes("recharts") ||
+                id.includes("@ant-design/charts") ||
+                id.includes("chart.js")
+              ) {
+                return "vendor-charts";
+              }
+              if (
+                id.includes("lodash") ||
+                id.includes("date-fns")
+              ) {
+                return "vendor-date";
+              }
+              if (id.includes("zod")) {
+                return "vendor-validation";
+              }
+            }
+          },
+        },
+      },
     },
     server: {
       port: 3000,

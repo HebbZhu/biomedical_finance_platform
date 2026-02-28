@@ -1,7 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { Input } from '@/components/ui/input';
+import React, { useState, useEffect } from "react";
+import { Input } from "@/components/ui/input";
 
-interface NumberInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> {
+interface NumberInputProps
+  extends Omit<
+    React.InputHTMLAttributes<HTMLInputElement>,
+    "onChange" | "value"
+  > {
   value: number;
   onChange: (value: number) => void;
   allowNegative?: boolean;
@@ -23,7 +27,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
     // 只有当 value 与当前解析后的 inputValue 不一致时才更新，避免输入过程中的光标跳动
     const parsedInput = parseFloat(inputValue);
     if (parsedInput !== value && !(Number.isNaN(parsedInput) && value === 0)) {
-       setInputValue(value.toString());
+      setInputValue(value.toString());
     }
   }, [value]);
 
@@ -32,7 +36,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
     setInputValue(newValue);
 
     // 尝试解析数字
-    if (newValue === '' || newValue === '-') {
+    if (newValue === "" || newValue === "-") {
       onChange(0); // 空值或负号暂存为 0
       return;
     }
@@ -47,7 +51,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
     // 失去焦点时，格式化显示
     const parsed = parseFloat(inputValue);
     if (isNaN(parsed)) {
-      setInputValue('0');
+      setInputValue("0");
       onChange(0);
     } else {
       // 可以在这里做格式化，比如保留小数位，但为了用户体验通常保持原样或简单规范化

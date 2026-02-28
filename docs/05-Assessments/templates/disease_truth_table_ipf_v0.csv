@@ -1,0 +1,9 @@
+disease_area,company_name,pipeline_name,asset_code,modality,target,line_of_therapy,region,parameter_key,value,unit,lower_bound,upper_bound,as_of_date,source_type,source_ref,evidence_span,evidence_tier,status,reviewer,notes
+IPF,恒瑞医药,示例管线B,HRY-IPF-001,小分子,TGF-beta,2L,CN,pos_p1,,prob,0,1,2026-02-24,official_disclosure,https://example.com,,tier1,draft,,
+IPF,恒瑞医药,示例管线B,HRY-IPF-001,小分子,TGF-beta,2L,CN,pos_p2,,prob,0,1,2026-02-24,official_disclosure,https://example.com,,tier1,draft,,
+IPF,恒瑞医药,示例管线B,HRY-IPF-001,小分子,TGF-beta,2L,CN,pos_p3,,prob,0,1,2026-02-24,official_disclosure,https://example.com,,tier1,draft,,
+IPF,恒瑞医药,示例管线B,HRY-IPF-001,小分子,TGF-beta,2L,CN,pos_nda,,prob,0,1,2026-02-24,official_disclosure,https://example.com,,tier1,draft,,
+IPF,恒瑞医药,示例管线B,HRY-IPF-001,小分子,TGF-beta,2L,CN,peak_market_share,,percent,0,100,2026-02-24,industry_report,https://example.com,,tier2,draft,,
+IPF,恒瑞医药,示例管线B,HRY-IPF-001,小分子,TGF-beta,2L,CN,price_per_patient,,USD_per_year,0,,2026-02-24,official_disclosure,https://example.com,,tier1,draft,,
+IPF,恒瑞医药,示例管线B,HRY-IPF-001,小分子,TGF-beta,2L,CN,target_patients,,count,0,,2026-02-24,registry,https://example.com,,tier2,draft,,
+IPF,恒瑞医药,示例管线B,HRY-IPF-001,小分子,TGF-beta,2L,CN,discount_rate,,percent,0,100,2026-02-24,internal_policy,internal://valuation_policy,,tier3,draft,,

@@ -4,7 +4,7 @@ import {
   DEFAULT_DISCOUNT_RATE,
   DEFAULT_INDICATION_PARAMS,
   DEFAULT_LAUNCH_YEARS_AHEAD,
-  DEFAULT_PEAK_YEARS_AFTER_LAUNCH
+  DEFAULT_PEAK_YEARS_AFTER_LAUNCH,
 } from "../../shared/defaults";
 import { INDICATION_CATALOG } from "./indications";
 
@@ -21,15 +21,20 @@ export class ValuationValidationError extends Error {
   }
 }
 
-const normalizeIndicationParams = (params: Indication["params"], currentYear: number) => {
+const normalizeIndicationParams = (
+  params: Indication["params"],
+  currentYear: number,
+) => {
   const merged = { ...DEFAULT_INDICATION_PARAMS, ...params };
-  const launchYear = merged.launch_year ?? currentYear + DEFAULT_LAUNCH_YEARS_AHEAD;
-  const peakSalesYear = merged.peak_sales_year ?? launchYear + DEFAULT_PEAK_YEARS_AFTER_LAUNCH;
+  const launchYear =
+    merged.launch_year ?? currentYear + DEFAULT_LAUNCH_YEARS_AHEAD;
+  const peakSalesYear =
+    merged.peak_sales_year ?? launchYear + DEFAULT_PEAK_YEARS_AFTER_LAUNCH;
 
   return {
     ...merged,
     launch_year: launchYear,
-    peak_sales_year: peakSalesYear
+    peak_sales_year: peakSalesYear,
   };
 };
 
@@ -37,7 +42,7 @@ const calculateCashFlows = (
   indication: Indication,
   launchYear: number,
   peakSalesYear: number,
-  opts: { taxRate: number; opexRate: number }
+  opts: { taxRate: number; opexRate: number },
 ) => {
   const cashFlows = [] as Array<{
     year: number;
@@ -58,11 +63,12 @@ const calculateCashFlows = (
     p1: params.cost_p1 || 0,
     p2: params.cost_p2 || 0,
     p3: params.cost_p3 || 0,
-    nda: params.cost_nda || 0
+    nda: params.cost_nda || 0,
   };
 
   // UI/params store costs in USD_m. Convert to USD for cash flow math.
-  const totalRdCostUsd = (costs.p1 + costs.p2 + costs.p3 + costs.nda) * 1_000_000;
+  const totalRdCostUsd =
+    (costs.p1 + costs.p2 + costs.p3 + costs.nda) * 1_000_000;
 
   for (let year = currentYear; year <= endYear; year++) {
     let revenue = 0;
@@ -102,7 +108,7 @@ const calculateCashFlows = (
       year,
       revenue,
       cost: Number.isFinite(totalCost) ? totalCost : 0,
-      freeCashFlow: Number.isFinite(freeCashFlow) ? freeCashFlow : 0
+      freeCashFlow: Number.isFinite(freeCashFlow) ? freeCashFlow : 0,
     });
   }
 
@@ -112,7 +118,7 @@ const calculateCashFlows = (
 const calculateRNPV = (
   indication: Indication,
   cashFlows: Array<{ year: number; revenue: number; cost: number }>,
-  discountRate = DEFAULT_DISCOUNT_RATE
+  discountRate = DEFAULT_DISCOUNT_RATE,
 ) => {
   let rnpv = 0;
   const currentYear = new Date().getFullYear();
@@ -156,25 +162,39 @@ const inferIndicationKey = (name: string): string | null => {
   const normalized = normalizeName(name);
   if (!normalized) return null;
 
-  const exact = INDICATION_CATALOG.find((item) => normalizeName(item.name) === normalized);
+  const exact = INDICATION_CATALOG.find(
+    (item) => normalizeName(item.name) === normalized,
+  );
   if (exact) return exact.id;
 
   const partial = INDICATION_CATALOG.find(
-    (item) => normalized.includes(normalizeName(item.name)) || normalizeName(item.name).includes(normalized)
+    (item) =>
+      normalized.includes(normalizeName(item.name)) ||
+      normalizeName(item.name).includes(normalized),
   );
   return partial?.id ?? null;
 };
 
-type MarketArea = "oncology" | "cardiovascular" | "neurology" | "immunology" | "infectious_disease" | "rare_disease" | "other";
+type MarketArea =
+  | "oncology"
+  | "cardiovascular"
+  | "neurology"
+  | "immunology"
+  | "infectious_disease"
+  | "rare_disease"
+  | "other";
 
-const areaMarketPreset: Record<MarketArea, { target_patients: number; price_per_patient: number }> = {
+const areaMarketPreset: Record<
+  MarketArea,
+  { target_patients: number; price_per_patient: number }
+> = {
   oncology: { target_patients: 120000, price_per_patient: 60000 },
   cardiovascular: { target_patients: 350000, price_per_patient: 8000 },
   neurology: { target_patients: 180000, price_per_patient: 30000 },
   immunology: { target_patients: 160000, price_per_patient: 25000 },
   infectious_disease: { target_patients: 450000, price_per_patient: 3000 },
   rare_disease: { target_patients: 20000, price_per_patient: 150000 },
-  other: { target_patients: 100000, price_per_patient: 20000 }
+  other: { target_patients: 100000, price_per_patient: 20000 },
 };
 
 const inferMarketArea = (indicationName: string): MarketArea => {
@@ -249,9 +269,9 @@ const getLatestNumber = async (args: {
       indicationKey: args.indicationKey ?? undefined,
       projectId: args.projectId ?? undefined,
       status: "approved",
-      effectiveDate: { lte: new Date() }
+      effectiveDate: { lte: new Date() },
     },
-    orderBy: { effectiveDate: "desc" }
+    orderBy: { effectiveDate: "desc" },
   });
 };
 
@@ -263,7 +283,9 @@ const resolveNumber = async (args: {
   projectId?: string;
 }) => {
   // region-specific then GLOBAL fallback per scope
-  const regions = [args.region, "GLOBAL"].filter((r, idx, arr) => arr.indexOf(r) === idx);
+  const regions = [args.region, "GLOBAL"].filter(
+    (r, idx, arr) => arr.indexOf(r) === idx,
+  );
 
   for (const r of regions) {
     const project = args.projectId
@@ -273,7 +295,7 @@ const resolveNumber = async (args: {
           scopeLevel: "project",
           region: r,
           indicationKey: args.indicationKey,
-          projectId: args.projectId
+          projectId: args.projectId,
         })
       : null;
     if (project?.valueNumber != null) return project;
@@ -286,7 +308,7 @@ const resolveNumber = async (args: {
           paramKey: args.paramKey,
           scopeLevel: "domain",
           region: r,
-          indicationKey: args.indicationKey
+          indicationKey: args.indicationKey,
         })
       : null;
     if (domain?.valueNumber != null) return domain;
@@ -297,7 +319,7 @@ const resolveNumber = async (args: {
       tenantId: args.tenantId,
       paramKey: args.paramKey,
       scopeLevel: "baseline",
-      region: r
+      region: r,
     });
     if (baseline?.valueNumber != null) return baseline;
   }
@@ -313,7 +335,12 @@ export const runValuation = async (args: {
   const { tenantId, region, data } = args;
   const currentYear = new Date().getFullYear();
 
-  const unresolved: Array<{ pipeline: string; indication: string; paramKey: string; reason: string }> = [];
+  const unresolved: Array<{
+    pipeline: string;
+    indication: string;
+    paramKey: string;
+    reason: string;
+  }> = [];
   let presetCount = 0;
   const paramResolution: Array<{
     pipeline: string;
@@ -338,7 +365,7 @@ export const runValuation = async (args: {
 
   const getResolutionEntry = (pipeline: string, indication: string) => {
     let entry = paramResolution.find(
-      (p) => p.pipeline === pipeline && p.indication === indication
+      (p) => p.pipeline === pipeline && p.indication === indication,
     );
     if (!entry) {
       entry = { pipeline, indication, params: [] };
@@ -357,21 +384,31 @@ export const runValuation = async (args: {
     "Phase 2": 4,
     "Phase 3": 3,
     NDA: 1,
-    Marketed: 0
+    Marketed: 0,
   };
-  const phasePosPreset: Record<string, { pos_p1: number; pos_p2: number; pos_p3: number; pos_nda: number }> = {
+  const phasePosPreset: Record<
+    string,
+    { pos_p1: number; pos_p2: number; pos_p3: number; pos_nda: number }
+  > = {
     Preclinical: { pos_p1: 0.55, pos_p2: 0.35, pos_p3: 0.6, pos_nda: 0.9 },
     "Phase 1": { pos_p1: 0.6, pos_p2: 0.35, pos_p3: 0.6, pos_nda: 0.9 },
     "Phase 2": { pos_p1: 0.6, pos_p2: 0.4, pos_p3: 0.6, pos_nda: 0.9 },
     "Phase 3": { pos_p1: 0.6, pos_p2: 0.4, pos_p3: 0.65, pos_nda: 0.9 },
     NDA: { pos_p1: 0.6, pos_p2: 0.4, pos_p3: 0.65, pos_nda: 0.92 },
-    Marketed: { pos_p1: 1, pos_p2: 1, pos_p3: 1, pos_nda: 1 }
+    Marketed: { pos_p1: 1, pos_p2: 1, pos_p3: 1, pos_nda: 1 },
   };
   const rdCostPreset = { cost_p1: 8, cost_p2: 25, cost_p3: 80, cost_nda: 10 };
-  const durationPreset = { duration_p1: 18, duration_p2: 24, duration_p3: 30, duration_nda: 12 };
+  const durationPreset = {
+    duration_p1: 18,
+    duration_p2: 24,
+    duration_p3: 30,
+    duration_nda: 12,
+  };
   const rankPeakSharePreset = [45, 25, 15, 10, 5];
   const presetPeakShare = (rank: number) =>
-    rankPeakSharePreset[Math.max(0, Math.min(rankPeakSharePreset.length - 1, rank - 1))] ?? 3;
+    rankPeakSharePreset[
+      Math.max(0, Math.min(rankPeakSharePreset.length - 1, rank - 1))
+    ] ?? 3;
   const presetLaunchYear = (phase: string) =>
     currentYear + (phaseLaunchYearsAhead[phase] ?? DEFAULT_LAUNCH_YEARS_AHEAD);
 
@@ -387,11 +424,16 @@ export const runValuation = async (args: {
 
   const resolveGlobalAssumption = async (
     key: "discount_rate" | "tax_rate" | "opex_rate",
-    fallback: number
+    fallback: number,
   ) => {
     const override = overrides?.[key];
     if (typeof override === "number" && Number.isFinite(override)) {
-      globalAssumptions.push({ paramKey: key, value: override, source: "override", note: "User override" });
+      globalAssumptions.push({
+        paramKey: key,
+        value: override,
+        source: "override",
+        note: "User override",
+      });
       return override;
     }
 
@@ -403,7 +445,7 @@ export const runValuation = async (args: {
         source: "reference",
         region: resolved.region,
         version: resolved.version,
-        sourceRef: resolved.sourceRef
+        sourceRef: resolved.sourceRef,
       });
       return resolved.valueNumber;
     }
@@ -412,13 +454,16 @@ export const runValuation = async (args: {
       paramKey: key,
       value: fallback,
       source: "preset",
-      note: "System fallback"
+      note: "System fallback",
     });
     presetCount += 1;
     return fallback;
   };
 
-  const globalDiscountRate = await resolveGlobalAssumption("discount_rate", DEFAULT_DISCOUNT_RATE);
+  const globalDiscountRate = await resolveGlobalAssumption(
+    "discount_rate",
+    DEFAULT_DISCOUNT_RATE,
+  );
   const globalTaxRate = await resolveGlobalAssumption("tax_rate", 0.21);
   const globalOpexRate = await resolveGlobalAssumption("opex_rate", 0.2);
 
@@ -428,15 +473,29 @@ export const runValuation = async (args: {
 
   // Pass 1: Resolve from project input/reference; fallback to preset/missing with explicit trace.
   for (const pipeline of data.pipelines ?? []) {
-    for (let indicationIdx = 0; indicationIdx < (pipeline.indications ?? []).length; indicationIdx++) {
+    for (
+      let indicationIdx = 0;
+      indicationIdx < (pipeline.indications ?? []).length;
+      indicationIdx++
+    ) {
       const indication = pipeline.indications[indicationIdx];
       const indicationKey = inferIndicationKey(indication.name);
       const marketArea = inferMarketArea(indication.name);
       const marketPreset = areaMarketPreset[marketArea];
-      const phasePos = phasePosPreset[indication.phase] ?? phasePosPreset["Phase 1"];
-      const resolutionEntry = getResolutionEntry(pipeline.name, indication.name);
-      const recordResolution = (paramKey: string, value: number, source: any) => {
-        const exists = resolutionEntry.params.find((p) => p.paramKey === paramKey);
+      const phasePos =
+        phasePosPreset[indication.phase] ?? phasePosPreset["Phase 1"];
+      const resolutionEntry = getResolutionEntry(
+        pipeline.name,
+        indication.name,
+      );
+      const recordResolution = (
+        paramKey: string,
+        value: number,
+        source: any,
+      ) => {
+        const exists = resolutionEntry.params.find(
+          (p) => p.paramKey === paramKey,
+        );
         if (!exists) {
           resolutionEntry.params.push({ paramKey, value, source });
         }
@@ -444,7 +503,7 @@ export const runValuation = async (args: {
 
       const resolveAndRecord = async (
         key: keyof Indication["params"],
-        fallbackResolver?: () => { value: number; presetRule: string } | null
+        fallbackResolver?: () => { value: number; presetRule: string } | null,
       ) => {
         const current = indication.params[key] as unknown as number;
         const hasUserValue = Number.isFinite(current) && current > 0;
@@ -457,7 +516,7 @@ export const runValuation = async (args: {
           tenantId,
           paramKey: String(key),
           indicationKey: indicationKey ?? undefined,
-          region
+          region,
         });
         if (resolved == null) {
           const fallback = fallbackResolver?.();
@@ -465,7 +524,7 @@ export const runValuation = async (args: {
             (indication.params as any)[key] = fallback.value;
             recordResolution(String(key), fallback.value, {
               kind: "preset",
-              presetRule: fallback.presetRule
+              presetRule: fallback.presetRule,
             });
             presetCount += 1;
             return fallback.value;
@@ -475,11 +534,11 @@ export const runValuation = async (args: {
             pipeline: pipeline.name,
             indication: indication.name,
             paramKey: String(key),
-            reason: "No project input or approved reference parameter"
+            reason: "No project input or approved reference parameter",
           });
           recordResolution(String(key), 0, {
             kind: "missing",
-            note: "No project input or approved reference parameter"
+            note: "No project input or approved reference parameter",
           });
           return 0;
         }
@@ -494,86 +553,98 @@ export const runValuation = async (args: {
           sourceType: resolved.sourceType,
           sourceRef: resolved.sourceRef,
           evidenceDocumentId: resolved.evidenceDocumentId,
-          effectiveDate: resolved.effectiveDate.toISOString()
+          effectiveDate: resolved.effectiveDate.toISOString(),
         });
         return value;
       };
 
       await resolveAndRecord("target_patients", () => ({
         value: marketPreset.target_patients,
-        presetRule: `Area-based target patient preset (${marketArea})`
+        presetRule: `Area-based target patient preset (${marketArea})`,
       }));
       await resolveAndRecord("price_per_patient", () => ({
         value: marketPreset.price_per_patient,
-        presetRule: `Area-based annual price preset (${marketArea})`
+        presetRule: `Area-based annual price preset (${marketArea})`,
       }));
       await resolveAndRecord("peak_market_share", () => ({
         value: presetPeakShare(indicationIdx + 1),
         presetRule: `Peak share ranking preset: rank${indicationIdx + 1} => ${presetPeakShare(
-          indicationIdx + 1
-        )}%`
+          indicationIdx + 1,
+        )}%`,
       }));
 
       if (indication.phase !== "Marketed") {
         await resolveAndRecord("pos_p1", () => ({
           value: phasePos.pos_p1,
-          presetRule: `Phase-based PoS preset (${indication.phase})`
+          presetRule: `Phase-based PoS preset (${indication.phase})`,
         }));
         await resolveAndRecord("pos_p2", () => ({
           value: phasePos.pos_p2,
-          presetRule: `Phase-based PoS preset (${indication.phase})`
+          presetRule: `Phase-based PoS preset (${indication.phase})`,
         }));
         await resolveAndRecord("pos_p3", () => ({
           value: phasePos.pos_p3,
-          presetRule: `Phase-based PoS preset (${indication.phase})`
+          presetRule: `Phase-based PoS preset (${indication.phase})`,
         }));
         await resolveAndRecord("pos_nda", () => ({
           value: phasePos.pos_nda,
-          presetRule: `Phase-based PoS preset (${indication.phase})`
+          presetRule: `Phase-based PoS preset (${indication.phase})`,
         }));
 
         await resolveAndRecord("cost_p1", () => ({
           value: rdCostPreset.cost_p1,
-          presetRule: "Default R&D cost preset"
+          presetRule: "Default R&D cost preset",
         }));
         await resolveAndRecord("cost_p2", () => ({
           value: rdCostPreset.cost_p2,
-          presetRule: "Default R&D cost preset"
+          presetRule: "Default R&D cost preset",
         }));
         await resolveAndRecord("cost_p3", () => ({
           value: rdCostPreset.cost_p3,
-          presetRule: "Default R&D cost preset"
+          presetRule: "Default R&D cost preset",
         }));
         await resolveAndRecord("cost_nda", () => ({
           value: rdCostPreset.cost_nda,
-          presetRule: "Default R&D cost preset"
+          presetRule: "Default R&D cost preset",
         }));
 
         await resolveAndRecord("duration_p1", () => ({
           value: durationPreset.duration_p1,
-          presetRule: "Default clinical duration preset"
+          presetRule: "Default clinical duration preset",
         }));
         await resolveAndRecord("duration_p2", () => ({
           value: durationPreset.duration_p2,
-          presetRule: "Default clinical duration preset"
+          presetRule: "Default clinical duration preset",
         }));
         await resolveAndRecord("duration_p3", () => ({
           value: durationPreset.duration_p3,
-          presetRule: "Default clinical duration preset"
+          presetRule: "Default clinical duration preset",
         }));
         await resolveAndRecord("duration_nda", () => ({
           value: durationPreset.duration_nda,
-          presetRule: "Default clinical duration preset"
+          presetRule: "Default clinical duration preset",
         }));
       } else {
         indication.params.pos_p1 = 1;
         indication.params.pos_p2 = 1;
         indication.params.pos_p3 = 1;
         indication.params.pos_nda = 1;
-        recordResolution("pos_p1", 1, { kind: "preset", presetRule: "Marketed phase PoS=1.0" });
-        recordResolution("pos_p2", 1, { kind: "preset", presetRule: "Marketed phase PoS=1.0" });
-        recordResolution("pos_p3", 1, { kind: "preset", presetRule: "Marketed phase PoS=1.0" });
-        recordResolution("pos_nda", 1, { kind: "preset", presetRule: "Marketed phase PoS=1.0" });
+        recordResolution("pos_p1", 1, {
+          kind: "preset",
+          presetRule: "Marketed phase PoS=1.0",
+        });
+        recordResolution("pos_p2", 1, {
+          kind: "preset",
+          presetRule: "Marketed phase PoS=1.0",
+        });
+        recordResolution("pos_p3", 1, {
+          kind: "preset",
+          presetRule: "Marketed phase PoS=1.0",
+        });
+        recordResolution("pos_nda", 1, {
+          kind: "preset",
+          presetRule: "Marketed phase PoS=1.0",
+        });
         presetCount += 4;
       }
 
@@ -582,27 +653,33 @@ export const runValuation = async (args: {
         indication.params.launch_year = fallbackLaunchYear;
         recordResolution("launch_year", fallbackLaunchYear, {
           kind: "preset",
-          presetRule: `Launch-year preset by phase ${indication.phase}`
+          presetRule: `Launch-year preset by phase ${indication.phase}`,
         });
         presetCount += 1;
       } else {
         recordResolution("launch_year", Number(indication.params.launch_year), {
-          kind: "project_input"
+          kind: "project_input",
         });
       }
 
       if (!Number.isFinite(indication.params.peak_sales_year as number)) {
-        const fallbackPeakYear = Number(indication.params.launch_year) + DEFAULT_PEAK_YEARS_AFTER_LAUNCH;
+        const fallbackPeakYear =
+          Number(indication.params.launch_year) +
+          DEFAULT_PEAK_YEARS_AFTER_LAUNCH;
         indication.params.peak_sales_year = fallbackPeakYear;
         recordResolution("peak_sales_year", fallbackPeakYear, {
           kind: "preset",
-          presetRule: `Peak-sales-year preset: launch_year + ${DEFAULT_PEAK_YEARS_AFTER_LAUNCH}`
+          presetRule: `Peak-sales-year preset: launch_year + ${DEFAULT_PEAK_YEARS_AFTER_LAUNCH}`,
         });
         presetCount += 1;
       } else {
-        recordResolution("peak_sales_year", Number(indication.params.peak_sales_year), {
-          kind: "project_input"
-        });
+        recordResolution(
+          "peak_sales_year",
+          Number(indication.params.peak_sales_year),
+          {
+            kind: "project_input",
+          },
+        );
       }
     }
   }
@@ -610,23 +687,31 @@ export const runValuation = async (args: {
   // Pass 2: Perform valuation
   for (const pipeline of data.pipelines ?? []) {
     for (const indication of pipeline.indications) {
-      const normalizedParams = normalizeIndicationParams(indication.params, currentYear);
+      const normalizedParams = normalizeIndicationParams(
+        indication.params,
+        currentYear,
+      );
       const normalizedIndication: Indication = {
         ...indication,
-        params: normalizedParams
+        params: normalizedParams,
       };
 
       const launchYear = normalizedParams.launch_year;
       const peakSalesYear = normalizedParams.peak_sales_year;
 
-      const cashFlows = calculateCashFlows(normalizedIndication, launchYear, peakSalesYear, {
-        taxRate: globalTaxRate ?? 0.21,
-        opexRate: globalOpexRate ?? 0.2
-      });
+      const cashFlows = calculateCashFlows(
+        normalizedIndication,
+        launchYear,
+        peakSalesYear,
+        {
+          taxRate: globalTaxRate ?? 0.21,
+          opexRate: globalOpexRate ?? 0.2,
+        },
+      );
       const { rnpv, pos } = calculateRNPV(
         normalizedIndication,
         cashFlows,
-        globalDiscountRate ?? DEFAULT_DISCOUNT_RATE
+        globalDiscountRate ?? DEFAULT_DISCOUNT_RATE,
       );
 
       totalPipelineRNPV += rnpv;
@@ -639,22 +724,28 @@ export const runValuation = async (args: {
           ...normalizedIndication,
           params: {
             ...normalizedIndication.params,
-            price_per_patient: (normalizedIndication.params.price_per_patient || 0) * factor
-          }
+            price_per_patient:
+              (normalizedIndication.params.price_per_patient || 0) * factor,
+          },
         };
-        const tempCashFlows = calculateCashFlows(tempIndication, launchYear, peakSalesYear, {
-          taxRate: globalTaxRate ?? 0.21,
-          opexRate: globalOpexRate ?? 0.2
-        });
+        const tempCashFlows = calculateCashFlows(
+          tempIndication,
+          launchYear,
+          peakSalesYear,
+          {
+            taxRate: globalTaxRate ?? 0.21,
+            opexRate: globalOpexRate ?? 0.2,
+          },
+        );
         const { rnpv: tempRnpv } = calculateRNPV(
           tempIndication,
           tempCashFlows,
-          globalDiscountRate ?? DEFAULT_DISCOUNT_RATE
+          globalDiscountRate ?? DEFAULT_DISCOUNT_RATE,
         );
         sensitivityAnalysis.push({
           parameter: "Price",
           change: `${Math.round((factor - 1) * 100)}%`,
-          rnpv: tempRnpv
+          rnpv: tempRnpv,
         });
       });
 
@@ -666,22 +757,27 @@ export const runValuation = async (args: {
             cost_p1: (normalizedIndication.params.cost_p1 || 0) * factor,
             cost_p2: (normalizedIndication.params.cost_p2 || 0) * factor,
             cost_p3: (normalizedIndication.params.cost_p3 || 0) * factor,
-            cost_nda: (normalizedIndication.params.cost_nda || 0) * factor
-          }
+            cost_nda: (normalizedIndication.params.cost_nda || 0) * factor,
+          },
         };
-        const tempCashFlows = calculateCashFlows(tempIndication, launchYear, peakSalesYear, {
-          taxRate: globalTaxRate ?? 0.21,
-          opexRate: globalOpexRate ?? 0.2
-        });
+        const tempCashFlows = calculateCashFlows(
+          tempIndication,
+          launchYear,
+          peakSalesYear,
+          {
+            taxRate: globalTaxRate ?? 0.21,
+            opexRate: globalOpexRate ?? 0.2,
+          },
+        );
         const { rnpv: tempRnpv } = calculateRNPV(
           tempIndication,
           tempCashFlows,
-          globalDiscountRate ?? DEFAULT_DISCOUNT_RATE
+          globalDiscountRate ?? DEFAULT_DISCOUNT_RATE,
         );
         sensitivityAnalysis.push({
           parameter: "Cost",
           change: `${Math.round((factor - 1) * 100)}%`,
-          rnpv: tempRnpv
+          rnpv: tempRnpv,
         });
       });
 
@@ -690,15 +786,15 @@ export const runValuation = async (args: {
           parameter: "Price",
           label: "Price Change",
           base_value: normalizedIndication.params.price_per_patient || 0,
-          steps: factors
+          steps: factors,
         },
         y_axis: {
           parameter: "Cost",
           label: "Cost Change",
           base_value: normalizedIndication.params.cost_p3 || 0,
-          steps: factors
+          steps: factors,
         },
-        matrix: [] as any[]
+        matrix: [] as any[],
       };
 
       factors.forEach((priceFactor) => {
@@ -707,22 +803,30 @@ export const runValuation = async (args: {
             ...normalizedIndication,
             params: {
               ...normalizedIndication.params,
-              price_per_patient: (normalizedIndication.params.price_per_patient || 0) * priceFactor,
+              price_per_patient:
+                (normalizedIndication.params.price_per_patient || 0) *
+                priceFactor,
               cost_p1: (normalizedIndication.params.cost_p1 || 0) * costFactor,
               cost_p2: (normalizedIndication.params.cost_p2 || 0) * costFactor,
               cost_p3: (normalizedIndication.params.cost_p3 || 0) * costFactor,
-              cost_nda: (normalizedIndication.params.cost_nda || 0) * costFactor
-            }
+              cost_nda:
+                (normalizedIndication.params.cost_nda || 0) * costFactor,
+            },
           };
 
-          const tempCashFlows = calculateCashFlows(tempIndication, launchYear, peakSalesYear, {
-            taxRate: globalTaxRate ?? 0.21,
-            opexRate: globalOpexRate ?? 0.2
-          });
+          const tempCashFlows = calculateCashFlows(
+            tempIndication,
+            launchYear,
+            peakSalesYear,
+            {
+              taxRate: globalTaxRate ?? 0.21,
+              opexRate: globalOpexRate ?? 0.2,
+            },
+          );
           const { rnpv: tempRnpv } = calculateRNPV(
             tempIndication,
             tempCashFlows,
-            globalDiscountRate ?? DEFAULT_DISCOUNT_RATE
+            globalDiscountRate ?? DEFAULT_DISCOUNT_RATE,
           );
 
           sensitivity2D.matrix.push({
@@ -730,7 +834,7 @@ export const runValuation = async (args: {
             x_value: tempIndication.params.price_per_patient || 0,
             y_factor: costFactor,
             y_value: tempIndication.params.cost_p3 || 0,
-            rnpv: tempRnpv
+            rnpv: tempRnpv,
           });
         });
       });
@@ -744,7 +848,7 @@ export const runValuation = async (args: {
         loa: pos,
         cash_flows: cashFlows,
         sensitivity_analysis: sensitivityAnalysis,
-        sensitivity_2d: sensitivity2D
+        sensitivity_2d: sensitivity2D,
       });
     }
   }
@@ -768,13 +872,13 @@ export const runValuation = async (args: {
     value_modules: [
       { name: "Pipelines (rNPV)", value: totalPipelineRNPV },
       { name: "Platform", value: platformValueUsd },
-      { name: "Net Cash", value: netCashUsd }
+      { name: "Net Cash", value: netCashUsd },
     ],
     global_assumptions: globalAssumptions,
     data_quality: {
       unresolved_count: unresolved.length,
       unresolved_params: unresolved.slice(0, 200),
-      preset_count: presetCount
+      preset_count: presetCount,
     },
     calculation_logic: {
       formulas: [
@@ -782,14 +886,14 @@ export const runValuation = async (args: {
         "FCF(year) = Revenue - R&D_Cost - Opex - Tax",
         "RiskAdjustedFlow(year) = Revenue * cumulative_PoS - Cost",
         "rNPV = sum_t( RiskAdjustedFlow(t) / (1 + discount_rate)^t )",
-        "Total Valuation = Sum(Pipeline rNPV) + Platform Value + Net Cash"
+        "Total Valuation = Sum(Pipeline rNPV) + Platform Value + Net Cash",
       ],
       preset_rules: [
         "Peak market share preset by ranked slot: 45%, 25%, 15%, 10%, 5%",
         "Launch year preset by phase: Phase 1=+5y, Phase 2=+4y, Phase 3=+3y, NDA=+1y",
-        `Peak sales year preset = launch year + ${DEFAULT_PEAK_YEARS_AFTER_LAUNCH}`
-      ]
+        `Peak sales year preset = launch year + ${DEFAULT_PEAK_YEARS_AFTER_LAUNCH}`,
+      ],
     },
-    param_resolution: paramResolution
+    param_resolution: paramResolution,
   };
 };

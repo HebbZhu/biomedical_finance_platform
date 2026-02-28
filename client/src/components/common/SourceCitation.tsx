@@ -1,7 +1,11 @@
-import React from 'react';
-import { ExternalLink, BookOpen, ShieldCheck } from 'lucide-react';
-import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
-import { Badge } from '@/components/ui/badge';
+import React from "react";
+import { ExternalLink, BookOpen, ShieldCheck } from "lucide-react";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
+import { Badge } from "@/components/ui/badge";
 
 interface SourceCitationProps {
   source: string;
@@ -12,11 +16,20 @@ interface SourceCitationProps {
   compact?: boolean;
 }
 
-export function SourceCitation({ source, title, year, url, confidence, compact = false }: SourceCitationProps) {
+export function SourceCitation({
+  source,
+  title,
+  year,
+  url,
+  confidence,
+  compact = false,
+}: SourceCitationProps) {
   return (
     <HoverCard>
       <HoverCardTrigger asChild>
-        <div className={`inline-flex items-center gap-1.5 cursor-help text-muted-foreground hover:text-primary transition-colors ${compact ? 'text-xs' : 'text-sm'}`}>
+        <div
+          className={`inline-flex items-center gap-1.5 cursor-help text-muted-foreground hover:text-primary transition-colors ${compact ? "text-xs" : "text-sm"}`}
+        >
           <BookOpen className="w-3.5 h-3.5" />
           <span className="underline decoration-dotted underline-offset-2">
             {source} {year && `(${year})`}
@@ -31,12 +44,15 @@ export function SourceCitation({ source, title, year, url, confidence, compact =
               数据来源验证
             </h4>
             {confidence && (
-              <Badge variant={confidence > 0.8 ? "default" : "secondary"} className="text-xs">
+              <Badge
+                variant={confidence > 0.8 ? "default" : "secondary"}
+                className="text-xs"
+              >
                 置信度 {Math.round(confidence * 100)}%
               </Badge>
             )}
           </div>
-          
+
           <div className="space-y-1">
             <p className="text-sm font-medium leading-none">
               {title || "Clinical Development Success Rates 2011-2020"}
@@ -47,16 +63,16 @@ export function SourceCitation({ source, title, year, url, confidence, compact =
           </div>
 
           {url && (
-            <a 
-              href={url} 
-              target="_blank" 
+            <a
+              href={url}
+              target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1 text-xs text-blue-600 hover:underline pt-2 border-t"
             >
               查看原始文献 <ExternalLink className="w-3 h-3" />
             </a>
           )}
-          
+
           {!url && (
             <div className="text-xs text-muted-foreground pt-2 border-t italic">
               * 该数据基于行业基准数据库聚合分析

@@ -12,7 +12,7 @@ const PhaseInputSchema = z.enum([
   "Phase 3",
   "NDA",
   "Marketed",
-  "Market"
+  "Market",
 ]);
 
 export const PhaseSchema = z.preprocess(
@@ -27,8 +27,13 @@ export const PhaseSchema = z.preprocess(
       const normalized = trimmed.replace(/\s+/g, " ").toLowerCase();
 
       // Common normalization across model outputs / user inputs.
-      if (normalized === "market" || normalized === "marketed") return "Marketed";
-      if (normalized === "approved" || normalized === "commercial" || normalized === "launched")
+      if (normalized === "market" || normalized === "marketed")
+        return "Marketed";
+      if (
+        normalized === "approved" ||
+        normalized === "commercial" ||
+        normalized === "launched"
+      )
         return "Marketed";
       if (
         normalized.includes("上市") ||
@@ -39,7 +44,11 @@ export const PhaseSchema = z.preprocess(
         return "Marketed";
       }
 
-      if (normalized === "preclinical" || normalized === "pre-clinical" || normalized === "pre clinical")
+      if (
+        normalized === "preclinical" ||
+        normalized === "pre-clinical" ||
+        normalized === "pre clinical"
+      )
         return "Preclinical";
       if (
         normalized.includes("preclinical") ||
@@ -117,7 +126,7 @@ export const PhaseSchema = z.preprocess(
     }
     return "Phase 2";
   },
-  z.enum(["Preclinical", "Phase 1", "Phase 2", "Phase 3", "NDA", "Marketed"])
+  z.enum(["Preclinical", "Phase 1", "Phase 2", "Phase 3", "NDA", "Marketed"]),
 );
 
 export type Phase = z.infer<typeof PhaseSchema>;
@@ -146,14 +155,16 @@ const IndicationParamsInputSchema = z
     peak_market_share: Percentage.optional(),
 
     launch_year: z.number().int().optional(),
-    peak_sales_year: z.number().int().optional()
+    peak_sales_year: z.number().int().optional(),
   })
   .partial();
 
-export const IndicationParamsSchema = IndicationParamsInputSchema.transform((input) => ({
-  ...DEFAULT_INDICATION_PARAMS,
-  ...input
-}));
+export const IndicationParamsSchema = IndicationParamsInputSchema.transform(
+  (input) => ({
+    ...DEFAULT_INDICATION_PARAMS,
+    ...input,
+  }),
+);
 
 export type IndicationParams = z.infer<typeof IndicationParamsSchema>;
 
@@ -164,7 +175,7 @@ const AiAnalysisSchema = z.object({
   source_title: z.string().optional(),
   source_year: z.string().optional(),
   source_url: z.string().optional(),
-  reasoning: z.string()
+  reasoning: z.string(),
 });
 
 const OptionalAiAnalysisSchema = z.preprocess((value) => {
@@ -179,7 +190,12 @@ const OptionalAiAnalysisSchema = z.preprocess((value) => {
       ? rawConfidence / 100
       : rawConfidence;
 
-  if (!summary.trim() || !source.trim() || !reasoning.trim() || !Number.isFinite(confidence)) {
+  if (
+    !summary.trim() ||
+    !source.trim() ||
+    !reasoning.trim() ||
+    !Number.isFinite(confidence)
+  ) {
     return undefined;
   }
 
@@ -187,10 +203,12 @@ const OptionalAiAnalysisSchema = z.preprocess((value) => {
     summary: summary.trim(),
     confidence,
     source: source.trim(),
-    source_title: typeof raw.source_title === "string" ? raw.source_title : undefined,
-    source_year: typeof raw.source_year === "string" ? raw.source_year : undefined,
+    source_title:
+      typeof raw.source_title === "string" ? raw.source_title : undefined,
+    source_year:
+      typeof raw.source_year === "string" ? raw.source_year : undefined,
     source_url: typeof raw.source_url === "string" ? raw.source_url : undefined,
-    reasoning: reasoning.trim()
+    reasoning: reasoning.trim(),
   };
 }, AiAnalysisSchema.optional());
 
@@ -198,7 +216,10 @@ export const IndicationSchema = z.object({
   name: z.string().min(1),
   phase: PhaseSchema,
   // Accept missing/null params and fill with product defaults to keep analysis/model drafts robust.
-  params: z.preprocess((value) => (value == null ? {} : value), IndicationParamsSchema),
+  params: z.preprocess(
+    (value) => (value == null ? {} : value),
+    IndicationParamsSchema,
+  ),
   ai_analysis: OptionalAiAnalysisSchema,
   epidemiology: z
     .object({
@@ -206,7 +227,7 @@ export const IndicationSchema = z.object({
       incidence: z.string(),
       patient_population: z.string(),
       growth_rate: z.string(),
-      source: z.string().optional()
+      source: z.string().optional(),
     })
     .optional(),
   treatment: z
@@ -214,16 +235,16 @@ export const IndicationSchema = z.object({
       current_standard_of_care: z.string(),
       unmet_needs: z.array(z.string()),
       competitors: z.array(z.string()),
-      differentiation: z.string()
+      differentiation: z.string(),
     })
-    .optional()
+    .optional(),
 });
 
 export type Indication = z.infer<typeof IndicationSchema>;
 
 export const PipelineSchema = z.object({
   name: z.string().min(1),
-  indications: z.array(IndicationSchema)
+  indications: z.array(IndicationSchema),
 });
 
 export type Pipeline = z.infer<typeof PipelineSchema>;
@@ -232,12 +253,12 @@ export const FinancialsSchema = z
   .object({
     cash_equivalents: NonNegativeNumber,
     total_debt: NonNegativeNumber,
-    shares_outstanding: NonNegativeNumber
+    shares_outstanding: NonNegativeNumber,
   })
   .default({
     cash_equivalents: 0,
     total_debt: 0,
-    shares_outstanding: 0
+    shares_outstanding: 0,
   });
 
 export type Financials = z.infer<typeof FinancialsSchema>;
@@ -247,12 +268,18 @@ export const PlatformSchema = z
     value: NonNegativeNumber,
     description: z.string(),
     // Providers/UI may send null; normalize null -> undefined for optional string fields.
-    valuation_method: z.preprocess((v) => (v == null ? undefined : v), z.string().optional()),
-    reference_range: z.preprocess((v) => (v == null ? undefined : v), z.string().optional())
+    valuation_method: z.preprocess(
+      (v) => (v == null ? undefined : v),
+      z.string().optional(),
+    ),
+    reference_range: z.preprocess(
+      (v) => (v == null ? undefined : v),
+      z.string().optional(),
+    ),
   })
   .default({
     value: 0,
-    description: ""
+    description: "",
   });
 
 export type Platform = z.infer<typeof PlatformSchema>;
@@ -261,7 +288,7 @@ export const ValuationOverridesSchema = z.object({
   // Global assumptions (decimal rates, e.g. 0.12 = 12%).
   discount_rate: z.number().min(0).max(1).optional(),
   tax_rate: z.number().min(0).max(1).optional(),
-  opex_rate: z.number().min(0).max(1).optional()
+  opex_rate: z.number().min(0).max(1).optional(),
 });
 
 export type ValuationOverrides = z.infer<typeof ValuationOverridesSchema>;
@@ -271,22 +298,22 @@ export const EnterpriseInputSchema = z.object({
   financials: FinancialsSchema.optional().default({
     cash_equivalents: 0,
     total_debt: 0,
-    shares_outstanding: 0
+    shares_outstanding: 0,
   }),
   platform: PlatformSchema.optional().default({
     value: 0,
-    description: ""
+    description: "",
   }),
   pipelines: z.array(PipelineSchema).optional().default([]),
   description: z.string().optional(),
-  valuation_overrides: ValuationOverridesSchema.optional()
+  valuation_overrides: ValuationOverridesSchema.optional(),
 });
 
 export type EnterpriseInput = z.infer<typeof EnterpriseInputSchema>;
 
 export const AnalyzeCompanyRequestSchema = z.object({
   company_name: z.string().min(1),
-  region: z.enum(["GLOBAL", "US", "CN"]).optional()
+  region: z.enum(["GLOBAL", "US", "CN"]).optional(),
 });
 
 export type AnalyzeCompanyRequest = z.infer<typeof AnalyzeCompanyRequestSchema>;
@@ -296,7 +323,7 @@ export const DocumentSourceTypeSchema = z.enum([
   "report",
   "regulatory",
   "manual",
-  "other"
+  "other",
 ]);
 
 export type DocumentSourceType = z.infer<typeof DocumentSourceTypeSchema>;
@@ -306,7 +333,7 @@ export const DocumentCreateSchema = z.object({
   sourceType: DocumentSourceTypeSchema.default("paper"),
   sourceRef: z.string().optional(),
   publishedYear: z.number().int().min(1900).max(3000).optional(),
-  notes: z.string().optional()
+  notes: z.string().optional(),
 });
 
 export type DocumentCreate = z.infer<typeof DocumentCreateSchema>;
@@ -323,7 +350,7 @@ export const DocumentSchema = z.object({
   sourceRef: z.string().optional(),
   publishedYear: z.number().int().optional(),
   notes: z.string().optional(),
-  createdAt: z.string()
+  createdAt: z.string(),
 });
 
 export type Document = z.infer<typeof DocumentSchema>;
@@ -334,7 +361,8 @@ export const DocumentSnippetCreateSchema = z.object({
   pageStart: z.number().int().optional(),
   pageEnd: z.number().int().optional(),
   extractionMethod: z.enum(["ai", "manual"]),
-  createdBy: z.string().optional()
+  confidence: z.number().min(0).max(1).optional(),
+  createdBy: z.string().optional(),
 });
 
 export type DocumentSnippetCreate = z.infer<typeof DocumentSnippetCreateSchema>;
@@ -347,22 +375,24 @@ export const DocumentSnippetSchema = DocumentSnippetCreateSchema.extend({
   reviewedBy: z.string().optional(),
   reviewedAt: z.string().optional(),
   reviewComment: z.string().optional(),
-  createdAt: z.string()
+  createdAt: z.string(),
 });
 
 export type DocumentSnippet = z.infer<typeof DocumentSnippetSchema>;
 
 export const DocumentSnippetAutoExtractSchema = z.object({
   maxSnippets: z.number().int().min(1).max(20).optional().default(8),
-  force: z.boolean().optional().default(false)
+  force: z.boolean().optional().default(false),
 });
 
-export type DocumentSnippetAutoExtract = z.infer<typeof DocumentSnippetAutoExtractSchema>;
+export type DocumentSnippetAutoExtract = z.infer<
+  typeof DocumentSnippetAutoExtractSchema
+>;
 
 export const DocumentSnippetReviewSchema = z.object({
   status: z.enum(["approved", "rejected"]),
   reviewedBy: z.string().min(1),
-  reviewComment: z.string().optional()
+  comment: z.string().optional(),
 });
 
 export type DocumentSnippetReview = z.infer<typeof DocumentSnippetReviewSchema>;
@@ -374,7 +404,9 @@ export const ReferenceRegionSchema = z.enum(["GLOBAL", "US", "CN"]);
 export type ReferenceRegion = z.infer<typeof ReferenceRegionSchema>;
 
 export const ReferenceParamRelationTypeSchema = z.enum(["company", "pipeline"]);
-export type ReferenceParamRelationType = z.infer<typeof ReferenceParamRelationTypeSchema>;
+export type ReferenceParamRelationType = z.infer<
+  typeof ReferenceParamRelationTypeSchema
+>;
 
 export const ReferenceParamLogicTypeSchema = z.enum([
   "manual_entry",
@@ -383,9 +415,11 @@ export const ReferenceParamLogicTypeSchema = z.enum([
   "model_arbitration",
   "preset_rule",
   "document_extract",
-  "other"
+  "other",
 ]);
-export type ReferenceParamLogicType = z.infer<typeof ReferenceParamLogicTypeSchema>;
+export type ReferenceParamLogicType = z.infer<
+  typeof ReferenceParamLogicTypeSchema
+>;
 
 export const ReferenceParamKeySchema = z.enum([
   "pos_p1",
@@ -405,7 +439,7 @@ export const ReferenceParamKeySchema = z.enum([
   "peak_market_share",
   "discount_rate",
   "tax_rate",
-  "opex_rate"
+  "opex_rate",
 ]);
 export type ReferenceParamKey = z.infer<typeof ReferenceParamKeySchema>;
 
@@ -439,7 +473,7 @@ export const ReferenceParamCreateSchema = z.object({
   notes: z.string().optional(),
 
   evidenceDocumentId: z.string().uuid().optional(),
-  createdBy: z.string().optional()
+  createdBy: z.string().optional(),
 });
 
 export type ReferenceParamCreate = z.infer<typeof ReferenceParamCreateSchema>;
@@ -451,7 +485,7 @@ export const ReferenceParamSchema = ReferenceParamCreateSchema.extend({
   approvedAt: z.string().optional(),
   rejectedReason: z.string().optional(),
   locked: z.boolean(),
-  createdAt: z.string()
+  createdAt: z.string(),
 });
 
 export type ReferenceParam = z.infer<typeof ReferenceParamSchema>;
@@ -463,19 +497,25 @@ export const ReferenceParamReviewLogSchema = z.object({
   actor: z.string(),
   comment: z.string().optional(),
   meta: z.unknown().optional(),
-  createdAt: z.string()
+  createdAt: z.string(),
 });
 
-export type ReferenceParamReviewLog = z.infer<typeof ReferenceParamReviewLogSchema>;
+export type ReferenceParamReviewLog = z.infer<
+  typeof ReferenceParamReviewLogSchema
+>;
 
-export const KnowledgeStatusSchema = z.enum(["candidate", "confirmed", "published"]);
+export const KnowledgeStatusSchema = z.enum([
+  "candidate",
+  "confirmed",
+  "published",
+]);
 export type KnowledgeStatus = z.infer<typeof KnowledgeStatusSchema>;
 
 export const KnowledgeSourceTypeSchema = z.enum([
   "chat",
   "document_snippet",
   "manual",
-  "external_search"
+  "external_search",
 ]);
 export type KnowledgeSourceType = z.infer<typeof KnowledgeSourceTypeSchema>;
 
@@ -490,7 +530,7 @@ export const KnowledgeItemCreateSchema = z.object({
   documentId: z.string().uuid().optional(),
   documentSnippetId: z.string().uuid().optional(),
   contributorName: z.string().min(1),
-  createdBy: z.string().optional()
+  createdBy: z.string().optional(),
 });
 
 export type KnowledgeItemCreate = z.infer<typeof KnowledgeItemCreateSchema>;
@@ -503,10 +543,22 @@ export const KnowledgeItemSchema = KnowledgeItemCreateSchema.extend({
   publishedBy: z.string().optional(),
   publishedAt: z.string().optional(),
   createdAt: z.string(),
-  updatedAt: z.string()
+  updatedAt: z.string(),
 });
 
 export type KnowledgeItem = z.infer<typeof KnowledgeItemSchema>;
+
+export const KnowledgeItemConfirmSchema = z.object({
+  actor: z.string().min(1),
+});
+
+export type KnowledgeItemConfirm = z.infer<typeof KnowledgeItemConfirmSchema>;
+
+export const KnowledgeItemPublishSchema = z.object({
+  actor: z.string().min(1),
+});
+
+export type KnowledgeItemPublish = z.infer<typeof KnowledgeItemPublishSchema>;
 
 export const KnowledgeChatMessageSchema = z.object({
   id: z.string().uuid(),
@@ -519,11 +571,11 @@ export const KnowledgeChatMessageSchema = z.object({
         id: z.string(),
         title: z.string().optional(),
         excerpt: z.string().optional(),
-        sourceRef: z.string().optional()
-      })
+        sourceRef: z.string().optional(),
+      }),
     )
     .default([]),
-  createdAt: z.string()
+  createdAt: z.string(),
 });
 
 export type KnowledgeChatMessage = z.infer<typeof KnowledgeChatMessageSchema>;
@@ -533,7 +585,7 @@ export const KnowledgeChatSessionSchema = z.object({
   title: z.string(),
   createdBy: z.string().optional(),
   createdAt: z.string(),
-  updatedAt: z.string()
+  updatedAt: z.string(),
 });
 
 export type KnowledgeChatSession = z.infer<typeof KnowledgeChatSessionSchema>;
@@ -542,7 +594,7 @@ export const KnowledgeChatRequestSchema = z.object({
   sessionId: z.string().uuid().optional(),
   message: z.string().min(1),
   userName: z.string().min(1),
-  projectId: z.string().optional()
+  projectId: z.string().optional(),
 });
 
 export type KnowledgeChatRequest = z.infer<typeof KnowledgeChatRequestSchema>;
@@ -557,7 +609,7 @@ export const AnalyticsEventTypeSchema = z.enum([
   "valuation_recalculate",
   "document_upload",
   "knowledge_chat",
-  "custom"
+  "custom",
 ]);
 
 export type AnalyticsEventType = z.infer<typeof AnalyticsEventTypeSchema>;
@@ -566,7 +618,7 @@ export const AnalyticsEventTrackSchema = z.object({
   eventType: AnalyticsEventTypeSchema,
   pagePath: z.string().min(1).max(512).optional(),
   userName: z.string().min(1).max(128).optional(),
-  metadata: z.record(z.string(), z.unknown()).optional()
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type AnalyticsEventTrack = z.infer<typeof AnalyticsEventTrackSchema>;
@@ -584,7 +636,324 @@ export const AnalyticsEventSchema = z.object({
   userAgent: z.string().optional(),
   referrer: z.string().optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
-  createdAt: z.string()
+  createdAt: z.string(),
 });
 
 export type AnalyticsEvent = z.infer<typeof AnalyticsEventSchema>;
+
+export const ArticleStatusSchema = z.enum([
+  "pending",
+  "draft",
+  "published",
+  "archived",
+]);
+export type ArticleStatus = z.infer<typeof ArticleStatusSchema>;
+
+export const ArticleSourceSchema = z.enum(["wechat", "manual", "rss", "other"]);
+export type ArticleSource = z.infer<typeof ArticleSourceSchema>;
+
+export const ArticleCreateSchema = z.object({
+  title: z.string().min(1),
+  content: z.string().optional(),
+  summary: z.string().optional(),
+  url: z.string().min(1),
+  mpId: z.string().optional(),
+  mpName: z.string().optional(),
+  articleId: z.string().optional(),
+  sourceType: ArticleSourceSchema.default("manual"),
+  sourceRef: z.string().optional(),
+  status: ArticleStatusSchema.optional(),
+  author: z.string().optional(),
+  publishDate: z.string().optional(),
+  tagIds: z.array(z.string().uuid()).optional(),
+  categoryId: z.string().uuid().optional(),
+  tenantId: z.string().uuid().optional(),
+});
+
+export type ArticleCreate = z.infer<typeof ArticleCreateSchema>;
+
+export const ArticleSchema = ArticleCreateSchema.extend({
+  id: z.string().uuid(),
+  tenantId: z.string().uuid(),
+  rawContent: z.string().optional(),
+  contentLength: z.number().int().nonnegative().default(0),
+  wordCount: z.number().int().nonnegative().default(0),
+  readCount: z.number().int().nonnegative().default(0),
+  likeCount: z.number().int().nonnegative().default(0),
+  imageCount: z.number().int().nonnegative().default(0),
+  status: ArticleStatusSchema,
+  contentHash: z.string().optional(),
+  category: z.lazy(() => CategorySchema).optional(),
+  tags: z.array(z.lazy(() => TagSchema)).optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export type Article = z.infer<typeof ArticleSchema>;
+
+export const CategorySchema = z.object({
+  id: z.string().uuid(),
+  tenantId: z.string().uuid(),
+  name: z.string().min(1),
+  description: z.string().optional(),
+  parentId: z.string().uuid().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export type Category = z.infer<typeof CategorySchema>;
+
+export const TagSchema = z.object({
+  id: z.string().uuid(),
+  tenantId: z.string().uuid(),
+  name: z.string().min(1),
+  description: z.string().optional(),
+  usageCount: z.number().int().nonnegative().default(0),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export type Tag = z.infer<typeof TagSchema>;
+
+export const CompanyStatusSchema = z.enum([
+  "private",
+  "public",
+  "acquired",
+  "ipo",
+  "pending",
+  "active",
+  "inactive",
+]);
+export type CompanyStatus = z.infer<typeof CompanyStatusSchema>;
+
+export const CompanyCreateSchema = z.object({
+  name: z.string().min(1),
+  normalizedName: z.string().optional(),
+  standardName: z.string().optional(),
+  aliases: z.array(z.string()).optional(),
+  stockCode: z.string().optional(),
+  stockExchange: z.string().optional(),
+  unifiedCode: z.string().optional(),
+  businessScope: z.string().optional(),
+  registeredCapital: z.string().optional(),
+  establishmentDate: z.string().optional(),
+  legalRepresentative: z.string().optional(),
+  region: z.string().optional(),
+  industry: z.string().optional(),
+  parentCompanyName: z.string().optional(),
+  topShareholderName: z.string().optional(),
+  companyStatus: CompanyStatusSchema.optional(),
+  businessInfoRaw: z.record(z.string(), z.unknown()).optional(),
+  externalIds: z.record(z.string(), z.unknown()).optional(),
+  tenantId: z.string().uuid().optional(),
+});
+
+export type CompanyCreate = z.infer<typeof CompanyCreateSchema>;
+
+export const CompanySchema = CompanyCreateSchema.extend({
+  id: z.string().uuid(),
+  tenantId: z.string().uuid(),
+  createdBy: z.string().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export type Company = z.infer<typeof CompanySchema>;
+
+export const CompanyAnalysisStatusSchema = z.enum([
+  "pending",
+  "running",
+  "completed",
+  "failed",
+]);
+export type CompanyAnalysisStatus = z.infer<typeof CompanyAnalysisStatusSchema>;
+
+export const CompanyAnalysisCreateSchema = z.object({
+  companyId: z.string().uuid(),
+  oneLineSummary: z.string().optional(),
+  matchedTechPath: z.string().optional(),
+  newTagCandidates: z.string().optional(),
+  status: CompanyAnalysisStatusSchema.optional(),
+  sourceRow: z.number().int().optional(),
+  businessInfo: z.record(z.string(), z.any()).optional(),
+  techInfo: z.record(z.string(), z.any()).optional(),
+  marketInfo: z.record(z.string(), z.any()).optional(),
+  riskInfo: z.record(z.string(), z.any()).optional(),
+  sources: z.record(z.string(), z.any()).or(z.array(z.any())).optional(),
+  maxRerankScore: z.number().optional(),
+  usedDocCount: z.number().int().optional(),
+  weakEvidence: z.boolean().optional(),
+  processingTimeMs: z.number().int().optional(),
+  llmTokensUsed: z.number().int().optional(),
+  errorMessage: z.string().optional(),
+  tenantId: z.string().uuid().optional(),
+});
+
+export type CompanyAnalysisCreate = z.infer<typeof CompanyAnalysisCreateSchema>;
+
+export const CompanyAnalysisSchema = CompanyAnalysisCreateSchema.extend({
+  id: z.string().uuid(),
+  tenantId: z.string().uuid(),
+  status: CompanyAnalysisStatusSchema,
+  company: CompanySchema.optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  createdBy: z.string().optional(),
+});
+
+export type CompanyAnalysis = z.infer<typeof CompanyAnalysisSchema>;
+
+export const AgentStatusSchema = z.enum(["active", "inactive", "error"]);
+export type AgentStatus = z.infer<typeof AgentStatusSchema>;
+
+export const AgentTypeSchema = z.enum([
+  "research",
+  "analysis",
+  "writing",
+  "monitoring",
+  "custom",
+]);
+export type AgentType = z.infer<typeof AgentTypeSchema>;
+
+export const AgentCreateSchema = z.object({
+  name: z.string().min(1),
+  description: z.string().optional(),
+  type: AgentTypeSchema.default("research"),
+  config: z.record(z.string(), z.any()).optional(),
+  systemPrompt: z.string().optional(),
+  tenantId: z.string().uuid().optional(),
+});
+
+export type AgentCreate = z.infer<typeof AgentCreateSchema>;
+
+export const AgentSchema = AgentCreateSchema.extend({
+  id: z.string().uuid(),
+  status: AgentStatusSchema,
+  avatarUrl: z.string().optional(),
+  version: z.string().default("1.0.0"),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  createdBy: z.string().uuid().optional(),
+});
+
+export type Agent = z.infer<typeof AgentSchema>;
+
+export const AgentTaskStatusSchema = z.enum([
+  "pending",
+  "queued",
+  "running",
+  "completed",
+  "failed",
+  "cancelled",
+]);
+export type AgentTaskStatus = z.infer<typeof AgentTaskStatusSchema>;
+
+export const AgentTaskPrioritySchema = z.enum([
+  "low",
+  "medium",
+  "high",
+  "urgent",
+]);
+export type AgentTaskPriority = z.infer<typeof AgentTaskPrioritySchema>;
+
+export const AgentTaskCreateSchema = z.object({
+  agentId: z.string().uuid(),
+  title: z.string().min(1),
+  description: z.string().optional(),
+  input: z.record(z.string(), z.any()).optional(),
+  priority: AgentTaskPrioritySchema.default("medium"),
+  config: z.record(z.string(), z.any()).optional(),
+  tenantId: z.string().uuid().optional(),
+});
+
+export type AgentTaskCreate = z.infer<typeof AgentTaskCreateSchema>;
+
+export const AgentTaskSchema = AgentTaskCreateSchema.extend({
+  id: z.string().uuid(),
+  status: AgentTaskStatusSchema,
+  output: z.record(z.string(), z.any()).optional(),
+  progress: z.number().min(0).max(100).default(0),
+  errorMessage: z.string().optional(),
+  queuedAt: z.string().optional(),
+  startedAt: z.string().optional(),
+  completedAt: z.string().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  createdBy: z.string().uuid().optional(),
+});
+
+export type AgentTask = z.infer<typeof AgentTaskSchema>;
+
+export const DocumentStatusSchema = z.enum([
+  "uploading",
+  "processing",
+  "ready",
+  "error",
+]);
+export type DocumentStatus = z.infer<typeof DocumentStatusSchema>;
+
+export const DocumentExtendedSchema = DocumentSchema.extend({
+  status: DocumentStatusSchema.default("ready"),
+  tenantId: z.string().uuid().optional(),
+  updatedAt: z.string(),
+});
+
+export type DocumentExtended = z.infer<typeof DocumentExtendedSchema>;
+
+export const HotspotTypeSchema = z.enum([
+  "trend",
+  "event",
+  "news",
+  "research",
+  "other",
+]);
+export type HotspotType = z.infer<typeof HotspotTypeSchema>;
+
+export const HotspotCreateSchema = z.object({
+  title: z.string().min(1),
+  description: z.string().optional(),
+  type: HotspotTypeSchema.default("news"),
+  sourceUrl: z.string().optional(),
+  publishedAt: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+  score: z.number().min(0).max(100).optional(),
+  tenantId: z.string().uuid().optional(),
+});
+
+export type HotspotCreate = z.infer<typeof HotspotCreateSchema>;
+
+export const HotspotSchema = HotspotCreateSchema.extend({
+  id: z.string().uuid(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export type Hotspot = z.infer<typeof HotspotSchema>;
+
+export const PaginationQuerySchema = z.object({
+  page: z.number().int().min(1).optional().default(1),
+  limit: z.number().int().min(1).max(100).optional().default(20),
+  sortBy: z.string().optional(),
+  sortOrder: z.enum(["asc", "desc"]).optional().default("desc"),
+});
+
+export type PaginationQuery = z.infer<typeof PaginationQuerySchema>;
+
+export const PaginatedResponseSchema = <T extends z.ZodTypeAny>(
+  itemSchema: T,
+) =>
+  z.object({
+    items: z.array(itemSchema),
+    total: z.number().int().nonnegative(),
+    page: z.number().int().min(1),
+    limit: z.number().int().min(1),
+    totalPages: z.number().int().min(0),
+  });
+
+export type PaginatedResponse<T> = {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};

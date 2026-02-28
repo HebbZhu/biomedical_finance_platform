@@ -311,12 +311,7 @@
     ]
   },
   "model_phase": {
-    "providers": [
-      "302_wisediag",
-      "302_baichuan_med",
-      "qwen",
-      "rule_based"
-    ],
+    "providers": ["302_wisediag", "302_baichuan_med", "qwen", "rule_based"],
     "results": [
       {
         "provider": "302_wisediag",

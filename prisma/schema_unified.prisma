@@ -1,0 +1,698 @@
+
+// 统一的数据模型 - Prisma schema for BioTech Intelligent Platform
+// 融合了四个项目的数据模型：
+// 1. biomedical_finance_platform (主项目)
+// 2. 公众号文章获取成库
+// 3. 企业分析agent
+// 4. new_biotech_agent_system
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// 核心用户与权限模块
+// ============================================
+
+model Tenant {
+  id        String   @id @default(uuid())
+  name      String
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // 关联关系
+  users                    User[]
+  roles                    Role[]
+  apiKeys                  ApiKey[]
+  valuationTasks           ValuationTask[]
+  analysisTasks            AnalysisTask[]
+  documents                Document[]
+  documentSnippets         DocumentSnippet[]
+  referenceParams          ReferenceParam[]
+  referenceParamReviewLogs ReferenceParamReviewLog[]
+  knowledgeItems           KnowledgeItem[]
+  knowledgeChatSessions    KnowledgeChatSession[]
+  knowledgeChatMessages    KnowledgeChatMessage[]
+  analyticsEvents          AnalyticsEvent[]
+  articles                 Article[]
+  articleTags              ArticleTag[]
+  tags                     Tag[]
+  categories               Category[]
+  companies                Company[]
+  companyAnalyses          CompanyAnalysis[]
+  agents                   Agent[]
+  agentTasks               AgentTask[]
+  dataSources              DataSource[]
+  dataCollectionTasks      DataCollectionTask[]
+  hotspots                 Hotspot[]
+  contentItems             ContentItem[]
+  podcasts                 Podcast[]
+
+  @@unique([name])
+}
+
+model User {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  email     String   @unique
+  name      String
+  password  String?
+  roleId    String?
+  role      Role?    @relation(fields: [roleId], references: [id])
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, email])
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  name        String
+  description String?
+  permissions Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users User[]
+
+  @@index([tenantId])
+}
+
+model ApiKey {
+  id         String   @id @default(uuid())
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id])
+  name       String
+  keyHash    String   @unique
+  role       String
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime @default(now())
+
+  @@index([tenantId, role])
+}
+
+// ============================================
+// 知识管理模块（保留主项目 + 扩展）
+// ============================================
+
+model Document {
+  id           String   @id @default(uuid())
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id])
+  title        String
+  originalName String
+  fileName     String
+  contentType  String
+  sizeBytes    Int
+  sha256       String
+  storagePath  String
+
+  sourceType   String   // manual_upload, wechat_api, external_api, etc.
+  sourceRef    String?
+  publishedYear Int?
+  notes        String?
+
+  referencedBy ReferenceParam[]
+  snippets     DocumentSnippet[]
+  knowledgeItems KnowledgeItem[]
+
+  createdAt    DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, sourceType])
+}
+
+model DocumentSnippet {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  documentId  String
+  document    Document @relation(fields: [documentId], references: [id])
+  content     String
+  pageStart   Int?
+  pageEnd     Int?
+  extractionMethod String
+  extractionModel String?
+  extractionConfidence Float?
+  reviewStatus String @default("pending")
+  reviewedBy String?
+  reviewedAt DateTime?
+  reviewComment String?
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  knowledgeItems KnowledgeItem[]
+
+  @@index([documentId])
+  @@index([tenantId, createdAt])
+}
+
+model ReferenceParam {
+  id           String   @id @default(uuid())
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id])
+
+  scopeLevel   String   // baseline | domain | project
+  region       String   // GLOBAL | US | CN
+
+  therapeuticArea String?
+  indicationKey   String?
+  indicationName  String?
+  modality        String?
+
+  projectId     String?
+  assetKey      String?
+  relationType  String   @default("company")
+  pipelineName  String?
+
+  paramKey      String
+
+  valueNumber   Float?
+  valueJson     Json?
+  unit          String
+
+  version       String
+  effectiveDate DateTime
+
+  status        String
+  createdBy     String?
+  approvedBy    String?
+  approvedAt    DateTime?
+  rejectedReason String?
+  locked        Boolean @default(false)
+
+  sourceType    String
+  sourceRef     String?
+  logicType     String?
+  logicSummary  String?
+  formulaExpression String?
+  formulaInputs Json?
+  confidence    Float
+  notes         String?
+
+  evidenceDocumentId String?
+  evidenceDocument   Document? @relation(fields: [evidenceDocumentId], references: [id])
+  reviewLogs      ReferenceParamReviewLog[]
+
+  createdAt     DateTime @default(now())
+
+  @@index([paramKey, scopeLevel, region])
+  @@index([indicationKey, region])
+  @@index([projectId, paramKey])
+  @@index([effectiveDate])
+  @@index([tenantId, createdAt])
+  @@index([tenantId, relationType, createdAt])
+}
+
+model ReferenceParamReviewLog {
+  id               String   @id @default(uuid())
+  tenantId         String
+  tenant           Tenant   @relation(fields: [tenantId], references: [id])
+  referenceParamId String
+  referenceParam   ReferenceParam @relation(fields: [referenceParamId], references: [id])
+  action           String
+  actor            String
+  comment          String?
+  meta             Json?
+  createdAt        DateTime @default(now())
+
+  @@index([referenceParamId, createdAt])
+  @@index([tenantId, createdAt])
+}
+
+model KnowledgeItem {
+  id            String   @id @default(uuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+
+  title         String
+  content       String
+  summary       String?
+  status        String
+  projectId     String?
+  sourceType    String
+  sourceRef     String?
+  tags          Json?
+
+  documentId    String?
+  document      Document? @relation(fields: [documentId], references: [id])
+  documentSnippetId String?
+  documentSnippet   DocumentSnippet? @relation(fields: [documentSnippetId], references: [id])
+
+  contributorName String
+  createdBy     String?
+  confirmedBy   String?
+  confirmedAt   DateTime?
+  publishedBy   String?
+  publishedAt   DateTime?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([tenantId, status, createdAt])
+  @@index([tenantId, projectId, createdAt])
+}
+
+model KnowledgeChatSession {
+  id            String   @id @default(uuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+  title         String
+  createdBy     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  messages      KnowledgeChatMessage[]
+
+  @@index([tenantId, createdAt])
+}
+
+model KnowledgeChatMessage {
+  id            String   @id @default(uuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+  sessionId     String
+  session       KnowledgeChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role          String
+  content       String
+  citations     Json?
+  createdAt     DateTime @default(now())
+
+  @@index([sessionId, createdAt])
+  @@index([tenantId, createdAt])
+}
+
+// ============================================
+// 财务估值模块（保留主项目）
+// ============================================
+
+model ValuationTask {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  status    String
+  progress  Int      @default(0)
+  errorMessage String?
+  startedAt DateTime?
+  completedAt DateTime?
+  inputs    Json
+  result    Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+}
+
+model AnalysisTask {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  status      String
+  progress    Int
+  currentStep String
+  result      Json?
+  errorMessage String?
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+}
+
+// ============================================
+// 公众号文章模块（来自公众号文章获取成库）
+// ============================================
+
+model Article {
+  id              String   @id @default(uuid())
+  tenantId        String
+  tenant          Tenant   @relation(fields: [tenantId], references: [id])
+  articleId       String?  // 原始文章ID
+  title           String
+  author          String?
+  publishDate     DateTime?
+  url             String
+  mpId            String?  // 公众号ID
+  mpName          String?  // 公众号名称
+  summary         String?
+  content         String?
+  rawContent      String?
+  contentLength   Int      @default(0)
+  wordCount       Int      @default(0)
+  readCount       Int      @default(0)
+  likeCount       Int      @default(0)
+  imageCount      Int      @default(0)
+  categoryId      String?
+  category        Category? @relation(fields: [categoryId], references: [id])
+  status          String   @default("pending")
+  contentHash     String?
+  sourceType      String   @default("wechat")
+  sourceRef       String?
+
+  articleTags     ArticleTag[]
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, mpId])
+  @@index([tenantId, status])
+  @@index([tenantId, contentHash])
+  @@index([tenantId, url])
+}
+
+model Tag {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  name        String
+  description String?
+  usageCount  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  articleTags ArticleTag[]
+
+  @@index([tenantId, name])
+  @@unique([tenantId, name])
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  name        String
+  description String?
+  parentId    String?
+  parent      Category? @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryHierarchy")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  articles    Article[]
+
+  @@index([tenantId])
+  @@unique([tenantId, name])
+}
+
+model ArticleTag {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id])
+  tagId     String
+  tag       Tag      @relation(fields: [tagId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([articleId])
+  @@index([tagId])
+  @@unique([articleId, tagId])
+}
+
+// ============================================
+// 企业研究模块（来自企业分析agent）
+// ============================================
+
+model Company {
+  id                    String   @id @default(uuid())
+  tenantId              String
+  tenant                Tenant   @relation(fields: [tenantId], references: [id])
+  name                  String
+  normalizedName        String?
+  stockCode             String?
+  stockExchange         String?
+  businessScope         String?
+  registeredCapital     String?
+  establishmentDate     DateTime?
+  legalRepresentative   String?
+  region                String?
+  industry              String?
+  parentCompanyName     String?
+  topShareholderName    String?
+  companyStatus         String?
+  businessInfoRaw       Json?
+
+  companyAnalyses       CompanyAnalysis[]
+  createdBy             String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([tenantId, name])
+  @@index([tenantId, normalizedName])
+  @@index([tenantId, stockCode])
+}
+
+model CompanyAnalysis {
+  id                  String   @id @default(uuid())
+  tenantId            String
+  tenant              Tenant   @relation(fields: [tenantId], references: [id])
+  companyId           String
+  company             Company  @relation(fields: [companyId], references: [id])
+
+  oneLineSummary      String?
+  matchedTechPath     String?
+  newTagCandidates    String?
+  status              String   @default("pending")
+  sourceRow           Int?
+
+  // 分析结果详情
+  businessInfo        Json?
+  techInfo            Json?
+  marketInfo          Json?
+  riskInfo            Json?
+
+  // 来源信息
+  sources             Json?
+  maxRerankScore      Float?
+  usedDocCount        Int?
+  weakEvidence        Boolean  @default(false)
+
+  // 处理元数据
+  processingTimeMs    Int?
+  llmTokensUsed       Int?
+  errorMessage        String?
+
+  createdBy           String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, companyId])
+  @@index([tenantId, status])
+}
+
+// ============================================
+// 数据采集模块（融合多个项目）
+// ============================================
+
+model DataSource {
+  id                  String   @id @default(uuid())
+  tenantId            String
+  tenant              Tenant   @relation(fields: [tenantId], references: [id])
+  name                String
+  type                String   // wechat, bocha_search, biz_api, rss, custom_api, etc.
+  config              Json     // 数据源配置
+  status              String   @default("active")
+  lastSyncAt          DateTime?
+  lastSyncStatus      String?
+  healthCheckInterval Int?
+  lastHealthCheckAt   DateTime?
+  healthStatus        String?
+  createdBy           String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  dataCollectionTasks DataCollectionTask[]
+
+  @@index([tenantId, type])
+  @@index([tenantId, status])
+}
+
+model DataCollectionTask {
+  id             String   @id @default(uuid())
+  tenantId       String
+  tenant         Tenant   @relation(fields: [tenantId], references: [id])
+  dataSourceId   String
+  dataSource     DataSource @relation(fields: [dataSourceId], references: [id])
+  name           String
+  type           String   // manual, scheduled, automatic
+  config         Json
+  schedule       Json?    // Cron表达式等调度配置
+  status         String   @default("pending")
+  startedAt      DateTime?
+  completedAt    DateTime?
+  progress       Int      @default(0)
+  totalItems     Int      @default(0)
+  processedItems Int      @default(0)
+  failedItems    Int      @default(0)
+  errorMessage   String?
+  resultSummary  Json?
+  createdBy      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, dataSourceId])
+  @@index([tenantId, status])
+}
+
+// ============================================
+// 智能体模块（来自new_biotech_agent_system）
+// ============================================
+
+model Agent {
+  id             String   @id @default(uuid())
+  tenantId       String
+  tenant         Tenant   @relation(fields: [tenantId], references: [id])
+  name           String
+  type           String   // information_radar, senior_editor, senior_writer, senior_proofreader, etc.
+  description    String?
+  config         Json
+  status         String   @default("active")
+  version        String?
+  createdBy      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  agentTasks     AgentTask[]
+
+  @@index([tenantId, type])
+  @@index([tenantId, status])
+}
+
+model AgentTask {
+  id              String   @id @default(uuid())
+  tenantId        String
+  tenant          Tenant   @relation(fields: [tenantId], references: [id])
+  agentId         String
+  agent           Agent    @relation(fields: [agentId], references: [id])
+  name            String
+  type            String
+  inputData       Json
+  resultData      Json?
+  status          String   @default("pending")
+  priority        String   @default("normal")
+  startedAt       DateTime?
+  completedAt     DateTime?
+  processingTimeMs Int?
+  errorMessage    String?
+  metadata        Json?
+  parentTaskId    String?
+  parentTask      AgentTask? @relation("AgentTaskHierarchy", fields: [parentTaskId], references: [id])
+  childTasks      AgentTask[] @relation("AgentTaskHierarchy")
+  createdBy       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, agentId])
+  @@index([tenantId, status])
+  @@index([tenantId, priority])
+}
+
+// ============================================
+// 内容创作模块（来自new_biotech_agent_system）
+// ============================================
+
+model Hotspot {
+  id              String   @id @default(uuid())
+  tenantId        String
+  tenant          Tenant   @relation(fields: [tenantId], references: [id])
+  title           String
+  summary         String?
+  keywords        Json?
+  articles        Json?    // 相关文章
+  clusterId       String?
+  trendScore      Float?
+  sourceCount     Int      @default(0)
+  firstDetectedAt DateTime?
+  lastSeenAt      DateTime?
+  status          String   @default("active")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, status])
+  @@index([tenantId, clusterId])
+}
+
+model ContentItem {
+  id              String   @id @default(uuid())
+  tenantId        String
+  tenant          Tenant   @relation(fields: [tenantId], references: [id])
+  title           String
+  type            String   // article_framework, full_article, podcast_script, xiaohongshu, etc.
+  content         Json
+  status          String   @default("draft")
+  sourceHotspotId String?
+  sourceHotspot   Hotspot? @relation(fields: [sourceHotspotId], references: [id])
+  agentTaskId     String?
+  agentTask       AgentTask? @relation(fields: [agentTaskId], references: [id])
+  createdBy       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, type])
+  @@index([tenantId, status])
+}
+
+model Podcast {
+  id              String   @id @default(uuid())
+  tenantId        String
+  tenant          Tenant   @relation(fields: [tenantId], references: [id])
+  title           String
+  description     String?
+  script          Json?
+  audioUrl        String?
+  durationSeconds Int?
+  status          String   @default("draft")
+  agentTaskId     String?
+  agentTask       AgentTask? @relation(fields: [agentTaskId], references: [id])
+  createdBy       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, status])
+}
+
+// ============================================
+// 分析事件模块（保留主项目）
+// ============================================
+
+model AnalyticsEvent {
+  id            String   @id @default(uuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+  eventType     String
+  actorName     String?
+  actorApiKeyId String?
+  sessionId     String?
+  clientId      String?
+  requestPath   String?
+  requestMethod String?
+  pagePath      String?
+  ipAddress     String?
+  userAgent     String?
+  referrer      String?
+  metadata      Json?
+  createdAt     DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, eventType, createdAt])
+  @@index([tenantId, actorName, createdAt])
+  @@index([tenantId, sessionId, createdAt])
+}
+

@@ -6,11 +6,15 @@ dotenv.config();
 
 const prisma = new PrismaClient();
 
-const GLOBAL_REQUIRED_KEYS = ["discount_rate", "tax_rate", "opex_rate"] as const;
+const GLOBAL_REQUIRED_KEYS = [
+  "discount_rate",
+  "tax_rate",
+  "opex_rate",
+] as const;
 const COMMERCIAL_KEYS = [
   "target_patients",
   "price_per_patient",
-  "peak_market_share"
+  "peak_market_share",
 ] as const;
 
 type CoverageGap = {
@@ -30,7 +34,7 @@ const hasApprovedParam = async (args: {
   allowBaselineFallback?: boolean;
 }) => {
   const regions = [args.region, "GLOBAL"].filter(
-    (region, idx, arr) => arr.indexOf(region) === idx
+    (region, idx, arr) => arr.indexOf(region) === idx,
   );
 
   for (const region of regions) {
@@ -42,9 +46,9 @@ const hasApprovedParam = async (args: {
         region,
         indicationKey: args.indicationKey ?? undefined,
         status: "approved",
-        effectiveDate: { lte: new Date() }
+        effectiveDate: { lte: new Date() },
       },
-      select: { id: true }
+      select: { id: true },
     });
     if (foundDomain) return true;
   }
@@ -59,9 +63,9 @@ const hasApprovedParam = async (args: {
         scopeLevel: "baseline",
         region,
         status: "approved",
-        effectiveDate: { lte: new Date() }
+        effectiveDate: { lte: new Date() },
       },
-      select: { id: true }
+      select: { id: true },
     });
     if (foundBaseline) return true;
   }
@@ -71,7 +75,7 @@ const hasApprovedParam = async (args: {
 
 const main = async () => {
   const tenants = await prisma.tenant.findMany({
-    orderBy: { createdAt: "asc" }
+    orderBy: { createdAt: "asc" },
   });
 
   const report: any = {
@@ -87,43 +91,48 @@ const main = async () => {
       documents: await prisma.document.count(),
       snippets: await prisma.documentSnippet.count(),
       valuationTasks: await prisma.valuationTask.count(),
-      analysisTasks: await prisma.analysisTask.count()
+      analysisTasks: await prisma.analysisTask.count(),
     },
     tenantSummaries: [] as any[],
-    criticalGaps: [] as CoverageGap[]
+    criticalGaps: [] as CoverageGap[],
   };
 
   for (const tenant of tenants) {
-    const [referenceCount, documentCount, snippetCount, valuationCount, analysisCount] =
-      await Promise.all([
-        prisma.referenceParam.count({ where: { tenantId: tenant.id } }),
-        prisma.document.count({ where: { tenantId: tenant.id } }),
-        prisma.documentSnippet.count({ where: { tenantId: tenant.id } }),
-        prisma.valuationTask.count({ where: { tenantId: tenant.id } }),
-        prisma.analysisTask.count({ where: { tenantId: tenant.id } })
-      ]);
+    const [
+      referenceCount,
+      documentCount,
+      snippetCount,
+      valuationCount,
+      analysisCount,
+    ] = await Promise.all([
+      prisma.referenceParam.count({ where: { tenantId: tenant.id } }),
+      prisma.document.count({ where: { tenantId: tenant.id } }),
+      prisma.documentSnippet.count({ where: { tenantId: tenant.id } }),
+      prisma.valuationTask.count({ where: { tenantId: tenant.id } }),
+      prisma.analysisTask.count({ where: { tenantId: tenant.id } }),
+    ]);
 
     const byStatus = await prisma.referenceParam.groupBy({
       by: ["status"],
       where: { tenantId: tenant.id },
-      _count: { _all: true }
+      _count: { _all: true },
     });
 
     const lockedCount = await prisma.referenceParam.count({
-      where: { tenantId: tenant.id, locked: true }
+      where: { tenantId: tenant.id, locked: true },
     });
 
     const evidenceLinkedCount = await prisma.referenceParam.count({
       where: {
         tenantId: tenant.id,
-        evidenceDocumentId: { not: null }
-      }
+        evidenceDocumentId: { not: null },
+      },
     });
 
     const regionDistribution = await prisma.referenceParam.groupBy({
       by: ["region"],
       where: { tenantId: tenant.id },
-      _count: { _all: true }
+      _count: { _all: true },
     });
 
     const globalMissingKeys: string[] = [];
@@ -132,7 +141,7 @@ const main = async () => {
         tenantId: tenant.id,
         paramKey: key,
         region: "GLOBAL",
-        allowBaselineFallback: true
+        allowBaselineFallback: true,
       });
       if (!exists) globalMissingKeys.push(key);
     }
@@ -146,7 +155,7 @@ const main = async () => {
             paramKey: key,
             region,
             indicationKey: indication.id,
-            allowBaselineFallback: false
+            allowBaselineFallback: false,
           });
           if (!exists) missingKeys.push(key);
         }
@@ -158,7 +167,7 @@ const main = async () => {
             region,
             indicationKey: indication.id,
             indicationName: indication.name,
-            missingKeys
+            missingKeys,
           });
         }
       }
@@ -173,7 +182,7 @@ const main = async () => {
         documents: documentCount,
         snippets: snippetCount,
         valuationTasks: valuationCount,
-        analysisTasks: analysisCount
+        analysisTasks: analysisCount,
       },
       quality: {
         byStatus: byStatus.reduce<Record<string, number>>((acc, item) => {
@@ -187,25 +196,30 @@ const main = async () => {
         evidenceLinkedRate:
           referenceCount === 0
             ? 0
-            : Number(((evidenceLinkedCount / referenceCount) * 100).toFixed(2))
+            : Number(((evidenceLinkedCount / referenceCount) * 100).toFixed(2)),
       },
-      regionDistribution: regionDistribution.reduce<Record<string, number>>((acc, item) => {
-        acc[item.region] = item._count._all;
-        return acc;
-      }, {}),
+      regionDistribution: regionDistribution.reduce<Record<string, number>>(
+        (acc, item) => {
+          acc[item.region] = item._count._all;
+          return acc;
+        },
+        {},
+      ),
       strictValuationReadiness: {
-        globalMissingKeys
-      }
+        globalMissingKeys,
+      },
     });
   }
 
-  report.criticalGaps = report.criticalGaps.sort((a: CoverageGap, b: CoverageGap) => {
-    const tenantCmp = a.tenantName.localeCompare(b.tenantName);
-    if (tenantCmp !== 0) return tenantCmp;
-    const regionCmp = a.region.localeCompare(b.region);
-    if (regionCmp !== 0) return regionCmp;
-    return a.indicationName.localeCompare(b.indicationName);
-  });
+  report.criticalGaps = report.criticalGaps.sort(
+    (a: CoverageGap, b: CoverageGap) => {
+      const tenantCmp = a.tenantName.localeCompare(b.tenantName);
+      if (tenantCmp !== 0) return tenantCmp;
+      const regionCmp = a.region.localeCompare(b.region);
+      if (regionCmp !== 0) return regionCmp;
+      return a.indicationName.localeCompare(b.indicationName);
+    },
+  );
 
   const scoreCard = report.tenantSummaries.map((tenant: any) => ({
     tenantId: tenant.tenantId,
@@ -214,7 +228,7 @@ const main = async () => {
     approvedParams: tenant.quality.byStatus.approved ?? 0,
     pendingParams: tenant.quality.byStatus.pending ?? 0,
     evidenceLinkedRate: tenant.quality.evidenceLinkedRate,
-    globalMissingKeys: tenant.strictValuationReadiness.globalMissingKeys.length
+    globalMissingKeys: tenant.strictValuationReadiness.globalMissingKeys.length,
   }));
 
   console.log(
@@ -224,11 +238,11 @@ const main = async () => {
         totals: report.totals,
         scoreCard,
         criticalGapCount: report.criticalGaps.length,
-        criticalGaps: report.criticalGaps.slice(0, 20)
+        criticalGaps: report.criticalGaps.slice(0, 20),
       },
       null,
-      2
-    )
+      2,
+    ),
   );
 };
 

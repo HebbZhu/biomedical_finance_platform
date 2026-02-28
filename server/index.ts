@@ -5,16 +5,56 @@ import express from "express";
 import { createServer } from "http";
 import path from "path";
 import { fileURLToPath } from "url";
-import { randomUUID } from "crypto";
 import routes from "./routes";
 import { log } from "./observability/logger";
-import { getMetricsSnapshot, recordRequest } from "./observability/metrics";
+import { getMetricsSnapshot } from "./observability/metrics";
 import { authenticate, requireRole } from "./auth";
 import { bootstrapQueuedValuations } from "./jobs/valuationQueue";
 import { bootstrapQueuedAnalysis } from "./jobs/analysisQueue";
+import { bootstrapWeChatDailyScheduler } from "./services/wechat-scheduler";
+import { requestLogger } from "./middleware/request-logger";
+import { errorHandler } from "./middleware/error-handler";
+import { initRabbitMQ } from "./mq";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const listenWithFallback = async (
+  server: ReturnType<typeof createServer>,
+  preferredPort: number,
+) => {
+  const maxAttempts = 20;
+  let port = preferredPort;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const opened = await new Promise<boolean>((resolve, reject) => {
+      const onError = (err: NodeJS.ErrnoException) => {
+        server.off("listening", onListening);
+        if (err.code === "EADDRINUSE") {
+          resolve(false);
+          return;
+        }
+        reject(err);
+      };
+      const onListening = () => {
+        server.off("error", onError);
+        resolve(true);
+      };
+      server.once("error", onError);
+      server.once("listening", onListening);
+      server.listen(port);
+    });
+
+    if (opened) {
+      return port;
+    }
+    port += 1;
+  }
+
+  throw new Error(
+    `Failed to bind server port after ${maxAttempts} attempts (starting from ${preferredPort})`,
+  );
+};
 
 async function startServer() {
   const app = express();
@@ -24,34 +64,7 @@ async function startServer() {
   // Override via JSON_BODY_LIMIT if needed (e.g. "1mb", "2mb").
   app.use(express.json({ limit: process.env.JSON_BODY_LIMIT ?? "2mb" }));
 
-  app.use((req, res, next) => {
-    const requestId = randomUUID();
-    (req as { id?: string }).id = requestId;
-
-    const start = Date.now();
-    res.on("finish", () => {
-      const durationMs = Date.now() - start;
-      const route = req.originalUrl.split("?")[0];
-      const status = res.statusCode;
-
-      recordRequest({
-        method: req.method,
-        route,
-        status,
-        durationMs
-      });
-
-      log("info", "http_request", {
-        requestId,
-        method: req.method,
-        route,
-        statusCode: status,
-        durationMs
-      });
-    });
-
-    next();
-  });
+  app.use(requestLogger);
 
   app.get("/metrics", authenticate, requireRole("admin"), (_req, res) => {
     res.json({ success: true, data: getMetricsSnapshot() });
@@ -59,42 +72,7 @@ async function startServer() {
 
   app.use("/api/v1", routes);
 
-  app.use((err: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {
-    const requestId = (req as { id?: string }).id;
-
-    const typed = err as any;
-    if (typed?.type === "entity.too.large") {
-      return res.status(413).json({
-        success: false,
-        error: {
-          message: "Request body too large",
-          code: "PAYLOAD_TOO_LARGE",
-          details: { limit: process.env.JSON_BODY_LIMIT ?? "2mb" }
-        }
-      });
-    }
-    if (typed?.type === "entity.parse.failed") {
-      return res.status(400).json({
-        success: false,
-        error: { message: "Malformed JSON request body", code: "MALFORMED_JSON" }
-      });
-    }
-
-    log("error", "unhandled_error", {
-      requestId,
-      route: req.originalUrl,
-      method: req.method,
-      error: err instanceof Error ? err.message : err
-    });
-
-    res.status(500).json({
-      success: false,
-      error: {
-        message: "Internal server error",
-        code: "INTERNAL_ERROR"
-      }
-    });
-  });
+  app.use(errorHandler);
 
   const staticPath =
     process.env.NODE_ENV === "production"
@@ -103,25 +81,35 @@ async function startServer() {
 
   app.use(express.static(staticPath));
 
-  app.get("*", (_req, res) => {
+  app.get("/{*path}", (_req, res) => {
     res.sendFile(path.join(staticPath, "index.html"));
   });
 
   // Default to 8000 in development to avoid clashing with Vite (3000).
   const envPort = process.env.PORT ? Number(process.env.PORT) : NaN;
-  const port =
-    Number.isFinite(envPort) ? envPort : process.env.NODE_ENV === "production" ? 3000 : 8000;
+  const port = Number.isFinite(envPort)
+    ? envPort
+    : process.env.NODE_ENV === "production"
+      ? 3000
+      : 8000;
 
+  await initRabbitMQ();
   await bootstrapQueuedValuations();
   await bootstrapQueuedAnalysis();
+  await bootstrapWeChatDailyScheduler();
 
-  server.listen(port, () => {
-    log("info", "server_started", { port });
-  });
+  const boundPort = await listenWithFallback(server, port);
+  if (boundPort !== port) {
+    log("warn", "server_port_fallback", {
+      requestedPort: port,
+      boundPort,
+    });
+  }
+  log("info", "server_started", { port: boundPort });
 }
 
 startServer().catch((err) => {
   log("error", "server_bootstrap_failed", {
-    error: err instanceof Error ? err.message : err
+    error: err instanceof Error ? err.message : err,
   });
 });
