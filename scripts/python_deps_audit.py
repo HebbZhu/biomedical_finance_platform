@@ -104,7 +104,7 @@ def generate_lock_file(requirements_file: Path, lock_file: Path) -> bool:
         sys.executable, "-m", "pip", "freeze"
     ]
     
-    returncode, stdout, stderr = run_command(cwd=requirements_file.parent)
+    returncode, stdout, stderr = run_command(cmd, cwd=requirements_file.parent)
     
     if returncode != 0:
         print(f"    Warning: Could not generate freeze output")
@@ -148,7 +148,7 @@ def audit_with_pip_audit(requirements_file: Path) -> Dict:
         "--progress-spinner", "off"
     ]
     
-    returncode, stdout, stderr = run_command(cwd=requirements_file.parent)
+    returncode, stdout, stderr = run_command(cmd, cwd=requirements_file.parent)
     
     result = {
         "file": str(requirements_file.relative_to(PROJECT_ROOT)),
@@ -189,7 +189,7 @@ def audit_with_pip(requirements_file: Path) -> Dict:
         "--format=freeze"
     ]
     
-    returncode, stdout, stderr = run_command(cwd=requirements_file.parent)
+    returncode, stdout, stderr = run_command(cmd, cwd=requirements_file.parent)
     
     result = {
         "file": str(requirements_file.relative_to(PROJECT_ROOT)),

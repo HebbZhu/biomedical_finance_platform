@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTranslation } from "react-i18next";
 import { TrendingUp, TrendingDown, Minus, Flame, RefreshCw, ArrowRight, BarChart3 } from "lucide-react";
+import { authedFetch } from "@/lib/auth";
 
 interface HotspotTopic {
   id: string;
@@ -28,9 +30,7 @@ export default function HotspotsPage() {
   const { data: hotspotsData, isLoading: hotspotsLoading, refetch: refetchHotspots } = useQuery({
     queryKey: ["hotspots"],
     queryFn: async () => {
-      const res = await fetch("/api/hotspot/hotspots?limit=20", {
-        headers: { "Content-Type": "application/json" },
-      });
+      const res = await authedFetch("/api/v1/hotspot/hotspots?limit=20");
       if (!res.ok) throw new Error("Failed to fetch hotspots");
       return res.json();
     },
@@ -39,9 +39,7 @@ export default function HotspotsPage() {
   const { data: trendingData, isLoading: trendingLoading } = useQuery({
     queryKey: ["trending"],
     queryFn: async () => {
-      const res = await fetch("/api/hotspot/hotspots/trending?limit=10", {
-        headers: { "Content-Type": "application/json" },
-      });
+      const res = await authedFetch("/api/v1/hotspot/hotspots/trending?limit=10");
       if (!res.ok) throw new Error("Failed to fetch trending");
       return res.json();
     },
@@ -50,9 +48,7 @@ export default function HotspotsPage() {
   const { data: categoriesData } = useQuery({
     queryKey: ["hotspot-categories"],
     queryFn: async () => {
-      const res = await fetch("/api/hotspot/hotspots/categories", {
-        headers: { "Content-Type": "application/json" },
-      });
+      const res = await authedFetch("/api/v1/hotspot/hotspots/categories");
       if (!res.ok) throw new Error("Failed to fetch categories");
       return res.json();
     },
@@ -89,6 +85,7 @@ export default function HotspotsPage() {
   const categories = categoriesData?.data?.distribution || {};
 
   return (
+    <DashboardLayout>
     <div className="container mx-auto py-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
@@ -261,5 +258,6 @@ export default function HotspotsPage() {
         </TabsContent>
       </Tabs>
     </div>
+    </DashboardLayout>
   );
 }

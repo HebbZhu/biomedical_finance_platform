@@ -1,51 +1,78 @@
-import zhCN from './locales/zh-CN';
-import enUS from './locales/en-US';
+﻿import enUS from "./locales/en-US";
+import zhCN from "./locales/zh-CN";
 
-const resources = {
-  'zh-CN': {
-    translation: zhCN
-  },
-  'en-US': {
-    translation: enUS
-  }
+export type SupportedLanguage = "zh-CN" | "en-US";
+
+type TranslationTree = {
+  [key: string]: string | TranslationTree;
 };
 
-export function getTranslation(language: string = 'zh-CN') {
-  const locale = language.startsWith('zh') ? 'zh-CN' : 'en-US';
-  return resources[locale]?.translation || resources['zh-CN'].translation;
+const resources: Record<SupportedLanguage, { translation: TranslationTree }> = {
+  "zh-CN": {
+    translation: zhCN,
+  },
+  "en-US": {
+    translation: enUS,
+  },
+};
+
+function normalizeLanguage(language?: string): SupportedLanguage {
+  if (!language) return "zh-CN";
+  return language.startsWith("zh") ? "zh-CN" : "en-US";
 }
 
-export function t(key: string, language: string = 'zh-CN') {
+function getByPath(
+  source: TranslationTree,
+  keyPath: string,
+): string | undefined {
+  const keys = keyPath.split(".");
+  let current: string | TranslationTree | undefined = source;
+
+  for (const key of keys) {
+    if (!current || typeof current === "string") return undefined;
+    current = current[key];
+  }
+
+  return typeof current === "string" ? current : undefined;
+}
+
+export function getTranslation(language: string = "zh-CN"): TranslationTree {
+  const locale = normalizeLanguage(language);
+  return resources[locale].translation;
+}
+
+export function t(key: string, language: string = "zh-CN"): string {
   const translations = getTranslation(language);
-  return translations[key] || key;
+  return getByPath(translations, key) ?? key;
 }
 
-export function getLanguageFromRequest(req: any): string {
-  // 从请求头获取语言
-  const acceptLanguage = req.headers['accept-language'];
-  if (acceptLanguage) {
-    const languages = acceptLanguage.split(',');
+export function getLanguageFromRequest(req: any): SupportedLanguage {
+  const acceptLanguage = req?.headers?.["accept-language"];
+  if (typeof acceptLanguage === "string") {
+    const languages = acceptLanguage.split(",");
     for (const lang of languages) {
-      const locale = lang.split(';')[0].trim();
-      if (resources[locale]) {
+      const locale = lang.split(";")[0]?.trim();
+      if (locale === "zh-CN" || locale === "en-US") {
         return locale;
+      }
+      if (locale?.startsWith("zh")) {
+        return "zh-CN";
+      }
+      if (locale?.startsWith("en")) {
+        return "en-US";
       }
     }
   }
-  // 从查询参数获取语言
-  if (req.query && req.query.language) {
-    const lang = req.query.language as string;
-    if (resources[lang]) {
-      return lang;
-    }
+
+  const queryLanguage = req?.query?.language;
+  if (typeof queryLanguage === "string") {
+    return normalizeLanguage(queryLanguage);
   }
-  // 从请求体获取语言
-  if (req.body && req.body.language) {
-    const lang = req.body.language;
-    if (resources[lang]) {
-      return lang;
-    }
+
+  const bodyLanguage = req?.body?.language;
+  if (typeof bodyLanguage === "string") {
+    return normalizeLanguage(bodyLanguage);
   }
-  // 默认语言
-  return 'zh-CN';
+
+  return "zh-CN";
 }

@@ -1,6 +1,6 @@
 import express from "express";
 import prisma from "../db/prisma";
-import { getAuthContext } from "../auth";
+import { getAuthContext, requireCapability } from "../auth";
 import { sendSuccess, sendError } from "../utils/response";
 import { WeChatSource } from "../services/wechat-source";
 import { log } from "../observability/logger";
@@ -8,8 +8,9 @@ import { runDomainGovernanceAgent } from "../services/governance";
 import { AccuracyMode } from "../services/governance/types";
 
 const router = express.Router();
+router.use(requireCapability("scheduler.manage"));
 
-router.post("/wechat-source/fetch", async (req, res) => {
+router.post(["/wechat-source/fetch", "/platform/wechat-source/fetch"], async (req, res) => {
   try {
     const auth = getAuthContext(req);
     const { sourceId, ghid, apiUrl, apiKey } = req.body;
@@ -140,7 +141,9 @@ router.post("/wechat-source/fetch", async (req, res) => {
   }
 });
 
-router.post("/wechat-source/article-detail", async (req, res) => {
+router.post(
+  ["/wechat-source/article-detail", "/platform/wechat-source/article-detail"],
+  async (req, res) => {
   try {
     const auth = getAuthContext(req);
     const { sourceId, articleUrl, ghid, apiUrl, apiKey } = req.body;
@@ -272,7 +275,9 @@ router.post("/wechat-source/article-detail", async (req, res) => {
   }
 });
 
-router.post("/wechat-source/health-check", async (req, res) => {
+router.post(
+  ["/wechat-source/health-check", "/platform/wechat-source/health-check"],
+  async (req, res) => {
   try {
     const auth = getAuthContext(req);
     const { sourceId, ghid, apiUrl, apiKey } = req.body;

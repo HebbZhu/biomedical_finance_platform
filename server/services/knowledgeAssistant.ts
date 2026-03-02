@@ -10,6 +10,7 @@ import {
   QWEN_BASE_URL,
   QWEN_MODEL,
 } from "../config";
+import { mmrRerank, simpleEmbedding } from "./mmr";
 
 export type KnowledgeCitation = {
   type: "knowledge" | "snippet";
@@ -90,9 +91,18 @@ export const retrieveKnowledgeCitations = async (args: {
   tenantId: string;
   message: string;
   projectId?: string;
+  options?: {
+    useMMR?: boolean;
+    lambda?: number;
+    topK?: number;
+  };
 }) => {
   const tokens = tokenize(args.message);
   const keyword = tokens[0] ?? args.message.trim();
+  
+  const useMMR = args.options?.useMMR ?? true;
+  const lambda = args.options?.lambda ?? 0.5;
+  const topK = args.options?.topK ?? 8;
 
   const knowledgeRows = await prisma.knowledgeItem.findMany({
     where: {
@@ -150,10 +160,7 @@ export const retrieveKnowledgeCitations = async (args: {
         },
       };
     })
-    .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 5)
-    .map((item) => item.citation);
+    .filter((item) => item.score > 0);
 
   const snippetCitations = snippetRows
     .map((row) => {
@@ -169,12 +176,29 @@ export const retrieveKnowledgeCitations = async (args: {
         },
       };
     })
-    .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 5)
-    .map((item) => item.citation);
+    .filter((item) => item.score > 0);
 
-  return [...knowledgeCitations, ...snippetCitations].slice(0, 8);
+  const allCitations = [...knowledgeCitations, ...snippetCitations];
+  
+  let finalCitations: typeof allCitations;
+  
+  if (useMMR && allCitations.length > topK) {
+    const mmrCandidates = allCitations.map(item => ({
+      id: item.citation.id,
+      content: item.citation.excerpt || item.citation.title || "",
+      score: item.score,
+      category: item.citation.type,
+    }));
+    
+    const reranked = mmrRerank(args.message, mmrCandidates, { topK, lambda });
+    const rerankedIds = new Set(reranked.map(r => r.id));
+    
+    finalCitations = allCitations.filter(c => rerankedIds.has(c.citation.id));
+  } else {
+    finalCitations = allCitations.sort((a, b) => b.score - a.score).slice(0, topK);
+  }
+
+  return finalCitations.map((item) => item.citation);
 };
 
 const buildFallbackAnswer = (
@@ -194,6 +218,7 @@ const buildFallbackAnswer = (
 const askModelWithCitations = async (args: {
   message: string;
   citations: KnowledgeCitation[];
+  history?: Array<{ role: string; content: string }>;
 }) => {
   const modelConfig = getChatModelConfig();
   if (!modelConfig) return null;
@@ -206,6 +231,27 @@ const askModelWithCitations = async (args: {
     source_ref: item.sourceRef,
   }));
 
+  const messages: Array<{ role: string; content: string }> = [
+    {
+      role: "system",
+      content: "你是生物医药领域的专业助手。请用简体中文回答用户问题，回答要准确、简洁、有条理。",
+    },
+  ];
+
+  if (args.history && args.history.length > 0) {
+    for (const msg of args.history) {
+      messages.push({
+        role: msg.role === "assistant" ? "assistant" : "user",
+        content: msg.content,
+      });
+    }
+  }
+
+  messages.push({
+    role: "user",
+    content: args.message,
+  });
+
   const response = await fetch(`${modelConfig.baseUrl}/chat/completions`, {
     method: "POST",
     headers: {
@@ -215,26 +261,7 @@ const askModelWithCitations = async (args: {
     body: JSON.stringify({
       model: modelConfig.model,
       temperature: 0.2,
-      messages: [
-        {
-          role: "system",
-          content:
-            "你是生物医药估值知识助手。只可基于给定证据回答，不得臆造。回答用中文，尽量结构化且简洁。",
-        },
-        {
-          role: "user",
-          content: JSON.stringify({
-            task: "answer_from_curated_knowledge",
-            question: args.message,
-            evidence: context,
-            rules: [
-              "如果证据不足，明确写“证据不足”。",
-              "结尾给出“证据编号”列表，例如 [1][3]。",
-              "不要输出JSON。",
-            ],
-          }),
-        },
-      ],
+      messages,
     }),
   });
 
@@ -250,16 +277,93 @@ const askModelWithCitations = async (args: {
   return content.trim();
 };
 
+const MAX_CONTEXT_MESSAGES = 20;
+
+const compressHistory = async (
+  history: Array<{ role: string; content: string }>
+): Promise<Array<{ role: string; content: string }>> => {
+  if (history.length <= MAX_CONTEXT_MESSAGES) {
+    return history;
+  }
+
+  const recentMessages = history.slice(-10);
+  const olderMessages = history.slice(0, -10);
+  
+  const summaryPrompt = `请用50字以内总结以下对话的要点：
+${olderMessages.map(m => `${m.role === "user" ? "用户" : "助手"}: ${m.content}`).join("\n")}`;
+
+  const modelConfig = getChatModelConfig();
+  if (!modelConfig) {
+    return recentMessages;
+  }
+
+  try {
+    const response = await fetch(`${modelConfig.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${modelConfig.apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: modelConfig.model,
+        temperature: 0.3,
+        messages: [
+          { role: "system", content: "你是一个对话摘要助手，请简洁总结。" },
+          { role: "user", content: summaryPrompt },
+        ],
+      }),
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      const summary = data?.choices?.[0]?.message?.content;
+      if (summary) {
+        return [
+          { role: "system", content: `[之前对话摘要] ${summary}` },
+          ...recentMessages,
+        ];
+      }
+    }
+  } catch (error) {
+    console.error("上下文压缩失败:", error);
+  }
+
+  return recentMessages;
+};
+
 export const runKnowledgeAssistant = async (args: {
   tenantId: string;
   message: string;
   projectId?: string;
+  history?: Array<{ role: string; content: string }>;
 }) => {
+  let processedHistory = args.history || [];
+  if (processedHistory.length > MAX_CONTEXT_MESSAGES) {
+    processedHistory = await compressHistory(processedHistory);
+  }
+
   const citations = await retrieveKnowledgeCitations(args);
-  const llmAnswer =
-    citations.length > 0
-      ? await askModelWithCitations({ message: args.message, citations })
-      : null;
-  const answer = llmAnswer ?? buildFallbackAnswer(args.message, citations);
+  
+  let answer: string;
+  let llmAnswer: string | null = null;
+  
+  try {
+    llmAnswer = await askModelWithCitations({ 
+      message: args.message, 
+      citations,
+      history: processedHistory,
+    });
+  } catch (error) {
+    console.error("LLM调用失败:", error);
+  }
+  
+  if (llmAnswer) {
+    answer = llmAnswer;
+  } else if (citations.length > 0) {
+    answer = buildFallbackAnswer(args.message, citations);
+  } else {
+    answer = "抱歉，我现在无法回答您的问题。请稍后再试。";
+  }
+  
   return { answer, citations };
 };

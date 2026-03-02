@@ -338,7 +338,7 @@ class RuleBasedModelProvider implements ModelProvider {
 
   async extract(args: { companyName: string; materials: SourceMaterial[] }) {
     const materialHints = args.materials
-      .map((m) => m.content.toLowerCase())
+      .map((m) => String((m as { content?: unknown })?.content ?? "").toLowerCase())
       .join("\n");
     const likelyOncology =
       materialHints.includes("oncology") || materialHints.includes("cancer");
@@ -374,6 +374,16 @@ class RuleBasedModelProvider implements ModelProvider {
       },
       responseSnapshot: draft,
     } satisfies ModelExtraction;
+  }
+
+  async complete(args: {
+    prompt: string;
+    maxTokens?: number;
+    temperature?: number;
+  }): Promise<{ text: string }> {
+    return {
+      text: `Rule-based fallback response. Prompt preview: ${truncate(args.prompt, 280)}`,
+    };
   }
 }
 
@@ -896,13 +906,16 @@ export const getModelProviders = (providerNames: string[]): ModelProvider[] => {
       );
       continue;
     }
-    if (name === "qwen" && QWEN_API_KEY && QWEN_BASE_URL) {
+    if ((name === "qwen" && QWEN_API_KEY && QWEN_BASE_URL) || (name === "openai" && OPENAI_API_KEY && OPENAI_BASE_URL?.includes("dashscope"))) {
+      const apiKey = name === "openai" && OPENAI_API_KEY?.includes("dashscope") ? OPENAI_API_KEY : QWEN_API_KEY;
+      const baseUrl = name === "openai" && OPENAI_API_KEY?.includes("dashscope") ? OPENAI_BASE_URL : QWEN_BASE_URL;
+      const model = name === "openai" && OPENAI_API_KEY?.includes("dashscope") ? OPENAI_MODEL : QWEN_MODEL;
       providers.push(
         new OpenAICompatibleModelProvider({
-          name: "qwen",
-          baseUrl: QWEN_BASE_URL,
-          apiKey: QWEN_API_KEY,
-          model: QWEN_MODEL,
+          name: name === "openai" && OPENAI_API_KEY?.includes("dashscope") ? "qwen" : name,
+          baseUrl: baseUrl || "",
+          apiKey: apiKey || "",
+          model: model || "",
           supportsJsonMode: true,
           temperature: 0.1,
           maxSourceItems: 8,
@@ -923,4 +936,9 @@ export const getModelProviders = (providerNames: string[]): ModelProvider[] => {
   }
 
   return providers;
+};
+
+export const getDefaultProvider = (): ModelProvider => {
+  const providers = getModelProviders(["openai", "qwen", "302_baichuan_med", "302_wisediag", "rule_based"]);
+  return providers[0] || new RuleBasedModelProvider();
 };

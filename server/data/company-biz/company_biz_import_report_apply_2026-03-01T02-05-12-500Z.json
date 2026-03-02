@@ -1,0 +1,14 @@
+{
+  "mode": "apply",
+  "tenantName": "Default Tenant",
+  "tenantId": "tenant-default",
+  "inputPath": "D:\\trac_project\\biomedical_finance_platform\\server\\data\\company-biz\\company_biz_master.jsonl",
+  "totalRows": 312,
+  "processed": 312,
+  "skipped": 0,
+  "failed": 0,
+  "warnings": [],
+  "validationWarningsSample": [
+    "missing_key_fields_company_name_or_credit_no"
+  ]
+}

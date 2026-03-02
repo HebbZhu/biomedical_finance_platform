@@ -7,13 +7,16 @@ import {
   CompanyAnalysisCreateSchema,
   CompanyCreateSchema,
 } from "../../shared/schema";
+import { buildCompanyDataQualityMeta } from "../services/entity-resolution/company-quality";
 
 const router = express.Router();
 
 const toIso = (value: Date | null | undefined) =>
   value ? value.toISOString() : undefined;
 
-const mapCompanyBase = (company: any) => ({
+const mapCompanyBase = (company: any) => {
+  const quality = buildCompanyDataQualityMeta(company);
+  return {
   id: company.id,
   tenantId: company.tenantId,
   name: company.name,
@@ -37,7 +40,16 @@ const mapCompanyBase = (company: any) => ({
   createdBy: company.createdBy ?? undefined,
   createdAt: toIso(company.createdAt),
   updatedAt: toIso(company.updatedAt),
-});
+    data_quality: {
+      missing_fields: quality.missingFields,
+      source: quality.source,
+      updated_at: quality.updatedAt,
+      quality_score: quality.qualityScore,
+      quality_level: quality.qualityLevel,
+      warnings: quality.warnings ?? undefined,
+    },
+  };
+};
 
 const mapCompanyAnalysisBase = (analysis: any) => ({
   id: analysis.id,

@@ -409,7 +409,7 @@ export default function ValuationResult() {
   // Format helpers
   const formatCurrency = (val: number | undefined | null) => {
     if (val === undefined || val === null) return "-";
-    return new Intl.NumberFormat(language === "zh" ? "zh-CN" : "en-US", {
+    return new Intl.NumberFormat(language === "zh-CN" ? "zh-CN" : "en-US", {
       style: "currency",
       currency: "USD",
       maximumFractionDigits: 0,
@@ -425,9 +425,9 @@ export default function ValuationResult() {
 
   const formatHeatmapCellValue = (val: number | undefined | null) => {
     if (val == null || !Number.isFinite(val)) return "-";
-    const divisor = language === "zh" ? 100_000_000 : 1_000_000;
+    const divisor = language === "zh-CN" ? 100_000_000 : 1_000_000;
     return (val / divisor).toLocaleString(
-      language === "zh" ? "zh-CN" : "en-US",
+      language === "zh-CN" ? "zh-CN" : "en-US",
       {
         minimumFractionDigits: 1,
         maximumFractionDigits: 1,

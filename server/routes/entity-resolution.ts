@@ -17,7 +17,11 @@ import { ingestAliyunProfileToKnowledge } from "../services/entity-resolution/co
 import { enqueueEntityResolutionManualReview } from "../services/entity-resolution/company-review-queue";
 import { runDomainGovernanceAgent } from "../services/governance";
 import { AccuracyMode } from "../services/governance/types";
-import { ENTITY_REVIEW_CONFIDENCE_THRESHOLD } from "../config";
+import {
+  DISCLOSURE_DATA_QUALITY_THRESHOLD,
+  ENTITY_REVIEW_CONFIDENCE_THRESHOLD,
+} from "../config";
+import { buildCompanyDataQualityMeta } from "../services/entity-resolution/company-quality";
 
 const router = express.Router();
 
@@ -244,6 +248,8 @@ router.post("/entity-resolution/company/governed", async (req, res) => {
   try {
     const auth = getAuthContext(req);
     const { name, aliases, anchors } = req.body;
+    const mode: AccuracyMode =
+      req.query.mode === "disclosure" ? "disclosure" : "research";
 
     if (!name) {
       return sendError(res, 400, "Company name is required", "BAD_REQUEST");
@@ -350,6 +356,36 @@ router.post("/entity-resolution/company/governed", async (req, res) => {
       }
     }
 
+    let dataQuality: ReturnType<typeof buildCompanyDataQualityMeta> | undefined;
+    if (knowledgeIngestion.persisted && knowledgeIngestion.companyId) {
+      const companyRecord = await prisma.company.findFirst({
+        where: { id: knowledgeIngestion.companyId, tenantId: auth.tenantId },
+      });
+      if (companyRecord) {
+        dataQuality = buildCompanyDataQualityMeta(companyRecord);
+      }
+    }
+
+    const disclosureQualityBlocked =
+      mode === "disclosure" &&
+      dataQuality != null &&
+      (dataQuality.qualityScore < DISCLOSURE_DATA_QUALITY_THRESHOLD ||
+        dataQuality.missingFields.length > 0 ||
+        (dataQuality.warnings?.length ?? 0) > 0);
+
+    if (disclosureQualityBlocked) {
+      return sendError(
+        res,
+        412,
+        "Disclosure mode requires high-quality company data",
+        "QUALITY_GATE_BLOCKED",
+        {
+          threshold: DISCLOSURE_DATA_QUALITY_THRESHOLD,
+          dataQuality,
+        },
+      );
+    }
+
     const finalConfidence =
       result.governance?.confidence ?? canonicalDecision.confidence ?? 0;
     const queueReasons: string[] = [];
@@ -406,6 +442,7 @@ router.post("/entity-resolution/company/governed", async (req, res) => {
         },
         toolReview,
         knowledgeIngestion,
+        dataQuality,
       },
       canonicalization: canonicalDecision,
       reviewQueue,

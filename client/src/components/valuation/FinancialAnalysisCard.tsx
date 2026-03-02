@@ -48,7 +48,7 @@ export const FinancialAnalysisCard: React.FC<FinancialAnalysisCardProps> = ({
     if (!Number.isFinite(million)) return "-";
     const abs = Math.abs(million);
     const sign = million < 0 ? "-" : "";
-    if (language === "zh") {
+    if (language === "zh-CN") {
       if (abs >= 100) {
         return `${sign}$${(abs / 100).toLocaleString("zh-CN", {
           minimumFractionDigits: fractionDigits,
@@ -67,7 +67,7 @@ export const FinancialAnalysisCard: React.FC<FinancialAnalysisCardProps> = ({
   };
 
   const localizeSensitivityLabel = (label: string) => {
-    if (language !== "zh") return label;
+    if (language !== "zh-CN") return label;
     return label.replace(/^Price\s*/i, "定价 ").replace(/^Cost\s*/i, "成本 ");
   };
 
@@ -306,7 +306,7 @@ export const FinancialAnalysisCard: React.FC<FinancialAnalysisCardProps> = ({
                     y={sensitivityData[0]?.base}
                     stroke="red"
                     strokeDasharray="3 3"
-                    label={language === "zh" ? "基准情景" : "Base Case"}
+                    label={language === "zh-CN" ? "基准情景" : "Base Case"}
                   />
                   <Bar dataKey="value" fill="#8884d8" barSize={40}>
                     {sensitivityData.map((entry: any, index: number) => (

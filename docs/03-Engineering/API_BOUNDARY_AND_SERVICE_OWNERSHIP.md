@@ -27,3 +27,9 @@
 - 破坏性变更必须走 API 版本升级（例如 `/api/v2/*`）。
 - 同步发布“迁移指南 + 兼容窗口 + 下线日期”。
 - 必须在 `CHANGELOG.md` 标注 BREAKING CHANGE。
+
+## 前缀策略（2026-03-01 起）
+
+- 对外 API 统一为 `/api/v1/*`。
+- 禁止新增无版本前缀的 `/api/*` 新接口。
+- 路由唯一归属明细见：`docs/03-Engineering/ROUTE_OWNERSHIP_MATRIX_2026-03-01.md`。

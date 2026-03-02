@@ -1,5 +1,5 @@
 import prisma from "../../db/prisma";
-import { modelProviders } from "../providers/modelProviders";
+import { getDefaultProvider } from "../../providers/modelProviders";
 
 export type AgentType = "valuation" | "analysis" | "knowledge" | "extraction" | "research";
 
@@ -39,9 +39,16 @@ const AGENT_HANDLERS: Record<AgentType, (input: Record<string, any>, context?: R
 
   knowledge: async (input) => {
     const { query } = input;
-    const provider = modelProviders.getDefaultProvider();
+    const provider = getDefaultProvider();
     
     try {
+      if (!provider.complete) {
+        return {
+          answer: "Knowledge provider does not support completion.",
+          query,
+        };
+      }
+
       const response = await provider.complete({
         prompt: `Answer the following question about biotech/pharma: ${query}\n\nProvide a detailed answer.`,
         maxTokens: 500,

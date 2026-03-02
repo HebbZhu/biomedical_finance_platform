@@ -4,7 +4,7 @@ import {
   AnalyticsEventTrackSchema,
 } from "../../shared/schema";
 import prisma from "../db/prisma";
-import { getAuthContext, requireRole } from "../auth";
+import { getAuthContext, requireCapability } from "../auth";
 import { recordAnalyticsEvent, mapAnalyticsEvent } from "./analytics-helpers";
 
 const router = Router();
@@ -61,7 +61,41 @@ router.post("/analytics/events", async (req, res) => {
   return sendSuccess(res, { tracked: true });
 });
 
-router.get("/analytics/events", requireRole("admin"), async (req, res) => {
+router.post(
+  "/platform/analytics/events",
+  requireCapability("platform.access"),
+  async (req, res) => {
+    const auth = getAuthContext(req);
+    const parsed = AnalyticsEventTrackSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return sendError(
+        res,
+        400,
+        "Invalid analytics event payload",
+        "VALIDATION_ERROR",
+        parsed.error.flatten(),
+      );
+    }
+
+    const payload = parsed.data;
+    await recordAnalyticsEvent({
+      req,
+      tenantId: auth.tenantId,
+      apiKeyId: auth.apiKeyId,
+      fallbackActorName: payload.userName ?? auth.keyName,
+      eventType: payload.eventType,
+      pagePath: payload.pagePath,
+      metadata: payload.metadata,
+    });
+
+    return sendSuccess(res, { tracked: true });
+  },
+);
+
+router.get(
+  ["/analytics/events", "/platform/analytics/events"],
+  requireCapability("analytics.view"),
+  async (req, res) => {
   const auth = getAuthContext(req);
   const parsed = AnalyticsEventListQuerySchema.safeParse(req.query);
   if (!parsed.success) {
@@ -94,9 +128,13 @@ router.get("/analytics/events", requireRole("admin"), async (req, res) => {
     count: events.length,
     events: events.map(mapAnalyticsEvent),
   });
-});
+  },
+);
 
-router.get("/analytics/summary", requireRole("admin"), async (req, res) => {
+router.get(
+  ["/analytics/summary", "/platform/analytics/summary"],
+  requireCapability("analytics.view"),
+  async (req, res) => {
   const auth = getAuthContext(req);
   const parsed = AnalyticsSummaryQuerySchema.safeParse(req.query);
   if (!parsed.success) {
@@ -158,6 +196,7 @@ router.get("/analytics/summary", requireRole("admin"), async (req, res) => {
     byEventType,
     topUsers,
   });
-});
+  },
+);
 
 export default router;

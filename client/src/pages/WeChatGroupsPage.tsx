@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import DashboardLayout from "@/components/layout/DashboardLayout";
+import PlatformLayout from "@/components/layout/PlatformLayout";
 import {
   Card,
   CardContent,
@@ -32,31 +32,40 @@ import { api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useTranslation } from 'react-i18next';
+import axios from "axios";
 
 interface WeChatGroup {
   id: string;
   name: string;
   description: string | null;
   ghids: string[];
-  sortOrder: number;
-  enabled: boolean;
-  createdAt: string;
-  updatedAt: string;
+  sortOrder?: number;
+  enabled?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 interface WeChatArticle {
   id: string;
   ghid: string;
   title: string;
-  digest: string | null;
-  contentUrl: string;
-  coverImageUrl: string | null;
-  author: string | null;
-  publishTime: string | null;
-  isOriginal: boolean;
-  isPaid: boolean;
-  sourceUrl: string | null;
+  digest?: string | null;
+  contentUrl?: string;
+  coverImageUrl?: string | null;
+  author?: string | null;
+  publishTime?: string | null;
+  isOriginal?: boolean;
+  isPaid?: boolean;
+  sourceUrl?: string | null;
 }
+
+type UpdateWeChatGroupPayload = {
+  name?: string;
+  description?: string;
+  ghids?: string[];
+  sortOrder?: number;
+  enabled?: boolean;
+};
 
 export default function WeChatGroupsPage() {
   const queryClient = useQueryClient();
@@ -98,17 +107,28 @@ export default function WeChatGroupsPage() {
       setNewGroup({ name: "", description: "", ghids: [], sortOrder: 0, enabled: true });
       await queryClient.invalidateQueries({ queryKey: ["wechat-groups"] });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
+      const message = axios.isAxiosError(error)
+        ? error.message
+        : error instanceof Error
+          ? error.message
+          : undefined;
       toast({
         title: t('wechat.createGroupFailed'),
-        description: error?.message ?? t('wechat.createGroupFailedDescription'),
+        description: message ?? t('wechat.createGroupFailedDescription'),
         variant: "destructive",
       });
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ groupId, payload }: { groupId: string; payload: any }) =>
+    mutationFn: ({
+      groupId,
+      payload,
+    }: {
+      groupId: string;
+      payload: UpdateWeChatGroupPayload;
+    }) =>
       api.updateWeChatGroup(groupId, payload),
     onSuccess: async () => {
       toast({ title: t('wechat.updateGroupSuccess'), description: t('wechat.updateGroupSuccessDescription') });
@@ -117,10 +137,15 @@ export default function WeChatGroupsPage() {
       setEditGhids("");
       await queryClient.invalidateQueries({ queryKey: ["wechat-groups"] });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
+      const message = axios.isAxiosError(error)
+        ? error.message
+        : error instanceof Error
+          ? error.message
+          : undefined;
       toast({
         title: t('wechat.updateGroupFailed'),
-        description: error?.message ?? t('wechat.updateGroupFailedDescription'),
+        description: message ?? t('wechat.updateGroupFailedDescription'),
         variant: "destructive",
       });
     },
@@ -132,10 +157,15 @@ export default function WeChatGroupsPage() {
       toast({ title: t('wechat.deleteGroupSuccess'), description: t('wechat.deleteGroupSuccessDescription') });
       await queryClient.invalidateQueries({ queryKey: ["wechat-groups"] });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
+      const message = axios.isAxiosError(error)
+        ? error.message
+        : error instanceof Error
+          ? error.message
+          : undefined;
       toast({
         title: t('wechat.deleteGroupFailed'),
-        description: error?.message ?? t('wechat.deleteGroupFailedDescription'),
+        description: message ?? t('wechat.deleteGroupFailedDescription'),
         variant: "destructive",
       });
     },
@@ -147,10 +177,15 @@ export default function WeChatGroupsPage() {
       toast({ title: t('wechat.crawlStarted'), description: t('wechat.crawlStartedDescription') });
       await queryClient.invalidateQueries({ queryKey: ["wechat-articles", selectedGroup?.id] });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
+      const message = axios.isAxiosError(error)
+        ? error.message
+        : error instanceof Error
+          ? error.message
+          : undefined;
       toast({
         title: t('wechat.crawlFailed'),
-        description: error?.message ?? t('wechat.crawlFailedDescription'),
+        description: message ?? t('wechat.crawlFailedDescription'),
         variant: "destructive",
       });
     },
@@ -173,11 +208,15 @@ export default function WeChatGroupsPage() {
 
   const handleCreateGroup = () => {
     if (!newGroup.name.trim()) {
-      toast({ title: "错误", description: "请输入分组名称", variant: "destructive" });
+      toast({
+        title: "Validation Error",
+        description: "Please input group name.",
+        variant: "destructive",
+      });
       return;
     }
     if (newGroup.ghids.length === 0) {
-      toast({ title: "错误", description: "请添加至少一个 GHID", variant: "destructive" });
+      toast({ title: "閿欒", description: "璇锋坊鍔犺嚦灏戜竴涓?GHID", variant: "destructive" });
       return;
     }
     createMutation.mutate(newGroup);
@@ -278,7 +317,7 @@ export default function WeChatGroupsPage() {
   };
 
   return (
-    <DashboardLayout>
+    <PlatformLayout>
       <div className="space-y-6 p-6">
         <div className="flex items-center justify-between">
           <div>
@@ -320,7 +359,11 @@ export default function WeChatGroupsPage() {
                         {group.enabled ? t('common.enabled') : t('common.disabled')}
                       </Badge>
                     </TableCell>
-                    <TableCell>{new Date(group.createdAt).toLocaleDateString()}</TableCell>
+                    <TableCell>
+                      {group.createdAt
+                        ? new Date(group.createdAt).toLocaleDateString()
+                        : "-"}
+                    </TableCell>
                     <TableCell>
                       <div className="flex gap-2">
                         <Button
@@ -440,7 +483,7 @@ export default function WeChatGroupsPage() {
                 <div className="flex flex-wrap gap-2">
                   {newGroup.ghids.map((ghid) => (
                     <Badge key={ghid} variant="secondary" className="cursor-pointer" onClick={() => removeGhidFromNewGroup(ghid)}>
-                      {ghid} ×
+                      {ghid} 脳
                     </Badge>
                   ))}
                 </div>
@@ -593,6 +636,7 @@ export default function WeChatGroupsPage() {
           </DialogContent>
         </Dialog>
       </div>
-    </DashboardLayout>
+    </PlatformLayout>
   );
 }
+

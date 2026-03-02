@@ -1,0 +1,2 @@
+"""ChEMBL ingestion service."""
+

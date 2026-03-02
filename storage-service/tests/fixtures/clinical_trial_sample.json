@@ -1,0 +1,63 @@
+{
+  "hasResults": true,
+  "protocolSection": {
+    "identificationModule": {
+      "nctId": "NCT01234567",
+      "briefTitle": "Pembrolizumab in Advanced Solid Tumors"
+    },
+    "statusModule": {
+      "overallStatus": "RECRUITING",
+      "lastUpdatePostDateStruct": {
+        "date": "2026-02-28"
+      }
+    },
+    "designModule": {
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "INTERVENTIONAL",
+      "enrollmentInfo": {
+        "count": 150
+      }
+    },
+    "conditionsModule": {
+      "conditions": [
+        "Non-Small Cell Lung Cancer",
+        "Melanoma"
+      ]
+    },
+    "sponsorCollaboratorsModule": {
+      "leadSponsor": {
+        "name": "Merck Sharp & Dohme LLC"
+      }
+    },
+    "armsInterventionsModule": {
+      "interventions": [
+        {
+          "name": "Pembrolizumab",
+          "type": "DRUG",
+          "otherNames": [
+            "MK-3475",
+            "KEYTRUDA®"
+          ]
+        },
+        {
+          "name": "Placebo",
+          "type": "DRUG",
+          "otherNames": []
+        }
+      ]
+    },
+    "outcomesModule": {
+      "primaryOutcomes": [
+        {
+          "measure": "Objective Response Rate"
+        },
+        {
+          "measure": "Progression-Free Survival"
+        }
+      ]
+    }
+  }
+}
+

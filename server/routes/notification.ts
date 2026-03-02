@@ -24,7 +24,7 @@ const SendNotificationSchema = z.object({
   message: z.string().min(1),
   priority: z.enum(["low", "normal", "high", "urgent"]).default("normal"),
   channels: z.array(z.enum(["email", "webhook", "websocket", "sms"])).min(1),
-  metadata: z.record(z.any()).optional(),
+  metadata: z.record(z.string(), z.any()).optional(),
   scheduledAt: z.string().optional(),
   expiresAt: z.string().optional(),
 });
@@ -33,7 +33,7 @@ const CreateRuleSchema = z.object({
   name: z.string().min(1).max(100),
   description: z.string().optional(),
   eventType: z.string(),
-  conditions: z.record(z.any()).optional(),
+  conditions: z.record(z.string(), z.any()).optional(),
   actions: z.object({
     channels: z.array(z.enum(["email", "webhook", "websocket", "sms"])),
     template: z.string().optional(),
@@ -51,7 +51,7 @@ router.get("/health", (_req, res) => {
   return sendSuccess(res, { status: "ok", service: "notification" });
 });
 
-router.post("/notifications", async (req: Request, res: Response) => {
+router.post("/", async (req: Request, res: Response) => {
   const auth = getAuthContext(req);
   const parsed = SendNotificationSchema.safeParse(req.body);
   
@@ -84,7 +84,7 @@ router.post("/notifications", async (req: Request, res: Response) => {
   }
 });
 
-router.get("/notifications", async (req: Request, res: Response) => {
+router.get("/", async (req: Request, res: Response) => {
   const auth = getAuthContext(req);
   const parsed = NotificationQuerySchema.safeParse(req.query);
   
@@ -112,7 +112,7 @@ router.get("/notifications", async (req: Request, res: Response) => {
   }
 });
 
-router.get("/notifications/unread-count", async (req: Request, res: Response) => {
+router.get("/unread-count", async (req: Request, res: Response) => {
   const auth = getAuthContext(req);
 
   try {
@@ -126,7 +126,7 @@ router.get("/notifications/unread-count", async (req: Request, res: Response) =>
   }
 });
 
-router.post("/notifications/:id/read", async (req: Request, res: Response) => {
+router.post("/:id/read", async (req: Request, res: Response) => {
   const auth = getAuthContext(req);
   const { id } = req.params;
 
@@ -141,7 +141,7 @@ router.post("/notifications/:id/read", async (req: Request, res: Response) => {
   }
 });
 
-router.post("/notifications/read-all", async (req: Request, res: Response) => {
+router.post("/read-all", async (req: Request, res: Response) => {
   const auth = getAuthContext(req);
 
   try {

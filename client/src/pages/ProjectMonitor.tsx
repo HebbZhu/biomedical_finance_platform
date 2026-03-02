@@ -71,7 +71,7 @@ import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { formatUsdHumanByLanguage } from "@/lib/moneyDisplay";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useLanguage, type Language } from "@/contexts/LanguageContext";
 import {
   Area,
   AreaChart,
@@ -117,7 +117,7 @@ const MOCK_DB: Record<string, any> = {
 const getProjectMockData = (
   projectId: string,
   projectInputs: any,
-  language: "zh" | "en" = "en",
+  language: Language = "en-US",
 ) => {
   // If we have specific mock data for this ID, use it
   if (MOCK_DB[projectId]) return MOCK_DB[projectId];
@@ -133,7 +133,7 @@ const getProjectMockData = (
       prevalence: `${(seed % 15) + 1}%`,
       incidence: `${(seed % 500) + 50}/100,000`,
       patient_population:
-        language === "zh"
+        language === "zh-CN"
           ? `${(seed % 10) + 0.5}百万（美国）`
           : `${(seed % 10) + 0.5}M (US)`,
       growth_rate: `${(seed % 5) + 1}% CAGR`,
@@ -172,12 +172,12 @@ const getProjectMockData = (
     },
     capital_info: {
       stage: isPublic
-        ? language === "zh"
+        ? language === "zh-CN"
           ? "\u7EB3\u65AF\u8FBE\u514B\u4E0A\u5E02"
           : "NASDAQ Listed"
         : "Series B",
       investors: isPublic
-        ? language === "zh"
+        ? language === "zh-CN"
           ? "\u516C\u53F8\u516C\u5F00\u5E02\u573A"
           : "Public"
         : "Sequoia, OrbiMed",
@@ -1038,12 +1038,12 @@ export default function ProjectMonitor() {
                       <Card>
                         <CardHeader>
                           <CardTitle>
-                            {language === "zh"
+                            {language === "zh-CN"
                               ? "\u6570\u636E\u6EAF\u6E90\u4E0E\u8BA1\u7B97\u903B\u8F91"
                               : "Data Provenance & Calculation Logic"}
                           </CardTitle>
                           <CardDescription>
-                            {language === "zh"
+                            {language === "zh-CN"
                               ? "\u5C55\u793A\u5173\u952E\u53C2\u6570\u7684\u6765\u6E90\u3001\u672A\u89E3\u51B3\u9879\u548C\u516C\u5F0F\u5047\u8BBE"
                               : "explicit source for every key parameter, unresolved fields, and formula assumptions"}
                           </CardDescription>
@@ -1052,7 +1052,7 @@ export default function ProjectMonitor() {
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
                             <div className="rounded border p-3">
                               <div className="text-muted-foreground">
-                                {language === "zh"
+                                {language === "zh-CN"
                                   ? "\u672A\u89E3\u51B3\u53C2\u6570"
                                   : "unresolved params"}
                               </div>
@@ -1063,7 +1063,7 @@ export default function ProjectMonitor() {
                             </div>
                             <div className="rounded border p-3">
                               <div className="text-muted-foreground">
-                                {language === "zh"
+                                {language === "zh-CN"
                                   ? "\u9884\u8BBE\u53C2\u6570"
                                   : "preset params"}
                               </div>
@@ -1074,7 +1074,7 @@ export default function ProjectMonitor() {
                             </div>
                             <div className="rounded border p-3">
                               <div className="text-muted-foreground">
-                                {language === "zh"
+                                {language === "zh-CN"
                                   ? "\u5168\u5C40\u5047\u8BBE"
                                   : "global assumptions"}
                               </div>
@@ -1091,7 +1091,7 @@ export default function ProjectMonitor() {
                             <Card className="bg-muted/20">
                               <CardHeader className="pb-3">
                                 <CardTitle className="text-sm">
-                                  {language === "zh"
+                                  {language === "zh-CN"
                                     ? "\u5168\u5C40\u5047\u8BBE"
                                     : "Global Assumptions"}
                                 </CardTitle>
@@ -1122,7 +1122,7 @@ export default function ProjectMonitor() {
                                 {(selectedProject?.global_assumptions || [])
                                   .length === 0 ? (
                                   <div className="text-muted-foreground">
-                                    {language === "zh"
+                                    {language === "zh-CN"
                                       ? "\u6682\u65E0\u5168\u5C40\u5047\u8BBE\u6570\u636E\u3002"
                                       : "No global assumption data."}
                                   </div>
@@ -1133,7 +1133,7 @@ export default function ProjectMonitor() {
                             <Card className="bg-muted/20">
                               <CardHeader className="pb-3">
                                 <CardTitle className="text-sm">
-                                  {language === "zh"
+                                  {language === "zh-CN"
                                     ? "\u8BA1\u7B97\u89C4\u5219"
                                     : "Calculation Rules"}
                                 </CardTitle>
@@ -1166,7 +1166,7 @@ export default function ProjectMonitor() {
                                     ?.formulas || []
                                 ).length ? (
                                   <div className="text-muted-foreground">
-                                    {language === "zh"
+                                    {language === "zh-CN"
                                       ? "\u6682\u65E0\u8BA1\u7B97\u89C4\u5219\u3002"
                                       : "No calculation rules attached."}
                                   </div>
@@ -1179,7 +1179,7 @@ export default function ProjectMonitor() {
                             <Card>
                               <CardHeader className="pb-3">
                                 <CardTitle className="text-sm">
-                                  {language === "zh"
+                                  {language === "zh-CN"
                                     ? "\u672A\u89E3\u51B3\u53C2\u6570"
                                     : "Unresolved Parameters"}
                                 </CardTitle>
@@ -1211,7 +1211,7 @@ export default function ProjectMonitor() {
                                         ?.unresolved_params || []
                                     ).length === 0 ? (
                                       <div className="text-muted-foreground">
-                                        {language === "zh"
+                                        {language === "zh-CN"
                                           ? "\u65E0\u672A\u89E3\u51B3\u53C2\u6570\u3002"
                                           : "No unresolved parameters."}
                                       </div>
@@ -1224,7 +1224,7 @@ export default function ProjectMonitor() {
                             <Card>
                               <CardHeader className="pb-3">
                                 <CardTitle className="text-sm">
-                                  {language === "zh"
+                                  {language === "zh-CN"
                                     ? "\u53C2\u6570\u6765\u6E90\u8FFD\u8E2A"
                                     : "Parameter Source Trace"}
                                 </CardTitle>
@@ -1278,7 +1278,7 @@ export default function ProjectMonitor() {
                       </div>
                       <Badge variant="secondary" className="font-mono">
                         {selectedProject.inputs?.pipelines?.length || 0}{" "}
-                        {language === "zh" ? "\u6761\u7BA1\u7EBF" : "Pipelines"}
+                        {language === "zh-CN" ? "\u6761\u7BA1\u7EBF" : "Pipelines"}
                       </Badge>
                     </div>
 
@@ -1309,7 +1309,7 @@ export default function ProjectMonitor() {
                                   </span>
                                   <span className="text-sm text-muted-foreground ml-auto mr-4">
                                     {pipeline.indications?.length || 0}{" "}
-                                    {language === "zh"
+                                    {language === "zh-CN"
                                       ? "\u4E2A\u9002\u5E94\u75C7"
                                       : "Indications"}
                                   </span>

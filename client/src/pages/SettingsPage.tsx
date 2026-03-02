@@ -52,7 +52,7 @@ export default function SettingsPage() {
               </div>
             </div>
           </CardContent>
-        </div>
+        </Card>
       </div>
     </DashboardLayout>
   );

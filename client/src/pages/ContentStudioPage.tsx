@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
+import axios from "axios";
 
 type Format =
   | "long_article"
@@ -39,10 +40,15 @@ export default function ContentStudioPage() {
 
   const workflowMutation = useMutation({
     mutationFn: api.runContentWorkflow,
-    onError: (error: any) => {
+    onError: (error: unknown) => {
+      const message = axios.isAxiosError(error)
+        ? error.message
+        : error instanceof Error
+          ? error.message
+          : "Request failed";
       toast({
         title: "Workflow failed",
-        description: error?.message ?? "Request failed",
+        description: message,
         variant: "destructive",
       });
     },
@@ -159,7 +165,7 @@ export default function ContentStudioPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">
-              {(templates.data ?? []).map((tpl: any) => (
+              {(templates.data ?? []).map((tpl) => (
                 <div key={tpl.id} className="rounded border p-3">
                   <div className="flex items-center justify-between">
                     <div className="font-medium">{tpl.name}</div>
@@ -215,7 +221,7 @@ export default function ContentStudioPage() {
               <CardContent className="space-y-2">
                 {(workflowMutation.data.claimReview.matrix ?? [])
                   .slice(0, 12)
-                  .map((row: any) => (
+                  .map((row) => (
                     <div key={row.id} className="rounded border p-2 text-xs">
                       <div className="font-medium">{row.id}</div>
                       <div className="mt-1">{row.claim}</div>

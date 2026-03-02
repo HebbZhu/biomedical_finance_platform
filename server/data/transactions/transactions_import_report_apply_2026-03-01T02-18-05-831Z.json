@@ -1,0 +1,18 @@
+{
+  "mode": "apply",
+  "tenantName": "Default Tenant",
+  "tenantId": "tenant-default",
+  "inputPath": "D:\\trac_project\\biomedical_finance_platform\\server\\data\\transactions\\transactions_master.jsonl",
+  "totalRows": 320,
+  "created": 0,
+  "skipped": 320,
+  "failed": 0,
+  "unresolvedDrugs": 224,
+  "matchedByDictionary": 6,
+  "matchedByExact": 80,
+  "matchedByFuzzy": 10,
+  "autoLearnedAssetAliases": 90,
+  "normalizedAmountRows": 127,
+  "warnings": [],
+  "dictionaryPath": "D:\\trac_project\\biomedical_finance_platform\\server\\data\\transactions\\asset-alias-dictionary.json"
+}

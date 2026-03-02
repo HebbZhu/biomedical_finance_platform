@@ -1,5 +1,5 @@
 import prisma from "../../db/prisma";
-import { modelProviders } from "../providers/modelProviders";
+import { getDefaultProvider } from "../../providers/modelProviders";
 
 export interface ExtractedEntity {
   type: "company" | "drug" | "target" | "indication" | "clinical_trial" | "transaction";
@@ -67,7 +67,7 @@ export class KnowledgeExtractionEngine {
 
   constructor(tenantId: string) {
     this.tenantId = tenantId;
-    this.llmProvider = modelProviders.getDefaultProvider();
+    this.llmProvider = getDefaultProvider();
   }
 
   async extractEntitiesFromText(text: string): Promise<ExtractedEntity[]> {
@@ -305,7 +305,6 @@ JSON output:`;
             create: {
               tenantId: this.tenantId,
               standardName: entity.name,
-              normalizedName: entity.normalizedName,
               aliases: entity.properties.aliases || [],
               drugType: entity.properties.drugType || "unknown",
               companyId,

@@ -56,6 +56,30 @@ export default function KnowledgeGraphDashboard() {
     queryFn: () => api.listClinicalTrials({ limit: 10 }),
   });
 
+  const { data: externalTrials, isLoading: externalTrialsLoading } = useQuery({
+    queryKey: ["external-trials-list"],
+    queryFn: () => api.listExternalClinicalTrials({ limit: 10 }),
+  });
+
+  const displayTrials = (trials?.clinicalTrials?.length
+    ? trials.clinicalTrials
+    : (externalTrials?.items ?? []).map((item: any) => ({
+        id: item.nct_id,
+        phase: item.phase,
+        indication: Array.isArray(item.conditions)
+          ? item.conditions[0]
+          : item.brief_title,
+        status: item.overall_status,
+        drug: {
+          standardName:
+            Array.isArray(item.interventions) && item.interventions.length > 0
+              ? item.interventions[0]?.name
+              : undefined,
+        },
+        sponsor: { name: item.lead_sponsor },
+      }))) as any[];
+  const combinedTrialsLoading = trialsLoading && externalTrialsLoading;
+
   const { data: transactions, isLoading: transactionsLoading } = useQuery({
     queryKey: ["transactions-list"],
     queryFn: () => api.listTransactions({ limit: 10 }),
@@ -275,13 +299,13 @@ export default function KnowledgeGraphDashboard() {
                 </CardHeader>
                 <CardContent>
                   <ScrollArea className="h-[300px]">
-                    {trialsLoading ? (
+                    {combinedTrialsLoading ? (
                       <div className="text-center py-8 text-muted-foreground">
                         加载中...
                       </div>
                     ) : (
                       <div className="space-y-2">
-                        {trials?.clinicalTrials?.map((trial: any) => (
+                        {displayTrials.map((trial: any) => (
                           <div
                             key={trial.id}
                             className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted transition-colors"

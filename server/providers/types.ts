@@ -134,6 +134,11 @@ export interface ModelProvider {
     companyName: string;
     materials: SourceMaterial[];
   }): Promise<ModelExtraction>;
+  complete?(args: {
+    prompt: string;
+    maxTokens?: number;
+    temperature?: number;
+  }): Promise<{ text: string }>;
   getPromptPreview?(args: {
     companyName: string;
     materials: SourceMaterial[];

@@ -9,6 +9,7 @@ import {
 import prisma from "../db/prisma";
 import { getAuthContext, requireRole } from "../auth";
 import { mapKnowledgeItem } from "./routeMappers";
+import { chatGateway } from "../services/chat-gateway";
 
 const router = Router();
 
@@ -275,12 +276,27 @@ router.post("/knowledge/chat", async (req, res) => {
     },
   });
 
+  let assistantResponse = "抱歉，我现在无法回答您的问题。请稍后再试。";
+
+  try {
+    const agentResponse = await chatGateway.create(auth.tenantId).processRequest({
+      type: "knowledge",
+      input: { query: message },
+    });
+    
+    if (agentResponse?.output?.answer) {
+      assistantResponse = agentResponse.output.answer;
+    }
+  } catch (error) {
+    console.error("Chat Gateway Error:", error);
+  }
+
   await prisma.knowledgeChatMessage.create({
     data: {
       tenantId: auth.tenantId,
       sessionId: targetSessionId,
       role: "assistant",
-      content: "This is a placeholder response. Connect AI provider for actual responses.",
+      content: assistantResponse,
     },
   });
 
@@ -289,7 +305,7 @@ router.post("/knowledge/chat", async (req, res) => {
     data: { updatedAt: new Date() },
   });
 
-  return sendSuccess(res, { sessionId: targetSessionId });
+  return sendSuccess(res, { sessionId: targetSessionId, message: assistantResponse });
 });
 
 export default router;

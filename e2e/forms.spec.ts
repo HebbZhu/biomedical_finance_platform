@@ -1,27 +1,26 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Form Validation", () => {
-  test("should show validation errors for empty required fields", async ({
-    page,
-  }) => {
+test.describe("Navigation", () => {
+  test("should redirect root to chat page", async ({ page }) => {
     await page.goto("/");
+    await expect(page).toHaveURL(/\/chat$/);
   });
 
-  test("should navigate to companies page", async ({ page }) => {
+  test("should navigate to intelligence page", async ({ page }) => {
     await page.goto("/");
-    await page.click('a[href="/companies"]');
-    await expect(page).toHaveURL(/companies/);
+    await page.click('a[href="/intelligence"]');
+    await expect(page).toHaveURL(/\/intelligence$/);
   });
 
-  test("should navigate to articles page", async ({ page }) => {
+  test("should navigate to knowledge page", async ({ page }) => {
     await page.goto("/");
-    await page.click('a[href="/articles"]');
-    await expect(page).toHaveURL(/articles/);
+    await page.click('a[href="/knowledge"]');
+    await expect(page).toHaveURL(/\/knowledge$/);
   });
 
-  test("should navigate to agents page", async ({ page }) => {
+  test("should navigate to valuation page", async ({ page }) => {
     await page.goto("/");
-    await page.click('a[href="/agents"]');
-    await expect(page).toHaveURL(/agents/);
+    await page.click('a[href="/valuation"]');
+    await expect(page).toHaveURL(/\/valuation$/);
   });
 });

@@ -9,7 +9,11 @@ declare global {
         tenantId: string;
         apiKeyId: string | null;
         role: "admin" | "analyst";
+        capabilities: string[];
         keyName?: string;
+        userId?: string;
+        userEmail?: string;
+        isSuperAdmin: boolean;
       };
     }
   }

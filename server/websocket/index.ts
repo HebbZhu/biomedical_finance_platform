@@ -50,7 +50,11 @@ export function getWebSocketServer(): Server {
   return io;
 }
 
-export function broadcastToRoom(room: string, event: string, data: any) {
+export function broadcastToRoom(
+  room: string,
+  event: string,
+  data: Record<string, unknown> | unknown[],
+) {
   if (!io) {
     log("warn", "websocket_broadcast_failed", {
       reason: "server_not_initialized",
@@ -67,7 +71,10 @@ export function broadcastToRoom(room: string, event: string, data: any) {
   });
 }
 
-export function broadcastToAll(event: string, data: any) {
+export function broadcastToAll(
+  event: string,
+  data: Record<string, unknown> | unknown[],
+) {
   if (!io) {
     log("warn", "websocket_broadcast_failed", {
       reason: "server_not_initialized",

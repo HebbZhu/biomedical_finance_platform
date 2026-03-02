@@ -1,21 +1,17 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
   BarChart3,
+  Bell,
   BookOpen,
-  Bot,
   Building2,
   ChevronDown,
   ChevronRight,
-  FileText,
-  LayoutDashboard,
+  Flame,
   Menu,
-  Network,
-  Newspaper,
-  PlusCircle,
+  MessageSquare,
+  PenSquare,
   Settings,
-  TrendingUp,
-  Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -43,105 +39,62 @@ interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
-const NAV_SECTIONS = (t: (key: string) => string): NavSectionDef[] => [
+const buildNavSections = (
+  t: (key: string, fallback?: string) => string,
+): NavSectionDef[] => [
   {
-    section: "finance",
-    label: t('sidebar.finance'),
-    icon: <TrendingUp className="w-4 h-4" />,
+    section: "main",
+    label: "",
+    icon: null,
     items: [
       {
-        href: "/",
-        label: t('sidebar.projectMonitor'),
-        icon: <LayoutDashboard className="w-4 h-4" />,
-      },
-      {
-        href: "/new-valuation",
-        label: t('sidebar.newValuation'),
-        icon: <PlusCircle className="w-4 h-4" />,
+        href: "/chat",
+        label: t("sidebar.chat", "Chat"),
+        icon: <MessageSquare className="h-4 w-4" />,
       },
     ],
   },
   {
-    section: "knowledge",
-    label: t('sidebar.knowledge'),
-    icon: <BookOpen className="w-4 h-4" />,
+    section: "user_domain",
+    label: t("sidebar.domains", "Business"),
+    icon: null,
     items: [
       {
-        href: "/knowledge-graph",
-        label: t('sidebar.knowledgeGraph'),
-        icon: <Network className="w-4 h-4" />,
-      },
-      {
-        href: "/documents",
-        label: t('sidebar.documents'),
-        icon: <FileText className="w-4 h-4" />,
-      },
-      {
-        href: "/knowledge",
-        label: t('sidebar.knowledgeChat'),
-        icon: <BookOpen className="w-4 h-4" />,
-      },
-      {
-        href: "/wechat-scheduler",
-        label: t('sidebar.wechatScheduler'),
-        icon: <Activity className="w-4 h-4" />,
-      },
-      {
-        href: "/wechat-groups",
-        label: t('sidebar.wechatGroups'),
-        icon: <Activity className="w-4 h-4" />,
-      },
-    ],
-  },
-  {
-    section: "research",
-    label: t('sidebar.research'),
-    icon: <Building2 className="w-4 h-4" />,
-    items: [
-      {
-        href: "/companies",
-        label: t('sidebar.companies'),
-        icon: <Building2 className="w-4 h-4" />,
-      },
-      {
-        href: "/scoring",
-        label: t('sidebar.scoring'),
-        icon: <TrendingUp className="w-4 h-4" />,
+        href: "/intelligence",
+        label: t("sidebar.intelligence", "Intelligence"),
+        icon: <Building2 className="h-4 w-4" />,
       },
       {
         href: "/hotspots",
-        label: t('sidebar.hotspots'),
-        icon: <TrendingUp className="w-4 h-4" />,
-      },
-    ],
-  },
-  {
-    section: "content",
-    label: t('sidebar.content'),
-    icon: <Newspaper className="w-4 h-4" />,
-    items: [
-      {
-        href: "/articles",
-        label: t('sidebar.articles'),
-        icon: <Newspaper className="w-4 h-4" />,
+        label: t("sidebar.hotspots", "Hotspots"),
+        icon: <Flame className="h-4 w-4" />,
       },
       {
         href: "/content-studio",
-        label: t('sidebar.contentStudio'),
-        icon: <FileText className="w-4 h-4" />,
+        label: t("sidebar.contentStudio", "Content Studio"),
+        icon: <PenSquare className="h-4 w-4" />,
+      },
+      {
+        href: "/knowledge",
+        label: t("sidebar.knowledge", "Knowledge"),
+        icon: <BookOpen className="h-4 w-4" />,
+      },
+      {
+        href: "/valuation",
+        label: t("sidebar.valuation", "Valuation"),
+        icon: <BarChart3 className="h-4 w-4" />,
       },
     ],
   },
   {
-    section: "agents",
-    label: t('sidebar.agents'),
-    icon: <Bot className="w-4 h-4" />,
+    section: "subscriptions",
+    label: t("sidebar.subscriptions", "Subscriptions"),
+    icon: null,
     items: [
-      { href: "/agents", label: t('sidebar.agents'), icon: <Bot className="w-4 h-4" /> },
       {
-        href: "/agent-tasks",
-        label: t('sidebar.agentTasks'),
-        icon: <FileText className="w-4 h-4" />,
+        href: "/subscriptions",
+        label: t("sidebar.mySubscriptions", "My Subscriptions"),
+        icon: <Bell className="h-4 w-4" />,
       },
     ],
   },
@@ -155,25 +108,24 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [sidebarWidth, setSidebarWidth] = useState(280);
   const [isResizing, setIsResizing] = useState(false);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
-    finance: true,
-    knowledge: true,
-    research: true,
-    content: true,
-    agents: true,
+    main: true,
+    user_domain: true,
+    subscriptions: true,
   });
+
+  const sections = useMemo(() => buildNavSections(t), [t]);
 
   useEffect(() => {
     const savedWidth = localStorage.getItem("mainSidebarWidth");
-    if (savedWidth) {
-      const parsed = Number(savedWidth);
-      if (Number.isFinite(parsed)) {
-        setSidebarWidth(parsed);
-      }
+    if (!savedWidth) return;
+    const parsed = Number(savedWidth);
+    if (Number.isFinite(parsed)) {
+      setSidebarWidth(parsed);
     }
   }, []);
 
-  const startResizing = useCallback((mouseDownEvent: React.MouseEvent) => {
-    mouseDownEvent.preventDefault();
+  const startResizing = useCallback((event: React.MouseEvent) => {
+    event.preventDefault();
     setIsResizing(true);
   }, []);
 
@@ -184,9 +136,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   }, [isResizing, sidebarWidth]);
 
   const resize = useCallback(
-    (mouseMoveEvent: MouseEvent) => {
+    (event: MouseEvent) => {
       if (!isResizing) return;
-      const newWidth = mouseMoveEvent.clientX;
+      const newWidth = event.clientX;
       if (newWidth >= 220 && newWidth <= 400) {
         setSidebarWidth(newWidth);
       }
@@ -235,9 +187,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             {icon}
             <span className="flex-1 text-left">{label}</span>
             {isOpen ? (
-              <ChevronDown className="w-4 h-4" />
+              <ChevronDown className="h-4 w-4" />
             ) : (
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="h-4 w-4" />
             )}
           </div>
         </CollapsibleTrigger>
@@ -250,16 +202,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     );
   };
 
-  const NavContent = () => {
-    const sections = NAV_SECTIONS(t);
-    return (
+  const NavContent = () => (
     <div className="flex h-full flex-col">
       <div className="border-b p-6">
-        <h1 className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-xl font-bold text-transparent">
+        <h1 className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-xl font-bold text-transparent">
           BioIntelligence
         </h1>
         <p className="mt-1 text-xs text-muted-foreground">
-          {t("brand.tagline", "Integrated Biomedical Intelligence Platform")}
+          {t("brand.tagline", "Biomedical Intelligence Platform")}
         </p>
       </div>
 
@@ -271,23 +221,17 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         <div className="my-2 border-t" />
 
         <NavItem
-          href="/analytics"
-          label={t('sidebar.analytics')}
-          icon={<BarChart3 className="w-4 h-4" />}
-        />
-        <NavItem
           href="/settings"
-          label={t('sidebar.settings')}
-          icon={<Settings className="w-4 h-4" />}
+          label={t("sidebar.settings", "Settings")}
+          icon={<Settings className="h-4 w-4" />}
         />
       </nav>
 
       <div className="border-t p-4 text-center text-xs text-muted-foreground">
-        v4.0.0 Unified Platform
+        v4.1.0 user
       </div>
     </div>
   );
-  }
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -297,7 +241,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       >
         <NavContent />
         <div
-          className="absolute right-0 top-0 bottom-0 z-50 w-1 cursor-col-resize transition-colors hover:bg-primary/50"
+          className="absolute bottom-0 right-0 top-0 z-50 w-1 cursor-col-resize transition-colors hover:bg-primary/50"
           onMouseDown={startResizing}
         >
           <div
@@ -309,7 +253,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       </aside>
 
       <div className="fixed left-0 right-0 top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4 md:hidden">
-        <span className="font-bold">BioIntelligence</span>
+        <span className="font-bold">
+          {t("brand.platformName", "BioIntelligence")}
+        </span>
         <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon">

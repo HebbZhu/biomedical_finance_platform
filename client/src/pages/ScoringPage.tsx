@@ -9,6 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { Search, TrendingUp, Star, BarChart3, RefreshCw, Building2, Award, Activity } from "lucide-react";
+import { authedFetch } from "@/lib/auth";
 
 interface ScoreDimension {
   name: string;
@@ -45,9 +46,7 @@ export default function ScoringPage() {
   const { data: leaderboardData, isLoading: leaderboardLoading, refetch: refetchLeaderboard } = useQuery({
     queryKey: ["scoring-leaderboard"],
     queryFn: async () => {
-      const res = await fetch("/api/scoring/scores/leaderboard?limit=20", {
-        headers: { "Content-Type": "application/json" },
-      });
+      const res = await authedFetch("/api/v1/scoring/scores/leaderboard?limit=20");
       if (!res.ok) throw new Error("Failed to fetch leaderboard");
       return res.json();
     },
@@ -57,9 +56,7 @@ export default function ScoringPage() {
   const { data: topData, isLoading: topLoading } = useQuery({
     queryKey: ["scoring-top"],
     queryFn: async () => {
-      const res = await fetch("/api/scoring/scores/top?limit=10", {
-        headers: { "Content-Type": "application/json" },
-      });
+      const res = await authedFetch("/api/v1/scoring/scores/top?limit=10");
       if (!res.ok) throw new Error("Failed to fetch top opportunities");
       return res.json();
     },
@@ -84,9 +81,7 @@ export default function ScoringPage() {
     if (!searchCompany.trim()) return;
     
     try {
-      const res = await fetch(`/api/scoring/scores/company/${searchCompany}`, {
-        headers: { "Content-Type": "application/json" },
-      });
+      const res = await authedFetch(`/api/v1/scoring/scores/company/${searchCompany}`);
       
       if (!res.ok) {
         toast({

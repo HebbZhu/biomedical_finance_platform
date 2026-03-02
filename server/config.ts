@@ -43,6 +43,9 @@ export const AUTH_REQUIRED =
 
 export const DEFAULT_TENANT_NAME =
   process.env.DEFAULT_TENANT_NAME ?? "Default Tenant";
+export const FOUNDER_EMAILS = parseCsv(process.env.FOUNDER_EMAILS, []).map(
+  (email) => email.toLowerCase(),
+);
 export const ANALYSIS_SOURCE_LIMIT = parseNumber(
   process.env.ANALYSIS_SOURCE_LIMIT,
   8,
@@ -104,6 +107,10 @@ export const ALIYUN_BIZ_API_MAX_RETRIES = parseNumber(
 export const ENTITY_REVIEW_CONFIDENCE_THRESHOLD = parseNumber(
   process.env.ENTITY_REVIEW_CONFIDENCE_THRESHOLD,
   0.85,
+);
+export const DISCLOSURE_DATA_QUALITY_THRESHOLD = parseNumber(
+  process.env.DISCLOSURE_DATA_QUALITY_THRESHOLD,
+  0.75,
 );
 export const COMPANY_ALIAS_WHITELIST_PATH =
   process.env.COMPANY_ALIAS_WHITELIST_PATH ??
@@ -184,4 +191,31 @@ export const IE_EXTRACTOR_TRUST_HANDSHAKE_TIMEOUT_MS = parseNumber(
 export const IE_EXTRACTOR_TRUST_SESSION_REUSE_SAFETY_MS = parseNumber(
   process.env.IE_EXTRACTOR_TRUST_SESSION_REUSE_SAFETY_MS,
   5000,
+);
+
+export const CLINICALTRIALS_INGESTION_BASE_URL =
+  process.env.CLINICALTRIALS_INGESTION_BASE_URL ?? "http://localhost:8010";
+export const CLINICALTRIALS_INGESTION_TIMEOUT_MS = parseNumber(
+  process.env.CLINICALTRIALS_INGESTION_TIMEOUT_MS,
+  30000,
+);
+export const STORAGE_SERVICE_BASE_URL =
+  process.env.STORAGE_SERVICE_BASE_URL ?? "http://localhost:8011";
+export const STORAGE_SERVICE_TIMEOUT_MS = parseNumber(
+  process.env.STORAGE_SERVICE_TIMEOUT_MS,
+  30000,
+);
+export const OPENFDA_INGESTION_BASE_URL =
+  process.env.OPENFDA_INGESTION_BASE_URL ?? "http://localhost:8012";
+export const PUBMED_INGESTION_BASE_URL =
+  process.env.PUBMED_INGESTION_BASE_URL ?? "http://localhost:8013";
+export const OPENTARGETS_INGESTION_BASE_URL =
+  process.env.OPENTARGETS_INGESTION_BASE_URL ?? "http://localhost:8014";
+export const CHEMBL_INGESTION_BASE_URL =
+  process.env.CHEMBL_INGESTION_BASE_URL ?? "http://localhost:8015";
+export const EPIDB_INGESTION_BASE_URL =
+  process.env.EPIDB_INGESTION_BASE_URL ?? "http://localhost:8016";
+export const TIER1_INGESTION_TIMEOUT_MS = parseNumber(
+  process.env.TIER1_INGESTION_TIMEOUT_MS,
+  30000,
 );

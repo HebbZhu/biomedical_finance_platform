@@ -1,5 +1,7 @@
 import axios from "axios";
 import { EnterpriseInputSchema } from "@shared/schema";
+import { buildPlatformOpsApi } from "./api-platform-ops";
+import type { AuthCapability } from "./auth";
 import type {
   AnalyticsEvent,
   AnalyticsEventTrack,
@@ -41,6 +43,16 @@ import type {
 } from "@shared/schema";
 
 const API_BASE_URL = "/api/v1";
+type ApiScope = "user" | "platform";
+
+const USER_ACCESS_TOKEN_KEYS = ["accessToken", "api_key", "token"] as const;
+const USER_TENANT_ID_KEY = "tenant_id";
+const PLATFORM_ACCESS_TOKEN_KEY = "platform_access_token";
+const PLATFORM_TENANT_ID_KEY = "platform_tenant_id";
+const USER_SESSION_ID_KEY = "analytics_session_id";
+const USER_CLIENT_ID_KEY = "analytics_client_id";
+const PLATFORM_SESSION_ID_KEY = "platform_session_id";
+const PLATFORM_CLIENT_ID_KEY = "platform_client_id";
 
 const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
@@ -49,9 +61,6 @@ const axiosInstance = axios.create({
     "Content-Type": "application/json",
   },
 });
-
-const ANALYTICS_SESSION_KEY = "analytics_session_id";
-const ANALYTICS_CLIENT_KEY = "analytics_client_id";
 
 const createStableClientId = () => {
   if (
@@ -77,24 +86,61 @@ const getStoredUserName = () =>
   localStorage.getItem("user_name") ||
   undefined;
 
+const resolveScopeByUrl = (url?: string | null): ApiScope =>
+  url?.startsWith("/platform/") ? "platform" : "user";
+
+const getScopedAccessToken = (scope: ApiScope): string | null => {
+  if (scope === "platform") {
+    return localStorage.getItem(PLATFORM_ACCESS_TOKEN_KEY);
+  }
+  for (const key of USER_ACCESS_TOKEN_KEYS) {
+    const value = localStorage.getItem(key);
+    if (value) return value;
+  }
+  return null;
+};
+
+const getScopedTenantId = (scope: ApiScope): string | null => {
+  if (scope === "platform") {
+    return (
+      localStorage.getItem(PLATFORM_TENANT_ID_KEY) ||
+      localStorage.getItem(USER_TENANT_ID_KEY)
+    );
+  }
+  return localStorage.getItem(USER_TENANT_ID_KEY);
+};
+
+const getScopedSessionId = (scope: ApiScope) =>
+  ensureStorageValue(
+    scope === "platform" ? PLATFORM_SESSION_ID_KEY : USER_SESSION_ID_KEY,
+    () => createStableClientId(),
+  );
+
+const getScopedClientId = (scope: ApiScope) =>
+  ensureStorageValue(
+    scope === "platform" ? PLATFORM_CLIENT_ID_KEY : USER_CLIENT_ID_KEY,
+    () => createStableClientId(),
+  );
+
+const buildScopedHeaders = (scope: ApiScope) => {
+  const headers: Record<string, string> = {
+    "x-session-id": getScopedSessionId(scope),
+    "x-client-id": getScopedClientId(scope),
+  };
+  const token = getScopedAccessToken(scope);
+  const tenantId = getScopedTenantId(scope);
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (tenantId) headers["x-tenant-id"] = tenantId;
+  return headers;
+};
+
 axiosInstance.interceptors.request.use((config) => {
-  const apiKey =
-    localStorage.getItem("api_key") || localStorage.getItem("token");
-  const tenantId = localStorage.getItem("tenant_id");
-  const sessionId = ensureStorageValue(ANALYTICS_SESSION_KEY, () =>
-    createStableClientId(),
-  );
-  const clientId = ensureStorageValue(ANALYTICS_CLIENT_KEY, () =>
-    createStableClientId(),
-  );
-  if (apiKey) {
-    config.headers.Authorization = `Bearer ${apiKey}`;
-  }
-  if (tenantId) {
-    config.headers["x-tenant-id"] = tenantId;
-  }
-  config.headers["x-session-id"] = sessionId;
-  config.headers["x-client-id"] = clientId;
+  const scope = resolveScopeByUrl(config.url);
+  const headers = buildScopedHeaders(scope);
+  if (headers.Authorization) config.headers.Authorization = headers.Authorization;
+  if (headers["x-tenant-id"]) config.headers["x-tenant-id"] = headers["x-tenant-id"];
+  config.headers["x-session-id"] = headers["x-session-id"];
+  config.headers["x-client-id"] = headers["x-client-id"];
   return config;
 });
 
@@ -183,6 +229,158 @@ export interface AnalysisPlan {
     enabled: boolean;
     reason?: string;
   }>;
+}
+
+export interface PlatformCapabilityMeta {
+  key: AuthCapability;
+  label: string;
+  description: string;
+}
+
+export interface PlatformRoleCapabilityItem {
+  id?: string;
+  name: "admin" | "analyst";
+  description?: string;
+  capabilities: AuthCapability[];
+  updatedAt?: string;
+}
+
+export interface SuperAdminOverview {
+  totals: {
+    tenantTotal: number;
+    activeTenantTotal: number;
+    userTotal: number;
+    apiKeyTotal: number;
+    activeApiKeyTotal: number;
+    documentTotal: number;
+    knowledgeSessionTotal: number;
+    valuationTaskTotal: number;
+    analysisTaskTotal: number;
+  };
+  latestTenants: Array<{
+    id: string;
+    name: string;
+    status: string;
+    createdAt: string;
+    counts: {
+      users: number;
+      apiKeys: number;
+      documents: number;
+      knowledgeChatSessions: number;
+    };
+  }>;
+}
+
+export interface SuperAdminTenantRow {
+  id: string;
+  name: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  counts: {
+    users: number;
+    apiKeys: number;
+    documents: number;
+    knowledgeChatSessions: number;
+  };
+}
+
+export interface SuperAdminUserRow {
+  id: string;
+  name: string;
+  email: string;
+  status: string;
+  createdAt: string;
+  tenant: { id: string; name: string; status: string };
+  role?: { id: string; name: string };
+  isFounder: boolean;
+}
+
+export interface SuperAdminApiKeyRow {
+  id: string;
+  name: string;
+  role: string;
+  keyHashPrefix: string;
+  lastUsedAt?: string;
+  revokedAt?: string;
+  createdAt: string;
+  tenant: { id: string; name: string };
+}
+
+export interface SuperAdminSearchResults {
+  query: string;
+  tenantId: string | null;
+  results: {
+    companies: Array<{ id: string; tenantId: string; label: string }>;
+    drugs: Array<{
+      id: string;
+      tenantId: string;
+      label: string;
+      aliases?: string[];
+    }>;
+    clinicalTrials: Array<{
+      id: string;
+      tenantId: string;
+      label: string;
+      phase?: string;
+    }>;
+    transactions: Array<{ id: string; tenantId: string; label: string }>;
+  };
+}
+
+export interface SuperAdminConfigPayload {
+  runtime: {
+    nodeEnv: string;
+    authRequired: boolean;
+    defaultTenantName: string;
+    founderEmails: string[];
+  };
+  modelProviders: {
+    providers: string[];
+    openai: { baseUrl: string; model: string };
+    qwen: { baseUrl: string; model: string };
+    bocha: { baseUrl: string };
+  };
+  infra: {
+    databaseUrlMasked?: string;
+    rabbitMqUrlSet: boolean;
+    uploadDir: string;
+    port: string;
+    clinicaltrialsIngestionBaseUrl?: string;
+    clinicaltrialsIngestionTimeoutMs?: string;
+    storageServiceBaseUrl?: string;
+    storageServiceTimeoutMs?: string;
+    openfdaIngestionBaseUrl?: string;
+    pubmedIngestionBaseUrl?: string;
+    opentargetsIngestionBaseUrl?: string;
+    chemblIngestionBaseUrl?: string;
+    epidbIngestionBaseUrl?: string;
+    tier1IngestionTimeoutMs?: string;
+  };
+  overrides?: Record<string, string | number | boolean | string[]>;
+  supportedKeys?: string[];
+}
+
+export interface SuperAdminAuditLogRow {
+  id: string;
+  tenantId: string;
+  actorName?: string;
+  action: string;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface ClinicalTrialsIngestionHealth {
+  connected: boolean;
+  baseUrl: string;
+  upstream: Record<string, unknown>;
+}
+
+export interface Tier1ServiceHealth {
+  key: string;
+  connected: boolean;
+  statusCode: number;
+  body: Record<string, unknown>;
 }
 
 export interface AnalyticsSummary {
@@ -419,12 +617,21 @@ const unwrap = <T>(response: ApiResponse<T>): T => {
 };
 
 export const api = {
-  trackAnalyticsEvent: async (payload: AnalyticsEventTrack): Promise<void> => {
+  trackAnalyticsEvent: async (
+    payload: AnalyticsEventTrack,
+    options?: { scope?: ApiScope },
+  ): Promise<void> => {
+    const scope = options?.scope ?? "user";
+    const analyticsPath =
+      scope === "platform" ? "/platform/analytics/events" : "/analytics/events";
     const { data } = await axiosInstance.post<ApiResponse<{ tracked: true }>>(
-      "/analytics/events",
+      analyticsPath,
       {
         ...payload,
         userName: payload.userName || getStoredUserName(),
+      },
+      {
+        headers: buildScopedHeaders(scope),
       },
     );
     unwrap(data);
@@ -434,7 +641,7 @@ export const api = {
     days?: number;
   }): Promise<AnalyticsSummary> => {
     const { data } = await axiosInstance.get<ApiResponse<AnalyticsSummary>>(
-      "/analytics/summary",
+      "/platform/analytics/summary",
       { params },
     );
     return unwrap(data);
@@ -448,7 +655,7 @@ export const api = {
   }): Promise<AnalyticsEventsResponse> => {
     const { data } = await axiosInstance.get<
       ApiResponse<AnalyticsEventsResponse>
-    >("/analytics/events", { params });
+    >("/platform/analytics/events", { params });
     return unwrap(data);
   },
 
@@ -914,6 +1121,15 @@ export const api = {
     return unwrap(data);
   },
 
+  deleteKnowledgeChatSession: async (
+    sessionId: string,
+  ): Promise<{ success: true; sessionId: string }> => {
+    const { data } = await axiosInstance.delete<
+      ApiResponse<{ success: true; sessionId: string }>
+    >(`/knowledge/chat/sessions/${sessionId}`);
+    return unwrap(data);
+  },
+
   sendKnowledgeChatMessage: async (
     payload: KnowledgeChatRequestType,
   ): Promise<{
@@ -1357,6 +1573,54 @@ export const api = {
     return unwrap(data);
   },
 
+  listExternalClinicalTrials: async (params?: {
+    limit?: number;
+  }): Promise<{
+    source: string;
+    items: Array<{
+      nct_id: string;
+      brief_title?: string;
+      overall_status?: string;
+      phase?: string;
+      study_type?: string;
+      enrollment_count?: number;
+      lead_sponsor?: string;
+      conditions?: string[];
+      interventions?: Array<{ name?: string; type?: string; aliases?: string[] }>;
+      has_results?: boolean;
+      last_update_post_date?: string;
+      updated_at?: string;
+    }>;
+  }> => {
+    const { data } = await axiosInstance.get<ApiResponse<any>>(
+      "/clinical-trials/external/recent",
+      { params },
+    );
+    return unwrap(data);
+  },
+
+  getTrialPublications: async (
+    nctId: string,
+    params?: { limit?: number },
+  ): Promise<{
+    nctId: string;
+    items: Array<{
+      pmid: string;
+      title?: string;
+      journal?: string;
+      pub_date?: string;
+      abstract?: string;
+      authors?: string[];
+      updated_at?: string;
+    }>;
+  }> => {
+    const { data } = await axiosInstance.get<ApiResponse<any>>(
+      `/trials/${encodeURIComponent(nctId)}/publications`,
+      { params },
+    );
+    return unwrap(data);
+  },
+
   getClinicalTrial: async (id: string): Promise<any> => {
     const { data } = await axiosInstance.get<ApiResponse<any>>(
       `/clinical-trials/${id}`,
@@ -1382,6 +1646,97 @@ export const api = {
 
   deleteClinicalTrial: async (id: string): Promise<void> => {
     await axiosInstance.delete<ApiResponse<void>>(`/clinical-trials/${id}`);
+  },
+
+  getDrugAdverseEvents: async (
+    drugId: string,
+    params?: { limit?: number },
+  ): Promise<{
+    drugId: string;
+    drugName: string;
+    items: Array<{
+      report_id: string;
+      drug_name?: string;
+      generic_name?: string;
+      seriousness?: string;
+      receipt_date?: string;
+      reactions?: string[];
+      updated_at?: string;
+    }>;
+  }> => {
+    const { data } = await axiosInstance.get<ApiResponse<any>>(
+      `/drugs/${drugId}/adverse-events`,
+      { params },
+    );
+    return unwrap(data);
+  },
+
+  getDrugActivities: async (
+    drugId: string,
+    params?: { limit?: number },
+  ): Promise<{
+    drugId: string;
+    drugName: string;
+    items: Array<{
+      activity_id: string;
+      drug_name?: string;
+      chembl_id?: string;
+      target_symbol?: string;
+      target_name?: string;
+      standard_type?: string;
+      standard_value?: string;
+      standard_units?: string;
+      updated_at?: string;
+    }>;
+  }> => {
+    const { data } = await axiosInstance.get<ApiResponse<any>>(
+      `/drugs/${drugId}/activities`,
+      { params },
+    );
+    return unwrap(data);
+  },
+
+  getTargetAssociations: async (
+    targetSymbol: string,
+    params?: { limit?: number },
+  ): Promise<{
+    targetSymbol: string;
+    items: Array<{
+      target_symbol: string;
+      disease_id: string;
+      disease_name?: string;
+      score?: number;
+      updated_at?: string;
+    }>;
+  }> => {
+    const { data } = await axiosInstance.get<ApiResponse<any>>(
+      `/targets/${encodeURIComponent(targetSymbol)}/associations`,
+      { params },
+    );
+    return unwrap(data);
+  },
+
+  getDiseaseEpidemiology: async (
+    diseaseName: string,
+    params?: { limit?: number },
+  ): Promise<{
+    diseaseName: string;
+    items: Array<{
+      disease_name: string;
+      indicator_code: string;
+      indicator_name?: string;
+      year?: number;
+      value?: number;
+      unit?: string;
+      country?: string;
+      updated_at?: string;
+    }>;
+  }> => {
+    const { data } = await axiosInstance.get<ApiResponse<any>>(
+      `/diseases/${encodeURIComponent(diseaseName)}/epidemiology`,
+      { params },
+    );
+    return unwrap(data);
   },
 
   listTransactions: async (params?: {
@@ -1433,6 +1788,431 @@ export const api = {
 
   deleteTransaction: async (id: string): Promise<void> => {
     await axiosInstance.delete<ApiResponse<void>>(`/transactions/${id}`);
+  },
+
+  getTransactionAssetOverview: async (): Promise<{
+    totalAssets: number;
+    pendingAssets: number;
+    resolvedAssets: number;
+    blockedAssets: number;
+    ignoredAssets: number;
+    pendingAliasReviews: number;
+    byKind: Array<{ kind: string; count: number }>;
+  }> => {
+    const { data } = await axiosInstance.get<ApiResponse<any>>(
+      "/platform/transactions/assets/overview",
+    );
+    return unwrap(data);
+  },
+
+  listTransactionAssets: async (params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    resolutionStatus?: "PENDING" | "RESOLVED" | "BLOCKED" | "IGNORED";
+    assetKind?: "DRUG" | "PLATFORM" | "TECHNOLOGY" | "PACKAGE" | "OTHER";
+  }): Promise<{
+    items: Array<{
+      id: string;
+      transactionId?: string;
+      sourceRow: string;
+      sourceFile?: string;
+      dealName?: string;
+      assetRawName: string;
+      normalizedAssetName: string;
+      assetKind: "DRUG" | "PLATFORM" | "TECHNOLOGY" | "PACKAGE" | "OTHER";
+      resolutionStatus: "PENDING" | "RESOLVED" | "BLOCKED" | "IGNORED";
+      resolvedDrug?: { id: string; standardName: string };
+      matchedBy?: string;
+      confidence?: number;
+      suggestions?: Array<{ drugId: string; standardName: string; score: number }>;
+      quality?: {
+        missingFields: string[];
+        source?: string;
+        updatedAt?: string;
+        qualityScore: number;
+        qualityLevel: "high" | "medium" | "low";
+      };
+      updatedAt?: string;
+      transaction?: {
+        id: string;
+        announcedDate?: string;
+        description?: string;
+      };
+    }>;
+    pagination: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+    };
+  }> => {
+    const { data } = await axiosInstance.get<ApiResponse<any>>(
+      "/platform/transactions/assets",
+      { params },
+    );
+    return unwrap(data);
+  },
+
+  updateTransactionAsset: async (
+    id: string,
+    payload: {
+      resolutionStatus?: "PENDING" | "RESOLVED" | "BLOCKED" | "IGNORED";
+      resolvedDrugId?: string;
+      note?: string;
+    },
+  ): Promise<{
+    id: string;
+    resolutionStatus: string;
+    resolvedDrug?: { id: string; standardName: string };
+    quality?: any;
+    updatedAt?: string;
+  }> => {
+    const { data } = await axiosInstance.patch<ApiResponse<any>>(
+      `/platform/transactions/assets/${id}`,
+      payload,
+    );
+    return unwrap(data);
+  },
+
+  listTransactionAssetAliasReviews: async (params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    status?: "PENDING" | "APPROVED" | "BLOCKED";
+  }): Promise<{
+    items: Array<{
+      id: string;
+      aliasRaw: string;
+      normalizedAlias: string;
+      assetKind?: string;
+      status: "PENDING" | "APPROVED" | "BLOCKED";
+      canonicalDrugId?: string;
+      canonicalDrugName?: string;
+      canonicalDrug?: { id: string; standardName: string };
+      source?: string;
+      confidence?: number;
+      usage: number;
+      notes?: string;
+      lastSeenAt?: string;
+      reviewedBy?: string;
+      reviewedAt?: string;
+      createdAt?: string;
+      updatedAt?: string;
+    }>;
+    pagination: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+    };
+  }> => {
+    const { data } = await axiosInstance.get<ApiResponse<any>>(
+      "/platform/transactions/assets/alias-reviews",
+      { params },
+    );
+    return unwrap(data);
+  },
+
+  getPlatformRoleCapabilities: async (): Promise<{
+    roles: PlatformRoleCapabilityItem[];
+    capabilities: PlatformCapabilityMeta[];
+  }> => {
+    const { data } = await axiosInstance.get<ApiResponse<any>>(
+      "/platform/access/roles",
+    );
+    return unwrap(data);
+  },
+
+  updatePlatformRoleCapabilities: async (
+    roleName: "admin" | "analyst",
+    payload: {
+      capabilities: AuthCapability[];
+      description?: string;
+    },
+  ): Promise<{
+    role: PlatformRoleCapabilityItem;
+  }> => {
+    const { data } = await axiosInstance.patch<ApiResponse<any>>(
+      `/platform/access/roles/${roleName}`,
+      payload,
+    );
+    return unwrap(data);
+  },
+
+  getSuperAdminOverview: async (): Promise<SuperAdminOverview> => {
+    const { data } = await axiosInstance.get<ApiResponse<SuperAdminOverview>>(
+      "/platform/super-admin/overview",
+    );
+    return unwrap(data);
+  },
+
+  switchSuperAdminTenant: async (payload: {
+    tenantId: string;
+  }): Promise<{
+    status: string;
+    tenant: {
+      id: string;
+      name: string;
+      status: string;
+      counts: {
+        users: number;
+        apiKeys: number;
+        documents: number;
+        knowledgeChatSessions: number;
+      };
+    };
+    contextHeader: { key: string; value: string };
+    message: string;
+  }> => {
+    const { data } = await axiosInstance.post<ApiResponse<any>>(
+      "/platform/super-admin/switch-tenant",
+      payload,
+    );
+    return unwrap(data);
+  },
+
+  listSuperAdminTenants: async (params?: {
+    page?: number;
+    limit?: number;
+    q?: string;
+  }): Promise<{
+    tenants: SuperAdminTenantRow[];
+    pagination: { page: number; limit: number; total: number; totalPages: number };
+  }> => {
+    const { data } = await axiosInstance.get<ApiResponse<any>>(
+      "/platform/super-admin/tenants",
+      { params },
+    );
+    return unwrap(data);
+  },
+
+  listSuperAdminUsers: async (params?: {
+    page?: number;
+    limit?: number;
+    q?: string;
+    tenantId?: string;
+  }): Promise<{
+    users: SuperAdminUserRow[];
+    pagination: { page: number; limit: number; total: number; totalPages: number };
+  }> => {
+    const { data } = await axiosInstance.get<ApiResponse<any>>(
+      "/platform/super-admin/users",
+      { params },
+    );
+    return unwrap(data);
+  },
+
+  searchSuperAdminData: async (params: {
+    q: string;
+    tenantId?: string;
+    limit?: number;
+  }): Promise<SuperAdminSearchResults> => {
+    const { data } = await axiosInstance.get<ApiResponse<SuperAdminSearchResults>>(
+      "/platform/super-admin/search",
+      { params },
+    );
+    return unwrap(data);
+  },
+
+  listSuperAdminApiKeys: async (params?: {
+    page?: number;
+    limit?: number;
+    q?: string;
+    tenantId?: string;
+    role?: "admin" | "analyst";
+    revoked?: "all" | "active" | "revoked";
+  }): Promise<{
+    apiKeys: SuperAdminApiKeyRow[];
+    pagination: { page: number; limit: number; total: number; totalPages: number };
+  }> => {
+    const { data } = await axiosInstance.get<ApiResponse<any>>(
+      "/platform/super-admin/api-keys",
+      { params },
+    );
+    return unwrap(data);
+  },
+
+  revokeSuperAdminApiKey: async (
+    id: string,
+  ): Promise<{ apiKey: SuperAdminApiKeyRow }> => {
+    const { data } = await axiosInstance.post<ApiResponse<any>>(
+      `/platform/super-admin/api-keys/${id}/revoke`,
+      {},
+    );
+    return unwrap(data);
+  },
+
+  reissueSuperAdminApiKey: async (
+    id: string,
+    payload?: { name?: string; revokeOld?: boolean },
+  ): Promise<{
+    apiKey: SuperAdminApiKeyRow;
+    rawKey: string;
+    oldKeyId: string;
+    oldKeyRevoked: boolean;
+  }> => {
+    const { data } = await axiosInstance.post<ApiResponse<any>>(
+      `/platform/super-admin/api-keys/${id}/reissue`,
+      payload ?? {},
+    );
+    return unwrap(data);
+  },
+
+  getSuperAdminConfig: async (): Promise<SuperAdminConfigPayload> => {
+    const { data } = await axiosInstance.get<ApiResponse<any>>(
+      "/platform/super-admin/config",
+    );
+    return unwrap(data);
+  },
+
+  updateSuperAdminConfig: async (payload: {
+    updates: Record<string, string | number | boolean | string[]>;
+    note?: string;
+  }): Promise<{
+    applied: Record<string, string | number | boolean | string[]>;
+    overrides: Record<string, string | number | boolean | string[]>;
+    snapshot: SuperAdminConfigPayload;
+  }> => {
+    const { data } = await axiosInstance.patch<ApiResponse<any>>(
+      "/platform/super-admin/config",
+      payload,
+    );
+    return unwrap(data);
+  },
+
+  listSuperAdminAuditLogs: async (params?: {
+    page?: number;
+    limit?: number;
+    tenantId?: string;
+    action?: string;
+  }): Promise<{
+    logs: SuperAdminAuditLogRow[];
+    pagination: { page: number; limit: number; total: number; totalPages: number };
+  }> => {
+    const { data } = await axiosInstance.get<ApiResponse<any>>(
+      "/platform/super-admin/audit-logs",
+      { params },
+    );
+    return unwrap(data);
+  },
+
+  getClinicalTrialsIngestionHealth: async (): Promise<ClinicalTrialsIngestionHealth> => {
+    const { data } = await axiosInstance.get<ApiResponse<ClinicalTrialsIngestionHealth>>(
+      "/platform/clinicaltrials/ingestion/health",
+    );
+    return unwrap(data);
+  },
+
+  submitClinicalTrialsDrugBackfill: async (payload: {
+    drugNames: string[];
+  }): Promise<{
+    status: string;
+    message: string;
+    requestedDrugNames: string[];
+  }> => {
+    const { data } = await axiosInstance.post<ApiResponse<any>>(
+      "/platform/clinicaltrials/backfill/drug",
+      payload,
+    );
+    return unwrap(data);
+  },
+
+  getTier1IngestionHealth: async (): Promise<{
+    services: Tier1ServiceHealth[];
+    allConnected: boolean;
+  }> => {
+    const { data } = await axiosInstance.get<ApiResponse<any>>(
+      "/platform/tier1/health",
+    );
+    return unwrap(data);
+  },
+
+  triggerOpenfdaFaersBackfill: async (payload?: {
+    limit?: number;
+  }): Promise<{ status: string; message: string }> => {
+    const { data } = await axiosInstance.post<ApiResponse<any>>(
+      "/platform/tier1/openfda/backfill/faers",
+      payload ?? {},
+    );
+    return unwrap(data);
+  },
+
+  triggerOpenfdaRecallBackfill: async (payload?: {
+    limit?: number;
+  }): Promise<{ status: string; message: string }> => {
+    const { data } = await axiosInstance.post<ApiResponse<any>>(
+      "/platform/tier1/openfda/backfill/recalls",
+      payload ?? {},
+    );
+    return unwrap(data);
+  },
+
+  triggerPubmedBackfill: async (payload: {
+    nctIds: string[];
+  }): Promise<{ status: string; message: string }> => {
+    const { data } = await axiosInstance.post<ApiResponse<any>>(
+      "/platform/tier1/pubmed/backfill",
+      payload,
+    );
+    return unwrap(data);
+  },
+
+  triggerOpentargetsBackfill: async (payload: {
+    targetSymbols: string[];
+    limit?: number;
+  }): Promise<{ status: string; message: string }> => {
+    const { data } = await axiosInstance.post<ApiResponse<any>>(
+      "/platform/tier1/opentargets/backfill",
+      payload,
+    );
+    return unwrap(data);
+  },
+
+  triggerChemblBackfill: async (payload: {
+    drugNames: string[];
+    limit?: number;
+  }): Promise<{ status: string; message: string }> => {
+    const { data } = await axiosInstance.post<ApiResponse<any>>(
+      "/platform/tier1/chembl/backfill",
+      payload,
+    );
+    return unwrap(data);
+  },
+
+  triggerEpidbBackfill: async (payload: {
+    indicatorCodes: string[];
+    limit?: number;
+  }): Promise<{ status: string; message: string }> => {
+    const { data } = await axiosInstance.post<ApiResponse<any>>(
+      "/platform/tier1/epidb/backfill",
+      payload,
+    );
+    return unwrap(data);
+  },
+
+  reviewTransactionAssetAlias: async (
+    id: string,
+    payload: {
+      status: "PENDING" | "APPROVED" | "BLOCKED";
+      canonicalDrugId?: string;
+      canonicalDrugName?: string;
+      notes?: string;
+      reviewedBy?: string;
+    },
+  ): Promise<{
+    id: string;
+    status: "PENDING" | "APPROVED" | "BLOCKED";
+    canonicalDrugId?: string;
+    canonicalDrugName?: string;
+    reviewedBy?: string;
+    reviewedAt?: string;
+  }> => {
+    const { data } = await axiosInstance.patch<ApiResponse<any>>(
+      `/platform/transactions/assets/alias-reviews/${id}`,
+      payload,
+    );
+    return unwrap(data);
   },
 
   findKnowledgeGraphPaths: async (params: {
@@ -1490,210 +2270,5 @@ export const api = {
     );
     return unwrap(data);
   },
-
-  listWeChatSchedules: async (): Promise<
-    Array<{
-      scheduleTaskId: string;
-      status: string;
-      errorMessage?: string;
-      updatedAt: string;
-      dataSource: {
-        id: string;
-        name: string;
-        status: string;
-        type: string;
-        ghid?: string;
-        apiUrl?: string;
-        apiKeyMasked?: string;
-        lastSyncAt?: string;
-        lastSyncStatus?: string;
-      };
-      schedule: {
-        frequency: "daily";
-        hourUTC: number;
-        minuteUTC: number;
-        enabled: boolean;
-        lastRunDate?: string;
-        groupIds?: string[];
-      };
-      groupIds?: string[];
-    }>
-  > => {
-    const { data } = await axiosInstance.get<ApiResponse<any>>(
-      "/wechat-source/schedules",
-    );
-    return unwrap(data);
-  },
-
-  configureWeChatSchedule: async (payload: {
-    name: string;
-    sourceId?: string;
-    ghid: string;
-    apiUrl: string;
-    apiKey: string;
-    hourUTC: number;
-    minuteUTC: number;
-    enabled: boolean;
-    groupIds?: string[];
-  }): Promise<any> => {
-    const { data } = await axiosInstance.post<ApiResponse<any>>(
-      "/wechat-source/schedules",
-      payload,
-    );
-    return unwrap(data);
-  },
-
-  runWeChatScheduleNow: async (scheduleTaskId: string): Promise<any> => {
-    const { data } = await axiosInstance.post<ApiResponse<any>>(
-      `/wechat-source/schedules/${scheduleTaskId}/run-now`,
-      {},
-    );
-    return unwrap(data);
-  },
-
-  listWeChatScheduleRuns: async (
-    limit = 50,
-  ): Promise<
-    Array<{
-      runTaskId: string;
-      dataSourceId: string;
-      dataSourceName: string;
-      status: string;
-      progress: number;
-      totalItems: number;
-      processedItems: number;
-      failedItems: number;
-      errorMessage?: string;
-      resultSummary?: any;
-      startedAt?: string;
-      completedAt?: string;
-      createdAt: string;
-    }>
-  > => {
-    const { data } = await axiosInstance.get<ApiResponse<any>>(
-      "/wechat-source/schedules/runs",
-      {
-        params: { limit },
-      },
-    );
-    return unwrap(data);
-  },
-
-  listWeChatGroups: async (): Promise<any> => {
-    const { data } = await axiosInstance.get<ApiResponse<any>>("/wechat-groups");
-    return unwrap(data);
-  },
-
-  createWeChatGroup: async (payload: {
-    name: string;
-    description?: string;
-    ghids: string[];
-    sortOrder?: number;
-    enabled?: boolean;
-  }): Promise<any> => {
-    const { data } = await axiosInstance.post<ApiResponse<any>>(
-      "/wechat-groups",
-      payload
-    );
-    return unwrap(data);
-  },
-
-  updateWeChatGroup: async (groupId: string, payload: {
-    name?: string;
-    description?: string;
-    ghids?: string[];
-    sortOrder?: number;
-    enabled?: boolean;
-  }): Promise<any> => {
-    const { data } = await axiosInstance.put<ApiResponse<any>>(
-      `/wechat-groups/${groupId}`,
-      payload
-    );
-    return unwrap(data);
-  },
-
-  deleteWeChatGroup: async (groupId: string): Promise<any> => {
-    const { data } = await axiosInstance.delete<ApiResponse<any>>(
-      `/wechat-groups/${groupId}`
-    );
-    return unwrap(data);
-  },
-
-  crawlWeChatGroup: async (groupId: string): Promise<any> => {
-    const { data } = await axiosInstance.post<ApiResponse<any>>(
-      `/wechat-groups/${groupId}/crawl`
-    );
-    return unwrap(data);
-  },
-
-  listWeChatArticles: async (params?: {
-    groupId?: string;
-    ghid?: string;
-    limit?: number;
-    offset?: number;
-  }): Promise<any> => {
-    const { data } = await axiosInstance.get<ApiResponse<any>>("/wechat-articles", { params });
-    return unwrap(data);
-  },
-
-  resolveCompanyGoverned: async (payload: {
-    name: string;
-    aliases?: string[];
-    anchors?: {
-      unifiedCode?: string;
-      stockCode?: string;
-      stockExchange?: string;
-      officialWebsiteDomain?: string;
-      region?: string;
-    };
-  }): Promise<any> => {
-    const { data } = await axiosInstance.post<ApiResponse<any>>(
-      "/entity-resolution/company/governed",
-      payload,
-    );
-    return unwrap(data);
-  },
-
-  runContentWorkflow: async (payload: {
-    topic: string;
-    format:
-      | "long_article"
-      | "short_graphic_post"
-      | "podcast_single_host"
-      | "podcast_dual_host";
-    mode?: "research" | "disclosure";
-    audience?: string;
-    objective?: string;
-    sourceMaterials?: Array<{
-      title: string;
-      excerpt: string;
-      sourceRef?: string;
-    }>;
-  }): Promise<any> => {
-    const { data } = await axiosInstance.post<ApiResponse<any>>(
-      "/content-studio/workflow/run",
-      payload,
-    );
-    return unwrap(data);
-  },
-
-  listContentTemplates: async (): Promise<any[]> => {
-    const { data } = await axiosInstance.get<ApiResponse<any[]>>(
-      "/content-studio/templates",
-    );
-    return unwrap(data);
-  },
-
-  contentClaimCheck: async (payload: {
-    claims: Array<{
-      text: string;
-      evidences?: Array<{ excerpt: string; sourceRef?: string }>;
-    }>;
-  }): Promise<any> => {
-    const { data } = await axiosInstance.post<ApiResponse<any>>(
-      "/content-studio/claim-check",
-      payload,
-    );
-    return unwrap(data);
-  },
+  ...buildPlatformOpsApi(axiosInstance, unwrap),
 };

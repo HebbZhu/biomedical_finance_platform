@@ -2,9 +2,9 @@ name: CI Pipeline
 
 on:
   push:
-    branches: [main, develop]
+    branches: [master, develop]
   pull_request:
-    branches: [main]
+    branches: [master, develop]
 
 jobs:
   test:
@@ -22,7 +22,7 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@v3
         with:
-          version: 8
+          version: 10.4.1
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -45,8 +45,11 @@ jobs:
       - name: Run Tests
         run: pnpm test:coverage
 
+      - name: Coverage Guard
+        run: pnpm check:coverage
+
       - name: Upload Coverage
-        uses: codecov/codecov-action@v3
+        uses: codecov/codecov-action@v4
         if: success()
         with:
           files: ./coverage/coverage-final.json
@@ -67,13 +70,16 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@v3
         with:
-          version: 8
+          version: 10.4.1
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Build
         run: pnpm build
+
+      - name: Bundle Size Guard
+        run: pnpm check:bundle-size
 
       - name: Archive Build Artifacts
         uses: actions/upload-artifact@v4
@@ -96,7 +102,7 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@v3
         with:
-          version: 8
+          version: 10.4.1
 
       - name: Audit Dependencies
         run: pnpm audit --audit-level=moderate

@@ -1,0 +1,2 @@
+"""Open Targets ingestion service."""
+

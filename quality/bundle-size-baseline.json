@@ -1,0 +1,11 @@
+{
+  "max": {
+    "totalJsBytes": 2502609,
+    "totalCssBytes": 151575,
+    "largestJsBytes": 634530,
+    "largestCssBytes": 151575,
+    "entryJsBytes": 181469,
+    "jsChunkCount": 55,
+    "cssChunkCount": 1
+  }
+}

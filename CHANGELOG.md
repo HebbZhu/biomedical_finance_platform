@@ -14,6 +14,11 @@ The format is inspired by Keep a Changelog and follows Semantic Versioning.
 - Governance docs for versioning, branching, and release process.
 - Engineering rule doc: `docs/03-Engineering/PRISMA_SOURCE_OF_TRUTH_RULES.md`.
 - Decision execution report: `docs/05-Assessments/DECISION_EXECUTION_2026-02-24.md`.
+- Public auth API endpoints: `POST /api/v1/auth/register|login|refresh-token`.
+- Notification persistence schema and migration (`Notification`, `NotificationRule`, `NotificationLog`).
+- Route ownership matrix: `docs/03-Engineering/ROUTE_OWNERSHIP_MATRIX_2026-03-01.md`.
+- Regression matrix: `docs/03-Engineering/REGRESSION_TEST_MATRIX_2026-03-01.md`.
+- Coverage and bundle gate scripts: `check:coverage`, `check:bundle-size`.
 
 ### Changed
 
@@ -22,6 +27,12 @@ The format is inspired by Keep a Changelog and follows Semantic Versioning.
 - Reworked `server/routes/articles.ts` and `server/routes/companies.ts` with strict payload validation and response mapping.
 - Updated UI pages to consume Prisma-aligned fields (`sourceType`, `companyStatus`, `region`, analysis runtime fields).
 - Dependency/security remediation reached `pnpm audit --audit-level=low` with zero known vulnerabilities.
+- Frontend auth flow aligned to `/api/v1`, and token propagation unified (`accessToken`/`api_key`/`token`).
+- Hotspot/Scoring/Intelligence/Chat raw fetch calls aligned to `/api/v1` and authenticated headers.
+- Notification routes normalized under `/api/v1/notifications/*` (removed duplicate path segment).
+- CI workflow aligned to `master/develop` and pnpm `10.4.1`.
+- Route-level lazy loading enabled in `client/src/App.tsx` to improve chunk splitting.
+- `server/routes.ts` de-duplicated runtime ownership by removing duplicate subroute mounts.
 
 ### Removed
 

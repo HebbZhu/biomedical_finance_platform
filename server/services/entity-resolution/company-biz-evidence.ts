@@ -47,6 +47,14 @@ export interface AliyunBizCompanyProfileResult {
 }
 
 const RETRYABLE_HTTP_STATUS = new Set([408, 429, 500, 502, 503, 504]);
+const ALIYUN_PROFILE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+type AliyunBizProfileCacheEntry = {
+  expiresAt: number;
+  value: AliyunBizCompanyProfileResult;
+};
+
+const aliyunBizProfileCache = new Map<string, AliyunBizProfileCacheEntry>();
 
 const asRecord = (value: unknown): JsonRecord | null => {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
@@ -82,8 +90,15 @@ const toDomain = (input?: string): string | undefined => {
 };
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const toCacheKey = (keyword: string) => keyword.trim().toLowerCase();
 
 export const isAliyunBizConfigured = () => Boolean(ALIYUN_BIZ_API_APPCODE);
+export const clearAliyunCompanyProfileCache = () => {
+  aliyunBizProfileCache.clear();
+};
+
+export const getAliyunCompanyProfileCacheSizeForTests = () =>
+  aliyunBizProfileCache.size;
 
 export const queryAliyunCompanyProfile = async (
   keyword: string,
@@ -96,6 +111,7 @@ export const queryAliyunCompanyProfile = async (
     endpoint: ALIYUN_BIZ_API_ENDPOINT,
     retryCount,
   };
+  const cacheKey = toCacheKey(normalizedKeyword);
 
   if (!normalizedKeyword) {
     return {
@@ -105,6 +121,15 @@ export const queryAliyunCompanyProfile = async (
       error: "keyword is empty",
     };
   }
+
+  const cacheEntry = aliyunBizProfileCache.get(cacheKey);
+  if (cacheEntry && cacheEntry.expiresAt > Date.now()) {
+    return { ...cacheEntry.value, request: requestMeta };
+  }
+  if (cacheEntry) {
+    aliyunBizProfileCache.delete(cacheKey);
+  }
+
   if (!ALIYUN_BIZ_API_APPCODE) {
     return {
       ok: false,
@@ -240,7 +265,7 @@ export const queryAliyunCompanyProfile = async (
           }
         : undefined;
 
-      return {
+      const result: AliyunBizCompanyProfileResult = {
         ok: true,
         request: requestMeta,
         api: {
@@ -263,6 +288,11 @@ export const queryAliyunCompanyProfile = async (
         },
         rawData: data ?? undefined,
       };
+      aliyunBizProfileCache.set(cacheKey, {
+        expiresAt: Date.now() + ALIYUN_PROFILE_CACHE_TTL_MS,
+        value: result,
+      });
+      return result;
     } catch (error) {
       if (attempt < retryCount) {
         await delay(200 * (attempt + 1));

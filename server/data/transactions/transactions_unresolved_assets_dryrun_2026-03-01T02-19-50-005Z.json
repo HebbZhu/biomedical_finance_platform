@@ -1,0 +1,4934 @@
+{
+  "generatedAt": "2026-03-01T02:19:50.006Z",
+  "count": 224,
+  "items": [
+    {
+      "sourceRow": "3",
+      "dealName": "江苏恒瑞医药股份有限公司 关于签署授权许可协议暨对外投资的公告",
+      "assetName": "HRS9531; HRS-4729; HRS-7535",
+      "suggestions": [
+        {
+          "drugId": "619aac35-5a91-42e1-a3f7-40024b3564c2",
+          "standardName": "HC010",
+          "score": 0.8
+        },
+        {
+          "drugId": "2675a127-c9b1-4a05-9793-6dfbf164f722",
+          "standardName": "喜贝康",
+          "score": 0.775
+        },
+        {
+          "drugId": "2c93df07-0577-4a8d-b1f5-1fedde511eae",
+          "standardName": "AZD5863",
+          "score": 0.496
+        }
+      ]
+    },
+    {
+      "sourceRow": "6",
+      "dealName": "阿斯利康和诚益生物达成心血管代谢疾病和肥胖症新型药物的授权许可",
+      "assetName": "ECC5004",
+      "suggestions": [
+        {
+          "drugId": "6c6c4f4f-dbfb-4809-9b27-0e407eaf35a6",
+          "standardName": "匹米替尼",
+          "score": 1
+        },
+        {
+          "drugId": "d0bfc329-3b7c-4c50-b3fa-304eac7265ab",
+          "standardName": "D0037",
+          "score": 1
+        },
+        {
+          "drugId": "a05535e7-5f08-494b-8a46-ade761717489",
+          "standardName": "ENN0403",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "7",
+      "dealName": "瑞博生物携手勃林格殷格翰，共同开发治疗肝病的小核酸创新疗法",
+      "assetName": "SR112; SR111; RIBO-GalSTAR platform",
+      "suggestions": [
+        {
+          "drugId": "2e3ecdb7-21e7-495c-9c27-a63ab6c23469",
+          "standardName": "super CAR-T EGFRVIII program",
+          "score": 0.3
+        },
+        {
+          "drugId": "c4031b04-7332-49c2-a46e-0663f81d271a",
+          "standardName": "super IL-10 AI-based program",
+          "score": 0.3
+        },
+        {
+          "drugId": "488f688d-0d10-4784-a501-9cb12bec3dba",
+          "standardName": "人源化神经生长因子抗体",
+          "score": 0.683333
+        }
+      ]
+    },
+    {
+      "sourceRow": "9",
+      "dealName": "17.1亿美元！GSK引进翰森制药B7-H3 ADC",
+      "assetName": "HS-20093",
+      "suggestions": [
+        {
+          "drugId": "a354a01d-5767-4975-a26e-4cb943e79b54",
+          "standardName": "吡咯替尼",
+          "score": 1
+        },
+        {
+          "drugId": "8ee82289-fab6-490c-ac77-c91612eaa7d8",
+          "standardName": "asnuciclib",
+          "score": 1
+        },
+        {
+          "drugId": "8eb44bb8-3b7f-46c6-961b-846b49adadde",
+          "standardName": "D35-19",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "10",
+      "dealName": "艾伯维与明济生物宣布签署许可协议，共同开发下一代炎症性肠病疗法",
+      "assetName": "FG-M701",
+      "suggestions": [
+        {
+          "drugId": "2046a39b-6d1a-4315-8db7-87647641d08b",
+          "standardName": "B901",
+          "score": 1
+        },
+        {
+          "drugId": "fa5dad13-85e9-42bc-a199-52407bf48534",
+          "standardName": "enrupatinib",
+          "score": 1
+        },
+        {
+          "drugId": "aa2b7d98-4c36-4a7c-a2fc-1b407fe3166f",
+          "standardName": "FB-1003",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "12",
+      "dealName": "与GSK订立许可协议",
+      "assetName": "HS-20089",
+      "suggestions": [
+        {
+          "drugId": "a354a01d-5767-4975-a26e-4cb943e79b54",
+          "standardName": "吡咯替尼",
+          "score": 1
+        },
+        {
+          "drugId": "8ee82289-fab6-490c-ac77-c91612eaa7d8",
+          "standardName": "asnuciclib",
+          "score": 1
+        },
+        {
+          "drugId": "8eb44bb8-3b7f-46c6-961b-846b49adadde",
+          "standardName": "D35-19",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "14",
+      "dealName": "WuXi Biologics and GSK Enter into License Agreement on Multiple Novel Bi- & Multi-specific T Cell Engagers",
+      "assetName": "至多三款TCE抗体; CD3 bispecific antibody (GSK)",
+      "suggestions": [
+        {
+          "drugId": "9ae2f609-bffb-4e83-b0d2-b9ee0a345409",
+          "standardName": "c-MET-targeted program",
+          "score": 0.245455
+        },
+        {
+          "drugId": "110c28d9-45fc-44a9-b3fe-14cb943942ff",
+          "standardName": "XG005",
+          "score": 0.538889
+        },
+        {
+          "drugId": "a14b2697-1a55-4442-b1e2-39c6842fcf22",
+          "standardName": "CD123 targeted CAR-NK cells",
+          "score": 0.227778
+        }
+      ]
+    },
+    {
+      "sourceRow": "15",
+      "dealName": "三迭纪和BioNTech达成研究合作与平台技术许可协议，通过3D打印药物技术开发口服RNA药物",
+      "assetName": "3D打印药物技术",
+      "suggestions": [
+        {
+          "drugId": "ff9615fd-2a60-4dd3-97b8-a7d92d2f0512",
+          "standardName": "3H-10000",
+          "score": 1
+        },
+        {
+          "drugId": "4129fb3a-406e-497e-ac8e-392389e72c12",
+          "standardName": "3HP-2827",
+          "score": 1
+        },
+        {
+          "drugId": "8d96e48c-f17e-48ef-9b7b-51692981e170",
+          "standardName": "39D7Z01",
+          "score": 0.9125
+        }
+      ]
+    },
+    {
+      "sourceRow": "17",
+      "dealName": "达歌生物宣布与武田达成多靶点合作研发及独家许可协议，以发现新的分子胶降解剂",
+      "assetName": "GlueXplorer® platform; 多靶点新型分子胶降解剂",
+      "suggestions": [
+        {
+          "drugId": "a8111b47-c1c7-45d0-a0da-20622474fb5e",
+          "standardName": "GCGR inhibitor",
+          "score": 0.7
+        },
+        {
+          "drugId": "65793607-11f2-4f1a-8a52-d273314f1b80",
+          "standardName": "GM-CSF&TNF BsAb",
+          "score": 0.663333
+        },
+        {
+          "drugId": "696a93bb-8782-45af-bbdb-357c598c08ba",
+          "standardName": "GPC3 CAR-Ms",
+          "score": 0.7375
+        }
+      ]
+    },
+    {
+      "sourceRow": "19",
+      "dealName": "Takeda To Acquire Exclusive Worldwide (ex-China) License of HUTCHMED’s Fruquintinib, a Highly Selective, Oral VEGFR1/2/3 Tyrosine Kinase Inhibitor",
+      "assetName": "呋喹替尼",
+      "suggestions": [
+        {
+          "drugId": "904c6630-49c8-4786-96c1-a91afc5d68b9",
+          "standardName": "177Lu-JH04",
+          "score": 0.85
+        },
+        {
+          "drugId": "faf2cc0d-5559-42ae-8ff2-bf1dc5c6546c",
+          "standardName": "阿美替尼",
+          "score": 0.85
+        },
+        {
+          "drugId": "b7d9c3af-9179-4685-9b49-357c3da12b4e",
+          "standardName": "阿泰特韦",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "22",
+      "dealName": "普米斯宣布与BioNTech（百欧恩泰）达成战略合作",
+      "assetName": "PM8002",
+      "suggestions": [
+        {
+          "drugId": "6e3309a9-7f49-452a-a1e0-0bf96e848fcd",
+          "standardName": "舒达吡啶",
+          "score": 1
+        },
+        {
+          "drugId": "1512c11c-a9a7-4187-9301-04864d2d2f1f",
+          "standardName": "EI-011",
+          "score": 1
+        },
+        {
+          "drugId": "c5649846-7671-4908-9f35-71ff997bf042",
+          "standardName": "EI-012",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "24",
+      "dealName": "宜联生物与罗氏达成全球独家许可协议合作开发下一代肿瘤治疗抗体偶联药物",
+      "assetName": "YL211",
+      "suggestions": [
+        {
+          "drugId": "8910c6f0-08dd-4be4-89d4-d88f0afa6127",
+          "standardName": "岩藻糖化糖胺聚糖",
+          "score": 1
+        },
+        {
+          "drugId": "7e667760-375e-4258-8211-01f3ff098f79",
+          "standardName": "HBM9033",
+          "score": 1
+        },
+        {
+          "drugId": "a0487481-82e0-4746-b84d-f62655cb0310",
+          "standardName": "HZ-H08905",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "25",
+      "dealName": "Ipsen and Foreseen Biotechnology announce exclusive global licensing agreement for antibody-drug conjugate with first-in-class potential",
+      "assetName": "FS001",
+      "suggestions": [
+        {
+          "drugId": "161ad69e-d4aa-42dc-b37a-08070e873329",
+          "standardName": "柯美奇拜单抗",
+          "score": 1
+        },
+        {
+          "drugId": "78896598-cc73-4681-8f43-530bbf14b6c0",
+          "standardName": "FL116",
+          "score": 1
+        },
+        {
+          "drugId": "1b3ed27b-8bf5-48ed-bedb-746ac3abb8eb",
+          "standardName": "FL118",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "26",
+      "dealName": "Pyramid Biosciences Expands Oncology Pipeline with In-Licensing of GQ1010, a Potential Best-in-class TROP2 Targeted Antibody Drug Conjugate (ADC), from GeneQuantum Healthcare",
+      "assetName": "GQ1010",
+      "suggestions": [
+        {
+          "drugId": "ce6eec2e-ef92-47e2-b4ae-b9a65e43c0bc",
+          "standardName": "爱地那非",
+          "score": 1
+        },
+        {
+          "drugId": "02dfa61c-8d16-453b-9e4e-8c7a36b79142",
+          "standardName": "迪拓赛替",
+          "score": 1
+        },
+        {
+          "drugId": "77087a87-2fde-4a54-96e4-e291013c287f",
+          "standardName": "吉他格株单抗",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "27",
+      "dealName": "BioMap Establishes a Strategic Collaboration with Sanofi to Co-Develop AI Modules to Accelerate Drug Discovery for Biotherapeutics",
+      "assetName": "AI platform",
+      "suggestions": [
+        {
+          "drugId": "6e875e83-e0ef-4b44-b3e2-b9a16b1274e0",
+          "standardName": "尼布林",
+          "score": 1
+        },
+        {
+          "drugId": "996d25f4-2283-464f-ab2c-094d60e272cb",
+          "standardName": "A群脑膜炎球菌多糖疫苗",
+          "score": 1
+        },
+        {
+          "drugId": "2ec7d6b2-6d6e-48fa-8595-2d0981471586",
+          "standardName": "A群脑膜炎球菌多糖疫苗",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "30",
+      "dealName": "Biohaven Acquires Exclusive License for Oral, Brain-Penetrant, Dual TYK2/JAK1 Inhibitor for Immune-Mediated Brain Disorders",
+      "assetName": "BHV-8000",
+      "suggestions": [
+        {
+          "drugId": "drug-tislelizumab",
+          "standardName": "替雷利珠单抗",
+          "score": 1
+        },
+        {
+          "drugId": "ad74998d-9a9e-425f-90c1-73c19d1d1435",
+          "standardName": "倍维巴肽",
+          "score": 1
+        },
+        {
+          "drugId": "c343a04a-ee25-4be6-ace2-f523b762b05b",
+          "standardName": "达尔西利",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "35",
+      "dealName": "Henlius Expands Collaboration with KGbio to Develop, Commercialize and Supply Henlius' novel anti-PD-1 mAb HANSIZHUANG in MENA",
+      "assetName": "斯鲁利单抗",
+      "suggestions": [
+        {
+          "drugId": "9e0e9f42-9b72-4633-a6b7-19658aa676eb",
+          "standardName": "利厄替尼",
+          "score": 0.883333
+        },
+        {
+          "drugId": "617ea0e2-26c9-4e1c-acd5-2256cdd39e46",
+          "standardName": "斯泰度塔单抗",
+          "score": 0.883333
+        },
+        {
+          "drugId": "a2f95541-340e-4961-ae82-83f3e60c0185",
+          "standardName": "斯乐韦米单抗",
+          "score": 0.883333
+        }
+      ]
+    },
+    {
+      "sourceRow": "37",
+      "dealName": "ArriVent Announces a Multi-Target ADC Collaboration with Alphamab",
+      "assetName": "ARR-421",
+      "suggestions": [
+        {
+          "drugId": "660b6af6-9c94-445a-8097-d05abe3e0544",
+          "standardName": "昂戈瑞西单抗",
+          "score": 1
+        },
+        {
+          "drugId": "40f0e581-f708-402d-85c0-ad0043276fc4",
+          "standardName": "八氢氨吖啶",
+          "score": 1
+        },
+        {
+          "drugId": "6e875e83-e0ef-4b44-b3e2-b9a16b1274e0",
+          "standardName": "尼布林",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "39",
+      "dealName": "和铂医药全资子公司诺纳生物与阿斯利康就单克隆抗体项目达成全球许可和选择权协议",
+      "assetName": "单抗",
+      "suggestions": [
+        {
+          "drugId": "drug-shr1210",
+          "standardName": "SHR-1210 (卡瑞利珠单抗)",
+          "score": 0.93
+        },
+        {
+          "drugId": "drug-ibi308",
+          "standardName": "IBI308 (信迪利单抗)",
+          "score": 0.93
+        },
+        {
+          "drugId": "drug-tislelizumab",
+          "standardName": "替雷利珠单抗",
+          "score": 0.93
+        }
+      ]
+    },
+    {
+      "sourceRow": "45",
+      "dealName": "超4亿美元！祐森健恒与阿斯利康就KRAS G12D抑制剂达成全球独家授权协议",
+      "assetName": "AZD0022",
+      "suggestions": [
+        {
+          "drugId": "660b6af6-9c94-445a-8097-d05abe3e0544",
+          "standardName": "昂戈瑞西单抗",
+          "score": 1
+        },
+        {
+          "drugId": "40f0e581-f708-402d-85c0-ad0043276fc4",
+          "standardName": "八氢氨吖啶",
+          "score": 1
+        },
+        {
+          "drugId": "6e875e83-e0ef-4b44-b3e2-b9a16b1274e0",
+          "standardName": "尼布林",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "48",
+      "dealName": "HilleVax and Kangh Announce Exclusive License Agreement for Hexavalent VLP Norovirus Vaccine Candidate Outside of China",
+      "assetName": "重组六价诺如病毒疫苗(毕赤酵母) (康华生物)",
+      "suggestions": [
+        {
+          "drugId": "cd6491c4-5c26-4ded-b6f9-adfe4f350b82",
+          "standardName": "重组人乳头瘤病毒二价(16/18型)疫苗",
+          "score": 0.29
+        },
+        {
+          "drugId": "8a7ec6c8-ea94-4d8b-82d3-ee594e2a8992",
+          "standardName": "重组人CTLA-4-Fc融合蛋白",
+          "score": 0.616667
+        },
+        {
+          "drugId": "c0bab60d-feb4-426c-a4b1-13096a69f592",
+          "standardName": "重组人GM-CSF溶瘤II型单纯疱疹病毒",
+          "score": 0.29
+        }
+      ]
+    },
+    {
+      "sourceRow": "49",
+      "dealName": "Avenue Therapeutics Enters into a Transformational License Agreement with AnnJi Pharmaceutical to Develop and Commercialize AJ201, a First-in-Class Clinical Asset for the Treatment of Spinal and Bulbar Muscular Atrophy",
+      "assetName": "AJ201",
+      "suggestions": [
+        {
+          "drugId": "000600e1-61e9-4ef5-bb81-528d0ceeab25",
+          "standardName": "A-319",
+          "score": 1
+        },
+        {
+          "drugId": "eda21f44-d7ee-462e-9634-bbb7d7274883",
+          "standardName": "A-337",
+          "score": 1
+        },
+        {
+          "drugId": "73a994f4-060b-4d29-bb53-48f2aeaccdab",
+          "standardName": "A100S",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "50",
+      "dealName": "XtalPi Announces Collaboration with Lilly, Using AI + Robotics to Uncover First-in-class Therapeutics",
+      "assetName": "ID4Inno™平台",
+      "suggestions": [
+        {
+          "drugId": "049dc5e0-a57a-47ac-a4cf-4c38f5385b4b",
+          "standardName": "ISM3091",
+          "score": 0.71
+        },
+        {
+          "drugId": "0c6f0c4a-5aea-496b-9295-6bcb51260bbf",
+          "standardName": "ISM3412",
+          "score": 0.7
+        },
+        {
+          "drugId": "a4c597b9-b2c1-4e0a-94bf-c7bfa6ad1af7",
+          "standardName": "ISM4312A",
+          "score": 0.65
+        }
+      ]
+    },
+    {
+      "sourceRow": "51",
+      "dealName": "复宏汉霖PD-1抗体欧洲、印度权益授权给Intas Pharmaceuticals",
+      "assetName": "斯鲁利单抗",
+      "suggestions": [
+        {
+          "drugId": "9e0e9f42-9b72-4633-a6b7-19658aa676eb",
+          "standardName": "利厄替尼",
+          "score": 0.883333
+        },
+        {
+          "drugId": "617ea0e2-26c9-4e1c-acd5-2256cdd39e46",
+          "standardName": "斯泰度塔单抗",
+          "score": 0.883333
+        },
+        {
+          "drugId": "a2f95541-340e-4961-ae82-83f3e60c0185",
+          "standardName": "斯乐韦米单抗",
+          "score": 0.883333
+        }
+      ]
+    },
+    {
+      "sourceRow": "53",
+      "dealName": "Erasca announces strategic in-licensing of ras-targeting franchise",
+      "assetName": "ERAS-4001",
+      "suggestions": [
+        {
+          "drugId": "725d85c6-f4e5-4047-bfd7-2b392340c68b",
+          "standardName": "维迪西妥单抗",
+          "score": 0.93
+        },
+        {
+          "drugId": "88c44be2-9ad1-4b8b-b408-42d68684e702",
+          "standardName": "anbenitamab repodatecan",
+          "score": 0.93
+        },
+        {
+          "drugId": "bf02e7e5-1900-401e-b155-5eee47de657c",
+          "standardName": "BAT8006",
+          "score": 0.93
+        }
+      ]
+    },
+    {
+      "sourceRow": "54",
+      "dealName": "百奥泰与STADA就BAT2506（一款参照欣普尼®戈利木单抗开发的生物类似药）签署欧盟、英国、瑞士等市场的授权许可及商业化协议",
+      "assetName": "BAT2506",
+      "suggestions": [
+        {
+          "drugId": "ad74998d-9a9e-425f-90c1-73c19d1d1435",
+          "standardName": "倍维巴肽",
+          "score": 1
+        },
+        {
+          "drugId": "8efa0680-e2b4-43a8-bea5-71596a89f247",
+          "standardName": "BAJ-702",
+          "score": 1
+        },
+        {
+          "drugId": "bcfbccc4-3ef2-433f-a6d2-e47e41c7ed90",
+          "standardName": "BAJ-703",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "56",
+      "dealName": "Specialised Therapeutics signs partnership agreement with Akeso Inc. and CTTQ-Akeso to commercialise new anti-PD1 antibody in Australia and Southeast Asia",
+      "assetName": "派安普利单抗",
+      "suggestions": [
+        {
+          "drugId": "drug-tislelizumab",
+          "standardName": "替雷利珠单抗",
+          "score": 0.85
+        },
+        {
+          "drugId": "90ea880e-9074-4fb1-919d-c6aa2273b758",
+          "standardName": "[177Lu]Lu-FL-261",
+          "score": 0.85
+        },
+        {
+          "drugId": "241d3ffa-df95-4d08-abd0-0c20a72a003d",
+          "standardName": "[177Lu]Lu-FL-802",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "58",
+      "dealName": "联拓生物签署协议转让其在中国及其他亚洲市场对NBTXR3的权利",
+      "assetName": "二氧化铪",
+      "suggestions": [
+        {
+          "drugId": "904c6630-49c8-4786-96c1-a91afc5d68b9",
+          "standardName": "177Lu-JH04",
+          "score": 0.85
+        },
+        {
+          "drugId": "faf2cc0d-5559-42ae-8ff2-bf1dc5c6546c",
+          "standardName": "阿美替尼",
+          "score": 0.85
+        },
+        {
+          "drugId": "b7d9c3af-9179-4685-9b49-357c3da12b4e",
+          "standardName": "阿泰特韦",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "59",
+      "dealName": "Exscientia Acquires Full Rights to Potential Best-in-Class CDK7 Inhibitor Ahead of Phase 1 Dose Escalation Data Readout",
+      "assetName": "GTAEXS-617",
+      "suggestions": [
+        {
+          "drugId": "65e3dba6-3334-439c-9f9c-d1b538147628",
+          "standardName": "金妥昔单抗",
+          "score": 1
+        },
+        {
+          "drugId": "6a490244-08e0-4658-a286-682b2f1bdb18",
+          "standardName": "CB06-036",
+          "score": 1
+        },
+        {
+          "drugId": "b0f7ecd8-28c8-4964-95f3-bff626eed4a8",
+          "standardName": "CMG1A46",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "60",
+      "dealName": "百奥泰与SteinCares就两款在研生物类似药签署授权许可及商业化协议",
+      "assetName": "BAT2506; 美泊利珠单抗 (百奥泰)",
+      "suggestions": [
+        {
+          "drugId": "8a9b3464-0cdc-48d6-ac97-711348448e00",
+          "standardName": "Bcl-xl PROTAC",
+          "score": 0.311538
+        },
+        {
+          "drugId": "ad74998d-9a9e-425f-90c1-73c19d1d1435",
+          "standardName": "倍维巴肽",
+          "score": 0.766667
+        },
+        {
+          "drugId": "8efa0680-e2b4-43a8-bea5-71596a89f247",
+          "standardName": "BAJ-702",
+          "score": 0.45
+        }
+      ]
+    },
+    {
+      "sourceRow": "61",
+      "dealName": "绿叶制药抗肿瘤创新药Lurbinectedin即将惠及香港“指定患者”",
+      "assetName": "芦比替定",
+      "suggestions": [
+        {
+          "drugId": "904c6630-49c8-4786-96c1-a91afc5d68b9",
+          "standardName": "177Lu-JH04",
+          "score": 0.85
+        },
+        {
+          "drugId": "faf2cc0d-5559-42ae-8ff2-bf1dc5c6546c",
+          "standardName": "阿美替尼",
+          "score": 0.85
+        },
+        {
+          "drugId": "b7d9c3af-9179-4685-9b49-357c3da12b4e",
+          "standardName": "阿泰特韦",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "62",
+      "dealName": "Syneos Health Announces Partnership with Fosun Pharma USA to Launch Serplulimab",
+      "assetName": "斯鲁利单抗",
+      "suggestions": [
+        {
+          "drugId": "9e0e9f42-9b72-4633-a6b7-19658aa676eb",
+          "standardName": "利厄替尼",
+          "score": 0.883333
+        },
+        {
+          "drugId": "617ea0e2-26c9-4e1c-acd5-2256cdd39e46",
+          "standardName": "斯泰度塔单抗",
+          "score": 0.883333
+        },
+        {
+          "drugId": "a2f95541-340e-4961-ae82-83f3e60c0185",
+          "standardName": "斯乐韦米单抗",
+          "score": 0.883333
+        }
+      ]
+    },
+    {
+      "sourceRow": "64",
+      "dealName": "Nona Biosciences Enters into HCAb Based Antibody Discovery Collaboration Agreement with Mythic Therapeutics",
+      "assetName": "HCAb transgenic mice platform（for ADC）",
+      "suggestions": [
+        {
+          "drugId": "2046a39b-6d1a-4315-8db7-87647641d08b",
+          "standardName": "B901",
+          "score": 0.282432
+        },
+        {
+          "drugId": "fa5dad13-85e9-42bc-a199-52407bf48534",
+          "standardName": "enrupatinib",
+          "score": 0.358108
+        },
+        {
+          "drugId": "aa2b7d98-4c36-4a7c-a2fc-1b407fe3166f",
+          "standardName": "FB-1003",
+          "score": 0.282432
+        }
+      ]
+    },
+    {
+      "sourceRow": "65",
+      "dealName": "百奥赛图宣布与杨森达成RenLite®授权协议",
+      "assetName": "RenLite®平台",
+      "suggestions": [
+        {
+          "drugId": "277bda64-8ae1-4128-85c7-7d3a3b13f31e",
+          "standardName": "芮特韦拜单抗",
+          "score": 1
+        },
+        {
+          "drugId": "a358cc49-6702-4375-b10b-dc06624fa43d",
+          "standardName": "AHB-137",
+          "score": 1
+        },
+        {
+          "drugId": "597b57d1-2f55-4dac-85ff-12297b65ba57",
+          "standardName": "NFS-05",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "66",
+      "dealName": "3D打印技术加速新药研发 三迭纪与勃林格殷格翰开启合作",
+      "assetName": "3D打印技术",
+      "suggestions": [
+        {
+          "drugId": "8d96e48c-f17e-48ef-9b7b-51692981e170",
+          "standardName": "39D7Z01",
+          "score": 0.9
+        },
+        {
+          "drugId": "a9a906f1-0efb-4fe8-872a-68ff14d33c63",
+          "standardName": "3D124",
+          "score": 0.883333
+        },
+        {
+          "drugId": "drug-tislelizumab",
+          "standardName": "替雷利珠单抗",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "68",
+      "dealName": "康泰生物与印尼Biotis公司签署合作协议——全球首个双载体13价肺炎疫苗将对印尼进行 技术转移",
+      "assetName": "13价肺炎球菌多糖结合疫苗(民海生物)",
+      "suggestions": [
+        {
+          "drugId": "a10831b0-fcee-467d-a1c5-0a79427aa1fd",
+          "standardName": "氟[18F]阿法肽",
+          "score": 0.461111
+        },
+        {
+          "drugId": "16f075ed-7dff-4dfa-81c2-d848ea8688ce",
+          "standardName": "18F-AlF-NOTA-FAPI",
+          "score": 0.314706
+        },
+        {
+          "drugId": "f82eded3-91e6-42c2-9c31-83c703352eab",
+          "standardName": "177Lu-LNC1010",
+          "score": 0.365385
+        }
+      ]
+    },
+    {
+      "sourceRow": "69",
+      "dealName": "企业资讯 | 诺纳生物：与ExeVir Bio达成合作协议，加速开发传染病创新疗法",
+      "assetName": "Harbour Mice®等抗体技术平台",
+      "suggestions": [
+        {
+          "drugId": "49f41b1d-5e74-4f94-bb01-d5bb856ffff2",
+          "standardName": "hMPV vaccine",
+          "score": 1
+        },
+        {
+          "drugId": "3bb32c60-e806-48ad-8ba1-a3bf83d32f3f",
+          "standardName": "HSV-2 vaccine",
+          "score": 0.966667
+        },
+        {
+          "drugId": "40b51c10-08ea-4f5b-be2e-309f1132e289",
+          "standardName": "HSV-2 vaccine",
+          "score": 0.966667
+        }
+      ]
+    },
+    {
+      "sourceRow": "70",
+      "dealName": "森朗生物纳米抗体BCMA-CART产品与韩国VaxcellBio公司达成授权协议共同开发韩国多发性骨髓瘤市场",
+      "assetName": "纳米抗体BCMA-CART产品",
+      "suggestions": [
+        {
+          "drugId": "ad74998d-9a9e-425f-90c1-73c19d1d1435",
+          "standardName": "倍维巴肽",
+          "score": 0.71
+        },
+        {
+          "drugId": "cc1f52ba-17f6-4579-93fb-1b1d6aa9696d",
+          "standardName": "博安霉素",
+          "score": 0.71
+        },
+        {
+          "drugId": "2978c4a3-f85c-4ed5-a57a-4d6222ae5306",
+          "standardName": "卟硒啉",
+          "score": 0.57
+        }
+      ]
+    },
+    {
+      "sourceRow": "71",
+      "dealName": "礼新医药与LegoChem Biosciences开展新型同类首创抗体偶联药物研究合作",
+      "assetName": "一种针对未公开靶点的新型ADC",
+      "suggestions": [
+        {
+          "drugId": "drug-shr1210",
+          "standardName": "SHR-1210 (卡瑞利珠单抗)",
+          "score": 0.85
+        },
+        {
+          "drugId": "0d947adb-8162-4e6c-be6d-08799ce064b2",
+          "standardName": "[111In]In-FL-261",
+          "score": 0.85
+        },
+        {
+          "drugId": "90ea880e-9074-4fb1-919d-c6aa2273b758",
+          "standardName": "[177Lu]Lu-FL-261",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "75",
+      "dealName": "HitGen Announces Drug Discovery Research Agreement with ARase Therapeutics",
+      "assetName": "DEL 技术",
+      "suggestions": [
+        {
+          "drugId": "8eb44bb8-3b7f-46c6-961b-846b49adadde",
+          "standardName": "D35-19",
+          "score": 1
+        },
+        {
+          "drugId": "71304a33-e7ed-4687-a173-bc8c070fabe9",
+          "standardName": "DC6001",
+          "score": 1
+        },
+        {
+          "drugId": "466c7ae4-11ea-4b78-a2c4-f85935d11380",
+          "standardName": "DEC002",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "76",
+      "dealName": "康泰生物与沙特进口商签署合作协议，13价、23价肺炎疫苗有望首次进入中东市场",
+      "assetName": "23价肺炎球菌多糖疫苗(民海生物); 13价肺炎球菌多糖结合疫苗(民海生物)",
+      "suggestions": [
+        {
+          "drugId": "d83f08e5-0826-495d-9993-78e201f40052",
+          "standardName": "23价肺炎球菌多糖疫苗",
+          "score": 0.675
+        },
+        {
+          "drugId": "a10831b0-fcee-467d-a1c5-0a79427aa1fd",
+          "standardName": "氟[18F]阿法肽",
+          "score": 0.461111
+        },
+        {
+          "drugId": "16f075ed-7dff-4dfa-81c2-d848ea8688ce",
+          "standardName": "18F-AlF-NOTA-FAPI",
+          "score": 0.314706
+        }
+      ]
+    },
+    {
+      "sourceRow": "77",
+      "dealName": "Nona Biosciences Enters into Antibody Discovery Agreement with OPKO Health's ModeX Therapeutics",
+      "assetName": "Harbour Mice® platforms",
+      "suggestions": [
+        {
+          "drugId": "1a67a281-2514-4684-9c3b-da60fc75bbc7",
+          "standardName": "hCA450-21.1-LA-68B ADC",
+          "score": 1
+        },
+        {
+          "drugId": "af458a2b-3cf2-4c86-bd52-4b1b26799f14",
+          "standardName": "HER3 dpADC",
+          "score": 1
+        },
+        {
+          "drugId": "3bb32c60-e806-48ad-8ba1-a3bf83d32f3f",
+          "standardName": "HSV-2 vaccine",
+          "score": 0.968182
+        }
+      ]
+    },
+    {
+      "sourceRow": "78",
+      "dealName": "先康达集团与Acquest达成细胞治疗战略合作",
+      "assetName": "细胞疗法产品",
+      "suggestions": [
+        {
+          "drugId": "drug-tislelizumab",
+          "standardName": "替雷利珠单抗",
+          "score": 0.85
+        },
+        {
+          "drugId": "90ea880e-9074-4fb1-919d-c6aa2273b758",
+          "standardName": "[177Lu]Lu-FL-261",
+          "score": 0.85
+        },
+        {
+          "drugId": "241d3ffa-df95-4d08-abd0-0c20a72a003d",
+          "standardName": "[177Lu]Lu-FL-802",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "79",
+      "dealName": "康泰生物国际化战略再获进展——与印度头部药企签署13价肺炎疫苗授权代理协议",
+      "assetName": "13价肺炎球菌多糖结合疫苗(民海生物)",
+      "suggestions": [
+        {
+          "drugId": "a10831b0-fcee-467d-a1c5-0a79427aa1fd",
+          "standardName": "氟[18F]阿法肽",
+          "score": 0.461111
+        },
+        {
+          "drugId": "16f075ed-7dff-4dfa-81c2-d848ea8688ce",
+          "standardName": "18F-AlF-NOTA-FAPI",
+          "score": 0.314706
+        },
+        {
+          "drugId": "f82eded3-91e6-42c2-9c31-83c703352eab",
+          "standardName": "177Lu-LNC1010",
+          "score": 0.365385
+        }
+      ]
+    },
+    {
+      "sourceRow": "80",
+      "dealName": "Adcendo ApS Announces Option License Agreement with Duality Biologics to Enhance Optionality to Further Expand First-in-Class ADC Pipeline",
+      "assetName": "ADC technology for two novel ADC targets",
+      "suggestions": [
+        {
+          "drugId": "30769451-06c3-4788-b2bb-5b0abec78f8f",
+          "standardName": "antibody-pan-KRASmt siRNA conjugate",
+          "score": 1
+        },
+        {
+          "drugId": "8adbd446-3a8f-4319-887f-c5759efb5fcb",
+          "standardName": "anti-BCMA bispecific antibody",
+          "score": 0.9825
+        },
+        {
+          "drugId": "f98c317c-f5d2-411e-be5e-734fd12a792b",
+          "standardName": "anti-CD5 CAR NK cells",
+          "score": 0.9825
+        }
+      ]
+    },
+    {
+      "sourceRow": "81",
+      "dealName": "PharmaEssentia Selects Pint-Pharma as Commercial Partner for BESREMi® (ropeginterferon alfa-2b-njft) in Latin America",
+      "assetName": "ropeginterferon alfa-2b",
+      "suggestions": [
+        {
+          "drugId": "bca0602d-ca1b-49a1-8bdb-15801d3d4f74",
+          "standardName": "溶葡萄球菌酶",
+          "score": 1
+        },
+        {
+          "drugId": "c95c4ce6-81b0-4606-bac5-8f8c340c70f1",
+          "standardName": "rAAV2-NRF2-opt",
+          "score": 0.970833
+        },
+        {
+          "drugId": "e9d1ecfa-a187-45d1-a566-d1852d70e4b2",
+          "standardName": "口服轮状病毒活疫苗",
+          "score": 0.969565
+        }
+      ]
+    },
+    {
+      "sourceRow": "83",
+      "dealName": "Energenesis Biomedical has signed a Memorandum of Understanding (MOU) with Healiva SA",
+      "assetName": "ENERGI-F703",
+      "suggestions": [
+        {
+          "drugId": "5dbd434c-555f-4915-878e-f7757bfd3be1",
+          "standardName": "爱普列特",
+          "score": 1
+        },
+        {
+          "drugId": "a9f1d841-00ea-4205-9236-e0b71300a108",
+          "standardName": "普络西单抗",
+          "score": 1
+        },
+        {
+          "drugId": "e95a2311-ad5a-47f3-9fff-19d3d15dde5d",
+          "standardName": "EGFR UCAR-T",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "84",
+      "dealName": "Bio-Thera Solutions Expands Partnership with Biomm in Brazil with Addition of BAT2206, a Stelara® Biosimilar",
+      "assetName": "BAT2206",
+      "suggestions": [
+        {
+          "drugId": "ad74998d-9a9e-425f-90c1-73c19d1d1435",
+          "standardName": "倍维巴肽",
+          "score": 1
+        },
+        {
+          "drugId": "8efa0680-e2b4-43a8-bea5-71596a89f247",
+          "standardName": "BAJ-702",
+          "score": 1
+        },
+        {
+          "drugId": "bcfbccc4-3ef2-433f-a6d2-e47e41c7ed90",
+          "standardName": "BAJ-703",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "85",
+      "dealName": "AstraZeneca enlists an upstart China biotech partner in the wake of an R&D setback",
+      "assetName": "高胆固醇血症和代谢性疾病的创新项目",
+      "suggestions": [
+        {
+          "drugId": "88bc2db7-78e0-4d7d-a755-9d9fc8b1e132",
+          "standardName": "177Lu-PSMA-0057",
+          "score": 0.85
+        },
+        {
+          "drugId": "16f075ed-7dff-4dfa-81c2-d848ea8688ce",
+          "standardName": "18F-AlF-NOTA-FAPI",
+          "score": 0.85
+        },
+        {
+          "drugId": "bfc13c2c-746e-4b35-9cae-bc8d4c554d61",
+          "standardName": "冻干带状疱疹mRNA疫苗",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "86",
+      "dealName": "百奥泰与Mega Lifesciences就BAT1706（一款参照安维汀®贝伐珠单抗开发的生物类似药）签署商业化及授权协议",
+      "assetName": "普贝希(贝伐珠单抗)",
+      "suggestions": [
+        {
+          "drugId": "00c9b364-b7fc-4b49-a782-d2cd9cd5d64e",
+          "standardName": "贝泽昔替尼",
+          "score": 0.538889
+        },
+        {
+          "drugId": "e1698b73-7b5e-4c0a-ba69-d3c51906de87",
+          "standardName": "23-R09 (FRα)",
+          "score": 0.538889
+        },
+        {
+          "drugId": "c0a32478-e818-4eb5-af39-322583d26114",
+          "standardName": "68Ga-HX01",
+          "score": 0.538889
+        }
+      ]
+    },
+    {
+      "sourceRow": "87",
+      "dealName": "迈威生物就迈利舒®和9MW0321签署埃及市场授权许可及商业化协议",
+      "assetName": "TK006",
+      "suggestions": [
+        {
+          "drugId": "9e14c60f-d319-441c-a5f0-3907c5db61c3",
+          "standardName": "洛布替尼",
+          "score": 1
+        },
+        {
+          "drugId": "e6117c98-8b2b-40dc-aa79-0871c7579b06",
+          "standardName": "MVR-T7011",
+          "score": 1
+        },
+        {
+          "drugId": "f94557ac-9203-4fca-a6d1-50712959d0f8",
+          "standardName": "NM1F",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "88",
+      "dealName": "Liquidia Corporation and Pharmosa Biopharm Announce Collaboration for Sustained-Release Inhaled Treprostinil Product in North America",
+      "assetName": "L606 (曲前列尼尔脂质体吸入混悬液)",
+      "suggestions": [
+        {
+          "drugId": "0a3be224-6110-4b13-be82-08b700280e67",
+          "standardName": "LRRC15 program",
+          "score": 0.8
+        },
+        {
+          "drugId": "f19698b8-4869-4ded-b553-95d13e3bc788",
+          "standardName": "BG-C9074",
+          "score": 0.580769
+        },
+        {
+          "drugId": "a7897406-8c56-45fa-8f4a-f423806cbbec",
+          "standardName": "DB-1311",
+          "score": 0.526923
+        }
+      ]
+    },
+    {
+      "sourceRow": "89",
+      "dealName": "迈威生物与 Searle 就地舒单抗在巴基斯坦市场达成战略合作",
+      "assetName": "TK006",
+      "suggestions": [
+        {
+          "drugId": "9e14c60f-d319-441c-a5f0-3907c5db61c3",
+          "standardName": "洛布替尼",
+          "score": 1
+        },
+        {
+          "drugId": "e6117c98-8b2b-40dc-aa79-0871c7579b06",
+          "standardName": "MVR-T7011",
+          "score": 1
+        },
+        {
+          "drugId": "f94557ac-9203-4fca-a6d1-50712959d0f8",
+          "standardName": "NM1F",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "90",
+      "dealName": "Biocytogen Pharmaceuticals Enters Into License Agreement With Pheon Therapeutics",
+      "assetName": "RenMice平台",
+      "suggestions": [
+        {
+          "drugId": "3fea4e90-084b-4e09-ad5d-c7e2304a3804",
+          "standardName": "NFS-02",
+          "score": 1
+        },
+        {
+          "drugId": "99f0f7aa-dc7c-4477-a5ef-75e060cefe0b",
+          "standardName": "RA1115-B1",
+          "score": 1
+        },
+        {
+          "drugId": "b0d67a89-c755-40e8-8d82-416e3e305a61",
+          "standardName": "RD0255359",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "91",
+      "dealName": "浙江道尔生物科技有限公司宣布与BioNTech 百欧恩泰签订许可协议",
+      "assetName": "一项创新发现",
+      "suggestions": [
+        {
+          "drugId": "drug-tislelizumab",
+          "standardName": "替雷利珠单抗",
+          "score": 0.85
+        },
+        {
+          "drugId": "90ea880e-9074-4fb1-919d-c6aa2273b758",
+          "standardName": "[177Lu]Lu-FL-261",
+          "score": 0.85
+        },
+        {
+          "drugId": "241d3ffa-df95-4d08-abd0-0c20a72a003d",
+          "standardName": "[177Lu]Lu-FL-802",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "92",
+      "dealName": "环码生物宣布与辉瑞达成研发合作协议，共同探索环形RNA疗法的潜力",
+      "assetName": "环形RNA技术平台",
+      "suggestions": [
+        {
+          "drugId": "c740002b-df02-475e-ad53-de63403ee528",
+          "standardName": "环状RNA EPO",
+          "score": 1
+        },
+        {
+          "drugId": "154614a9-5920-464c-a9ce-73eb9856029a",
+          "standardName": "环状RNA GIP",
+          "score": 1
+        },
+        {
+          "drugId": "0a40b472-fcb3-4b3e-9615-4405e8d28128",
+          "standardName": "环状RNA HGF",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "93",
+      "dealName": "Biotheus Announces Strategic Research Collaboration and Worldwide License Agreement with BioNTech",
+      "assetName": "a clinical-stage monoclonal antibody; a preclinical-stage bispecific antibody; new panels of VHH binders; panels of VHH binders",
+      "suggestions": [
+        {
+          "drugId": "7ebe247b-9a51-4b98-81f7-6602d86ce85e",
+          "standardName": "anti-CCR8xCTLA-4 bispecific antibody",
+          "score": 0.554032
+        },
+        {
+          "drugId": "8adbd446-3a8f-4319-887f-c5759efb5fcb",
+          "standardName": "anti-BCMA bispecific antibody",
+          "score": 0.520161
+        },
+        {
+          "drugId": "f98c317c-f5d2-411e-be5e-734fd12a792b",
+          "standardName": "anti-CD5 CAR NK cells",
+          "score": 0.520161
+        }
+      ]
+    },
+    {
+      "sourceRow": "94",
+      "dealName": "SINOVAC科兴与印尼BIO FARMA签署疫苗合作框架协议",
+      "assetName": "疫苗",
+      "suggestions": [
+        {
+          "drugId": "d83f08e5-0826-495d-9993-78e201f40052",
+          "standardName": "23价肺炎球菌多糖疫苗",
+          "score": 0.93
+        },
+        {
+          "drugId": "31a0fa86-7e59-4acc-bd87-ded9a40e14d5",
+          "standardName": "23价肺炎球菌多糖疫苗",
+          "score": 0.93
+        },
+        {
+          "drugId": "0d5cf1ce-1d7b-4ae4-902b-9b9b5c92f6cb",
+          "standardName": "鲍曼不动杆菌重组亚单位疫苗",
+          "score": 0.93
+        }
+      ]
+    },
+    {
+      "sourceRow": "95",
+      "dealName": "迈威生物与 Sothema 就阿达木单抗在摩洛哥市场达成战略合作",
+      "assetName": "UBP1211",
+      "suggestions": [
+        {
+          "drugId": "ba617b28-49aa-4ed9-be3e-0bab301ebb42",
+          "standardName": "UCLH801",
+          "score": 1
+        },
+        {
+          "drugId": "22fcf964-de74-4dae-8e59-6b0ed7242657",
+          "standardName": "UGX202",
+          "score": 1
+        },
+        {
+          "drugId": "94679bf3-95d3-4109-b278-0bc2bcfeb7cb",
+          "standardName": "博度曲妥珠单抗",
+          "score": 0.93
+        }
+      ]
+    },
+    {
+      "sourceRow": "96",
+      "dealName": "DualityBio与BioNTech扩展全球战略合作伙伴关系，加速开发第三个针对实体肿瘤的抗体偶联药物疗法 (ADC)",
+      "assetName": "DB-1305",
+      "suggestions": [
+        {
+          "drugId": "e82c615d-4980-4db6-9cb4-86c9fa685632",
+          "standardName": "D3L-001",
+          "score": 1
+        },
+        {
+          "drugId": "67e68b35-9efe-404f-bf57-f533e035c9cc",
+          "standardName": "D3L-002",
+          "score": 1
+        },
+        {
+          "drugId": "40ec6af0-da65-43ea-b6c2-1bb345c1a94a",
+          "standardName": "DB-1310",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "97",
+      "dealName": "Formosa Pharmaceuticals and Eyenovia Announce Initiation of Co-Development of Clobetasol Propionate Ophthalmic Suspension (0.05%) for the treatment of Acute Dry Eye Disease in the U.S.",
+      "assetName": "APP13007 (丙酸氯倍他索纳米粒)",
+      "suggestions": [
+        {
+          "drugId": "932e2cbd-1398-4c4a-9568-776c0a557b9a",
+          "standardName": "AAV-hfCas13Y-gMAPT",
+          "score": 0.5
+        },
+        {
+          "drugId": "92ac0058-191b-48be-8efe-b9dedbbc5cc7",
+          "standardName": "AAV8-DX88-HSA",
+          "score": 0.634615
+        },
+        {
+          "drugId": "2ffb3395-cbf5-4963-bc74-b0bf178e0643",
+          "standardName": "anti-MAGE-A4 CAR-T",
+          "score": 0.5
+        }
+      ]
+    },
+    {
+      "sourceRow": "98",
+      "dealName": "药明生物与韩国生物技术公司Boostimmune就独家研发服务签署合作备忘录",
+      "assetName": "单克隆抗体、双特异性抗体和重组蛋白研发服务合作",
+      "suggestions": [
+        {
+          "drugId": "967c242a-9942-401b-8600-5d3a3cb01a06",
+          "standardName": "抗人白细胞介素-8单克隆抗体",
+          "score": 0.728261
+        },
+        {
+          "drugId": "01e484aa-8401-4829-9b69-ae561701e634",
+          "standardName": "全人源抗金黄色葡萄球菌单克隆抗体",
+          "score": 0.78913
+        },
+        {
+          "drugId": "eccc9211-5871-4d13-851f-65e2f58e7250",
+          "standardName": "全人源抗铜绿假单胞菌单克隆抗体",
+          "score": 0.758696
+        }
+      ]
+    },
+    {
+      "sourceRow": "99",
+      "dealName": "CytoMed Therapeutics Announces China Research Collaboration to Enhance its Allogeneic CAR γδ T In Vivo Persistency",
+      "assetName": "PiggyBac technology",
+      "suggestions": [
+        {
+          "drugId": "f26f9b9e-caaa-400c-8be5-9b1d7716b045",
+          "standardName": "PD-1Ab21-BCMACAR-T",
+          "score": 0.963158
+        },
+        {
+          "drugId": "0de4d63b-fe75-4159-bf16-4ecd7a31c9d0",
+          "standardName": "PD-1Ab21-CD19CAR-T",
+          "score": 0.963158
+        },
+        {
+          "drugId": "bf98cb89-b7a1-41cb-85f2-1d1ecfacc882",
+          "standardName": "PD1-IFNα fusion protein",
+          "score": 0.933333
+        }
+      ]
+    },
+    {
+      "sourceRow": "100",
+      "dealName": "迈威生物与 UNILAB 就阿达木单抗在菲律宾市场达成战略合作",
+      "assetName": "UBP1211",
+      "suggestions": [
+        {
+          "drugId": "ba617b28-49aa-4ed9-be3e-0bab301ebb42",
+          "standardName": "UCLH801",
+          "score": 1
+        },
+        {
+          "drugId": "22fcf964-de74-4dae-8e59-6b0ed7242657",
+          "standardName": "UGX202",
+          "score": 1
+        },
+        {
+          "drugId": "94679bf3-95d3-4109-b278-0bc2bcfeb7cb",
+          "standardName": "博度曲妥珠单抗",
+          "score": 0.93
+        }
+      ]
+    },
+    {
+      "sourceRow": "101",
+      "dealName": "合作进展 | 晶泰科技与Parthenon Therapeutics达成抗体药物发现合作，AI赋能新一代抗肿瘤药物开发",
+      "assetName": "XupremAb® 平台",
+      "suggestions": [
+        {
+          "drugId": "3aa3d4c4-85af-405c-9bbd-452ad7dc2ccc",
+          "standardName": "valiloxybate",
+          "score": 0.936364
+        },
+        {
+          "drugId": "0044ba42-d5fd-4f39-b4a9-7e482bb6c6ad",
+          "standardName": "XY1707",
+          "score": 0.936364
+        },
+        {
+          "drugId": "19db4637-407d-45f7-b298-22f9f3fbecd6",
+          "standardName": "KM257",
+          "score": 0.872727
+        }
+      ]
+    },
+    {
+      "sourceRow": "103",
+      "dealName": "康泰生物与巴基斯坦、印度合作商签约  推动水痘减毒活疫苗海外市场布局",
+      "assetName": "水痘减毒活疫苗(民海生物)",
+      "suggestions": [
+        {
+          "drugId": "e7062e3c-756d-4d25-a2cd-6a3d0133a212",
+          "standardName": "水痘减毒活疫苗",
+          "score": 0.55
+        },
+        {
+          "drugId": "76cd9de0-6371-4567-a921-a5f1eed9f071",
+          "standardName": "水痘减毒活疫苗",
+          "score": 0.55
+        },
+        {
+          "drugId": "95f5dfe2-3103-4451-b0b5-3500a4628455",
+          "standardName": "水痘减毒活疫苗",
+          "score": 0.55
+        }
+      ]
+    },
+    {
+      "sourceRow": "104",
+      "dealName": "康泰生物与巴基斯坦、印度合作商签约  推动水痘减毒活疫苗海外市场布局",
+      "assetName": "水痘减毒活疫苗(民海生物)",
+      "suggestions": [
+        {
+          "drugId": "e7062e3c-756d-4d25-a2cd-6a3d0133a212",
+          "standardName": "水痘减毒活疫苗",
+          "score": 0.55
+        },
+        {
+          "drugId": "76cd9de0-6371-4567-a921-a5f1eed9f071",
+          "standardName": "水痘减毒活疫苗",
+          "score": 0.55
+        },
+        {
+          "drugId": "95f5dfe2-3103-4451-b0b5-3500a4628455",
+          "standardName": "水痘减毒活疫苗",
+          "score": 0.55
+        }
+      ]
+    },
+    {
+      "sourceRow": "106",
+      "dealName": "迈威生物与 Legrand 就地舒单抗注射液在哥伦比亚和厄瓜多尔市场达成战略合作",
+      "assetName": "TK006",
+      "suggestions": [
+        {
+          "drugId": "9e14c60f-d319-441c-a5f0-3907c5db61c3",
+          "standardName": "洛布替尼",
+          "score": 1
+        },
+        {
+          "drugId": "e6117c98-8b2b-40dc-aa79-0871c7579b06",
+          "standardName": "MVR-T7011",
+          "score": 1
+        },
+        {
+          "drugId": "f94557ac-9203-4fca-a6d1-50712959d0f8",
+          "standardName": "NM1F",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "107",
+      "dealName": "成都先导与结构基因组学联盟（SGC）达成基于DEL技术的新药研发合作",
+      "assetName": "基于OpenDEL®筛选SGC关注的新靶点",
+      "suggestions": [
+        {
+          "drugId": "7ed7624d-7f8b-4a06-b164-c21af45d0c17",
+          "standardName": "23-R09 (FGFR2/nectin-4)",
+          "score": 0.85
+        },
+        {
+          "drugId": "43f28888-455b-47c5-b4d5-78e1543778de",
+          "standardName": "23-R09 (TROP2/nectin-4)",
+          "score": 0.85
+        },
+        {
+          "drugId": "31a0fa86-7e59-4acc-bd87-ded9a40e14d5",
+          "standardName": "23价肺炎球菌多糖疫苗",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "108",
+      "dealName": "Indivior Enters an Exclusive Licensing Agreement with Alar Pharmaceuticals",
+      "assetName": "ALA-1000 (长效丁丙诺啡注射剂)",
+      "suggestions": [
+        {
+          "drugId": "932e2cbd-1398-4c4a-9568-776c0a557b9a",
+          "standardName": "AAV-hfCas13Y-gMAPT",
+          "score": 0.5
+        },
+        {
+          "drugId": "92ac0058-191b-48be-8efe-b9dedbbc5cc7",
+          "standardName": "AAV8-DX88-HSA",
+          "score": 0.634615
+        },
+        {
+          "drugId": "2ffb3395-cbf5-4963-bc74-b0bf178e0643",
+          "standardName": "anti-MAGE-A4 CAR-T",
+          "score": 0.5
+        }
+      ]
+    },
+    {
+      "sourceRow": "109",
+      "dealName": "岸迈生物与Almirall宣布双特异性抗体授权许可协议",
+      "assetName": "bispecific antibody program (Almirall/EpimAb)",
+      "suggestions": [
+        {
+          "drugId": "7d2afcf3-f4f0-4dea-972c-b6be2a8ff15c",
+          "standardName": "B7-H3-targeted CAR-T cells",
+          "score": 0.311538
+        },
+        {
+          "drugId": "7587820b-fc7f-4bab-8e93-bf82a5883d4d",
+          "standardName": "克非奇拜单抗",
+          "score": 0.247674
+        },
+        {
+          "drugId": "26cdca3c-060f-45eb-80c8-ee48651a8375",
+          "standardName": "普赛莫德",
+          "score": 0.263953
+        }
+      ]
+    },
+    {
+      "sourceRow": "110",
+      "dealName": "Nona Biosciences and INGENIA Therapeutics Enter into Collaboration Agreement",
+      "assetName": "Harbour Mice® HCAb technology",
+      "suggestions": [
+        {
+          "drugId": "eb4ab92a-95ed-47a4-9037-b1e4d7e19978",
+          "standardName": "矛头蝮蛇血凝酶",
+          "score": 1
+        },
+        {
+          "drugId": "d5febc91-67a9-4e1e-8745-ffa751e2ee15",
+          "standardName": "HSD17B13 RNAi",
+          "score": 1
+        },
+        {
+          "drugId": "63085f5e-b001-4548-ad01-f6666938063c",
+          "standardName": "狂犬病人免疫球蛋白",
+          "score": 0.975
+        }
+      ]
+    },
+    {
+      "sourceRow": "113",
+      "dealName": "联拓生物与百时美施贵宝就Mavacamten在中国和其它亚洲市场权益达成协议",
+      "assetName": "玛伐凯泰",
+      "suggestions": [
+        {
+          "drugId": "6a4bf9fd-6600-4715-9188-f789b67ac1a4",
+          "standardName": "玛氘诺沙韦",
+          "score": 0.86
+        },
+        {
+          "drugId": "5a45ba81-c496-4c82-a8f0-44dea3ed2ce3",
+          "standardName": "玛舒拉沙韦",
+          "score": 0.86
+        },
+        {
+          "drugId": "3d6382b9-5cd6-4cbb-93b9-41b999805119",
+          "standardName": "OsrHSA",
+          "score": 0.86
+        }
+      ]
+    },
+    {
+      "sourceRow": "114",
+      "dealName": "迈威生物与 UPL 就阿达木单抗在阿根廷市场达成战略合作",
+      "assetName": "UBP1211",
+      "suggestions": [
+        {
+          "drugId": "ba617b28-49aa-4ed9-be3e-0bab301ebb42",
+          "standardName": "UCLH801",
+          "score": 1
+        },
+        {
+          "drugId": "22fcf964-de74-4dae-8e59-6b0ed7242657",
+          "standardName": "UGX202",
+          "score": 1
+        },
+        {
+          "drugId": "94679bf3-95d3-4109-b278-0bc2bcfeb7cb",
+          "standardName": "博度曲妥珠单抗",
+          "score": 0.93
+        }
+      ]
+    },
+    {
+      "sourceRow": "115",
+      "dealName": "AnHeart Therapeutics Announces Exclusive License Agreement With Nippon Kayaku for Taletrectinib in Japan",
+      "assetName": "他雷替尼",
+      "suggestions": [
+        {
+          "drugId": "904c6630-49c8-4786-96c1-a91afc5d68b9",
+          "standardName": "177Lu-JH04",
+          "score": 0.85
+        },
+        {
+          "drugId": "faf2cc0d-5559-42ae-8ff2-bf1dc5c6546c",
+          "standardName": "阿美替尼",
+          "score": 0.85
+        },
+        {
+          "drugId": "b7d9c3af-9179-4685-9b49-357c3da12b4e",
+          "standardName": "阿泰特韦",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "116",
+      "dealName": "烨辉医药与赛诺菲就甲磺酸贝舒地尔片(REZUROCK®)在中国市场权益达成协议",
+      "assetName": "贝舒地尔",
+      "suggestions": [
+        {
+          "drugId": "00c9b364-b7fc-4b49-a782-d2cd9cd5d64e",
+          "standardName": "贝泽昔替尼",
+          "score": 0.86
+        },
+        {
+          "drugId": "904c6630-49c8-4786-96c1-a91afc5d68b9",
+          "standardName": "177Lu-JH04",
+          "score": 0.85
+        },
+        {
+          "drugId": "faf2cc0d-5559-42ae-8ff2-bf1dc5c6546c",
+          "standardName": "阿美替尼",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "117",
+      "dealName": "Myricx Bio Enters into an Exclusive Antibody License Agreement with WuXi Biologics",
+      "assetName": "a proprietary antibody based ADC drugs",
+      "suggestions": [
+        {
+          "drugId": "a42e918b-a2b3-4fb7-a5c4-172665cbcc0e",
+          "standardName": "ADAR based RNA editing therapy",
+          "score": 1
+        },
+        {
+          "drugId": "d9674c25-6126-4f30-9331-94be3811dbbb",
+          "standardName": "anti-CD30 CAR-T",
+          "score": 1
+        },
+        {
+          "drugId": "2a1b7798-7c00-4e42-a57c-4afe29fec87c",
+          "standardName": "anti-cMet CAR-NK",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "118",
+      "dealName": "祝贺 | 和铂医药全资子公司诺纳生物与Lycia Therapeutics达成合作协议",
+      "assetName": "LYTAC蛋白降解治疗药物的新型抗体",
+      "suggestions": [
+        {
+          "drugId": "3789eb65-6836-422f-8dc4-b3bf05a680fa",
+          "standardName": "左旋去甲基苯环壬酯",
+          "score": 0.804
+        },
+        {
+          "drugId": "93fb745b-e645-49ac-bf36-af80bc220cae",
+          "standardName": "L200s",
+          "score": 0.688889
+        },
+        {
+          "drugId": "8b2694d9-8314-401c-be33-9b8dc8d90ae2",
+          "standardName": "LE051",
+          "score": 0.494444
+        }
+      ]
+    },
+    {
+      "sourceRow": "120",
+      "dealName": "康泰生物与埃及合作商签署双载体13价肺炎疫苗授权代理及技术转移协议",
+      "assetName": "13价肺炎球菌多糖结合疫苗(民海生物)",
+      "suggestions": [
+        {
+          "drugId": "a10831b0-fcee-467d-a1c5-0a79427aa1fd",
+          "standardName": "氟[18F]阿法肽",
+          "score": 0.461111
+        },
+        {
+          "drugId": "16f075ed-7dff-4dfa-81c2-d848ea8688ce",
+          "standardName": "18F-AlF-NOTA-FAPI",
+          "score": 0.314706
+        },
+        {
+          "drugId": "f82eded3-91e6-42c2-9c31-83c703352eab",
+          "standardName": "177Lu-LNC1010",
+          "score": 0.365385
+        }
+      ]
+    },
+    {
+      "sourceRow": "121",
+      "dealName": "博锐生物阿达木单抗注射液巴基斯坦获批上市",
+      "assetName": "HS016",
+      "suggestions": [
+        {
+          "drugId": "e7d5ff3c-2a4d-42da-ac1d-bd5c0c0c1569",
+          "standardName": "伊努西单抗",
+          "score": 1
+        },
+        {
+          "drugId": "aef018f6-105f-40b5-91d4-7083e50b77be",
+          "standardName": "依格美妥司他",
+          "score": 1
+        },
+        {
+          "drugId": "29296d80-4d3d-48b4-a54d-93428cbdcada",
+          "standardName": "AAV-gOTOF-emxABE",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "122",
+      "dealName": "C&C Research Labs to develop novel STAT6 targeted therapy with XtalPi",
+      "assetName": "STAT6 targeted therapy (Xtalpi)",
+      "suggestions": [
+        {
+          "drugId": "281f047a-f16e-484b-9431-3007e4bfe4f2",
+          "standardName": "super TCR-T EBV ENBA1 program",
+          "score": 0.294828
+        },
+        {
+          "drugId": "5b53b775-67e3-492b-8292-78b08ca24efd",
+          "standardName": "HS-10383",
+          "score": 0.343103
+        },
+        {
+          "drugId": "ec60ce41-8f45-4a79-bf60-12913ce15674",
+          "standardName": "ruzaltatug rezetecan",
+          "score": 0.632759
+        }
+      ]
+    },
+    {
+      "sourceRow": "123",
+      "dealName": "Biocytogen Enters into Antibody Agreement with Ona Therapeutics to Develop Antibody-Drug Conjugates Targeting Solid Tumors",
+      "assetName": "基于特定靶点在RenMice®平台筛选到的全人源抗体构建ADC",
+      "suggestions": [
+        {
+          "drugId": "9efa6ead-8d88-4195-8aeb-3dd51a9351eb",
+          "standardName": "福氏宋内氏痢疾双价活疫苗",
+          "score": 0.85
+        },
+        {
+          "drugId": "22ca6223-c767-4049-a717-7a8d84b44eff",
+          "standardName": "anti-C5AR1 antibody",
+          "score": 0.85
+        },
+        {
+          "drugId": "2c7466ac-84b3-4a0e-971a-0b63bc64f6d1",
+          "standardName": "anti-KRAS G12C TCR T cells",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "124",
+      "dealName": "康泰生物与巴林合作商签约 推动13价肺炎疫苗等多个品种进入海湾六国市场",
+      "assetName": "无细胞百白破b型流感嗜血杆菌联合疫苗; 23价肺炎球菌多糖疫苗(民海生物); 13价肺炎球菌多糖结合疫苗(民海生物)",
+      "suggestions": [
+        {
+          "drugId": "d83f08e5-0826-495d-9993-78e201f40052",
+          "standardName": "23价肺炎球菌多糖疫苗",
+          "score": 0.675
+        },
+        {
+          "drugId": "a10831b0-fcee-467d-a1c5-0a79427aa1fd",
+          "standardName": "氟[18F]阿法肽",
+          "score": 0.396296
+        },
+        {
+          "drugId": "16f075ed-7dff-4dfa-81c2-d848ea8688ce",
+          "standardName": "18F-AlF-NOTA-FAPI",
+          "score": 0.314706
+        }
+      ]
+    },
+    {
+      "sourceRow": "125",
+      "dealName": "百奥赛图与Neurocrine Biosciences达成多靶点抗体协议",
+      "assetName": "多个特定靶点的全人抗体",
+      "suggestions": [
+        {
+          "drugId": "0e0b98f6-63fc-49cb-bf33-004ce02a4ad4",
+          "standardName": "[177Lu]Lu-L6",
+          "score": 0.85
+        },
+        {
+          "drugId": "4ae32cb8-4fe8-4c88-8b6b-4263efd90c07",
+          "standardName": "[18F]BF3-BPA",
+          "score": 0.85
+        },
+        {
+          "drugId": "b2802521-2917-45d4-9813-3fbc138b1661",
+          "standardName": "177Lu-NY005",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "126",
+      "dealName": "药明巨诺宣布与 2seventy bio达成独家战略合作，开发自身免疫疾病CAR-T治疗产品",
+      "assetName": "CAR T for autoimmune disease (药明巨诺)",
+      "suggestions": [
+        {
+          "drugId": "8ffb5b5f-8f07-496e-bc17-966bcec79b2f",
+          "standardName": "CD3/CD19/BCMA TCE",
+          "score": 0.314706
+        },
+        {
+          "drugId": "17b6f817-367c-4dd0-ba3d-156cf56d0e8a",
+          "standardName": "CDK8/19 program",
+          "score": 0.336667
+        },
+        {
+          "drugId": "15461bcc-ebdc-4d4c-a089-501623db7b3a",
+          "standardName": "CD19/CD22/CD3 trispecific antibody",
+          "score": 0.232353
+        }
+      ]
+    },
+    {
+      "sourceRow": "127",
+      "dealName": "康泰生物与孟加拉药企签订23价肺炎疫苗授权代理和技术转移协议",
+      "assetName": "23价肺炎球菌多糖疫苗(民海生物)",
+      "suggestions": [
+        {
+          "drugId": "d83f08e5-0826-495d-9993-78e201f40052",
+          "standardName": "23价肺炎球菌多糖疫苗",
+          "score": 0.675
+        },
+        {
+          "drugId": "d6d10533-00b1-4a63-aafb-fc23eb662a1a",
+          "standardName": "[225Ac]Ac-FL-031",
+          "score": 0.616667
+        },
+        {
+          "drugId": "a270186d-bff2-4c57-aa2c-07d17e985ec4",
+          "standardName": "225Ac-PSMA-0057",
+          "score": 0.336667
+        }
+      ]
+    },
+    {
+      "sourceRow": "128",
+      "dealName": "百奥泰与Macter就BAT1706（一款参照安维汀®贝伐珠单抗开发的生物类似药）签署授权许可及商业化协议",
+      "assetName": "普贝希(贝伐珠单抗)",
+      "suggestions": [
+        {
+          "drugId": "00c9b364-b7fc-4b49-a782-d2cd9cd5d64e",
+          "standardName": "贝泽昔替尼",
+          "score": 0.538889
+        },
+        {
+          "drugId": "e1698b73-7b5e-4c0a-ba69-d3c51906de87",
+          "standardName": "23-R09 (FRα)",
+          "score": 0.538889
+        },
+        {
+          "drugId": "c0a32478-e818-4eb5-af39-322583d26114",
+          "standardName": "68Ga-HX01",
+          "score": 0.538889
+        }
+      ]
+    },
+    {
+      "sourceRow": "129",
+      "dealName": "迈威生物就地舒单抗在印尼市场达成许可及商业化协议",
+      "assetName": "TK006",
+      "suggestions": [
+        {
+          "drugId": "9e14c60f-d319-441c-a5f0-3907c5db61c3",
+          "standardName": "洛布替尼",
+          "score": 1
+        },
+        {
+          "drugId": "e6117c98-8b2b-40dc-aa79-0871c7579b06",
+          "standardName": "MVR-T7011",
+          "score": 1
+        },
+        {
+          "drugId": "f94557ac-9203-4fca-a6d1-50712959d0f8",
+          "standardName": "NM1F",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "130",
+      "dealName": "驯鹿生物和Umoja Biopharma宣布进一步深化战略合作，共同开发即用型体外和体内细胞与基因疗法",
+      "assetName": "UB-VV500; 两个不同靶点的CAR序列; UB-VV410; UB-VV400",
+      "suggestions": [
+        {
+          "drugId": "1da994e5-f121-42a3-851c-b28cb65c1d8b",
+          "standardName": "UCLH805F",
+          "score": 0.44359
+        },
+        {
+          "drugId": "a0d98132-c310-4912-9971-a7cfefd674c0",
+          "standardName": "UNO-A001",
+          "score": 0.44359
+        },
+        {
+          "drugId": "646b42ce-05f9-42ad-a7ed-8f07d06d5495",
+          "standardName": "UCN2 targeted program",
+          "score": 0.55
+        }
+      ]
+    },
+    {
+      "sourceRow": "131",
+      "dealName": "Manhattan BioSolutions与百奥赛图达成创新型抗体评估与潜在授权协议，用于靶向疗法",
+      "assetName": "RenMab® & RenLite® platform",
+      "suggestions": [
+        {
+          "drugId": "bca0602d-ca1b-49a1-8bdb-15801d3d4f74",
+          "standardName": "溶葡萄球菌酶",
+          "score": 1
+        },
+        {
+          "drugId": "c95c4ce6-81b0-4606-bac5-8f8c340c70f1",
+          "standardName": "rAAV2-NRF2-opt",
+          "score": 0.970833
+        },
+        {
+          "drugId": "e9d1ecfa-a187-45d1-a566-d1852d70e4b2",
+          "standardName": "口服轮状病毒活疫苗",
+          "score": 0.969565
+        }
+      ]
+    },
+    {
+      "sourceRow": "132",
+      "dealName": "西比曼生物科技与阿斯利康就新型CAR T细胞疗法达成协议",
+      "assetName": "AZD5851; AZD6422",
+      "suggestions": [
+        {
+          "drugId": "baa51b7e-4791-4233-82ba-5efb399064a2",
+          "standardName": "ActRIIB circRNA",
+          "score": 0.626667
+        },
+        {
+          "drugId": "28d02015-c558-4720-acdd-e1a96e09cabc",
+          "standardName": "ADAM9 ADC",
+          "score": 0.844444
+        },
+        {
+          "drugId": "eb1b9ee9-d517-4fc1-8a01-4b1b06d1fd33",
+          "standardName": "ALPP/ALPPL2 ADC",
+          "score": 0.626667
+        }
+      ]
+    },
+    {
+      "sourceRow": "133",
+      "dealName": "药明生物与BioNTech就两款单抗达成研究服务协议 赋能研发新一代候选药物",
+      "assetName": "两个未披露靶点抗体",
+      "suggestions": [
+        {
+          "drugId": "e1698b73-7b5e-4c0a-ba69-d3c51906de87",
+          "standardName": "23-R09 (FRα)",
+          "score": 0.85
+        },
+        {
+          "drugId": "c0a32478-e818-4eb5-af39-322583d26114",
+          "standardName": "68Ga-HX01",
+          "score": 0.85
+        },
+        {
+          "drugId": "ab12fee1-1631-4683-ac4f-d7e72cc92a1d",
+          "standardName": "68Ga-JH12",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "134",
+      "dealName": "瑞科生物与SPIMACO就重组九价HPV疫苗在中东及北非15国市场达成授权与战略合作",
+      "assetName": "重组人乳头瘤病毒(6/11/16/18/31/33/45/52/58型)九价疫苗(瑞科生物)",
+      "suggestions": [
+        {
+          "drugId": "10015d95-42e8-4e52-8f4c-d28499d9cdaf",
+          "standardName": "白介素-2 125Ala",
+          "score": 0.29
+        },
+        {
+          "drugId": "d5c8ee09-801d-4116-ad32-4fb0aa5e457c",
+          "standardName": "新型冠状病毒灭活疫苗",
+          "score": 0.29
+        },
+        {
+          "drugId": "38ca84dc-f96d-4015-8504-d1790c3ef1e4",
+          "standardName": "重组埃博拉病毒病疫苗",
+          "score": 0.29
+        }
+      ]
+    },
+    {
+      "sourceRow": "135",
+      "dealName": "Formosa Pharmaceuticals Announces Licensing Agreement with Cristália, for the Commercialization of APP13007 for the Treatment of Inflammation and Pain Following Ocular Surgery",
+      "assetName": "APP13007 (丙酸氯倍他索纳米粒)",
+      "suggestions": [
+        {
+          "drugId": "932e2cbd-1398-4c4a-9568-776c0a557b9a",
+          "standardName": "AAV-hfCas13Y-gMAPT",
+          "score": 0.5
+        },
+        {
+          "drugId": "92ac0058-191b-48be-8efe-b9dedbbc5cc7",
+          "standardName": "AAV8-DX88-HSA",
+          "score": 0.634615
+        },
+        {
+          "drugId": "2ffb3395-cbf5-4963-bc74-b0bf178e0643",
+          "standardName": "anti-MAGE-A4 CAR-T",
+          "score": 0.5
+        }
+      ]
+    },
+    {
+      "sourceRow": "136",
+      "dealName": "兆科眼科就于韩国商业化BRIMOCHOL PF与Kwangdong Pharmaceutical订立分销协议",
+      "assetName": "溴莫尼定+卡巴胆碱",
+      "suggestions": [
+        {
+          "drugId": "e1698b73-7b5e-4c0a-ba69-d3c51906de87",
+          "standardName": "23-R09 (FRα)",
+          "score": 0.85
+        },
+        {
+          "drugId": "c0a32478-e818-4eb5-af39-322583d26114",
+          "standardName": "68Ga-HX01",
+          "score": 0.85
+        },
+        {
+          "drugId": "ab12fee1-1631-4683-ac4f-d7e72cc92a1d",
+          "standardName": "68Ga-JH12",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "137",
+      "dealName": "绿叶制药授予明仁制药利斯的明透皮贴剂（2次/W）韩国独家商业化权利",
+      "assetName": "LY30410 (利斯的明多日透皮贴剂)",
+      "suggestions": [
+        {
+          "drugId": "ad8cd226-38e8-4a83-9606-955d18fe082b",
+          "standardName": "索布瑞芙普α",
+          "score": 0.572222
+        },
+        {
+          "drugId": "5ff5206f-4a21-4bdc-b545-ac9d964c3b8f",
+          "standardName": "ACT001",
+          "score": 0.572222
+        },
+        {
+          "drugId": "4a260cf6-7e2e-4f8a-9ea8-3a391a5da502",
+          "standardName": "GT20029",
+          "score": 0.572222
+        }
+      ]
+    },
+    {
+      "sourceRow": "138",
+      "dealName": "百奥赛图和吉利德达成多靶点抗体合作协议",
+      "assetName": "RenMice® platform; antibodies against the specific targets",
+      "suggestions": [
+        {
+          "drugId": "8adbd446-3a8f-4319-887f-c5759efb5fcb",
+          "standardName": "anti-BCMA bispecific antibody",
+          "score": 0.536207
+        },
+        {
+          "drugId": "f98c317c-f5d2-411e-be5e-734fd12a792b",
+          "standardName": "anti-CD5 CAR NK cells",
+          "score": 0.6375
+        },
+        {
+          "drugId": "564a0dbb-043d-4310-944c-154c28c2c308",
+          "standardName": "anti-TM4SF1 mab",
+          "score": 0.6375
+        }
+      ]
+    },
+    {
+      "sourceRow": "139",
+      "dealName": "Nona Biosciences Enters into Collaboration Agreement with Boostimmune in Antibody-Drug Conjugate Development",
+      "assetName": "Harbour Mice® H2L2 platform",
+      "suggestions": [
+        {
+          "drugId": "c2ab4d98-a61a-41dd-9ad1-e3fff7fb2062",
+          "standardName": "尖吻蝮蛇血凝酶",
+          "score": 1
+        },
+        {
+          "drugId": "63085f5e-b001-4548-ad01-f6666938063c",
+          "standardName": "狂犬病人免疫球蛋白",
+          "score": 0.974074
+        },
+        {
+          "drugId": "619aac35-5a91-42e1-a3f7-40024b3564c2",
+          "standardName": "HC010",
+          "score": 0.973077
+        }
+      ]
+    },
+    {
+      "sourceRow": "140",
+      "dealName": "Bitterroot Bio and Biotheus Announce Research Collaboration to Develop Bispecific Proteins in Cardio-Immunology",
+      "assetName": "novel bispecific proteins",
+      "suggestions": [
+        {
+          "drugId": "e3072887-6d52-4223-b873-de389f71aec7",
+          "standardName": "NY-ESO-1/HLA-A02 antibody",
+          "score": 1
+        },
+        {
+          "drugId": "e9e40653-db10-4c46-9fe2-ffbce3fc2ae0",
+          "standardName": "NB003",
+          "score": 0.973077
+        },
+        {
+          "drugId": "ea24e849-879c-43d6-8c51-5ccaeefd3dd6",
+          "standardName": "NB005",
+          "score": 0.973077
+        }
+      ]
+    },
+    {
+      "sourceRow": "141",
+      "dealName": "环码生物宣布与百时美施贵宝达成可行性研究合作",
+      "assetName": "环形RNA技术平台",
+      "suggestions": [
+        {
+          "drugId": "c740002b-df02-475e-ad53-de63403ee528",
+          "standardName": "环状RNA EPO",
+          "score": 1
+        },
+        {
+          "drugId": "154614a9-5920-464c-a9ce-73eb9856029a",
+          "standardName": "环状RNA GIP",
+          "score": 1
+        },
+        {
+          "drugId": "0a40b472-fcb3-4b3e-9615-4405e8d28128",
+          "standardName": "环状RNA HGF",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "143",
+      "dealName": "TaiMed Biologics and AcedrA BioPharmaceuticals Partner to Commercialize Trogarzo® (Ibalizumab-uiyk) in the Middle East and North Africa Region",
+      "assetName": "艾巴利珠单抗",
+      "suggestions": [
+        {
+          "drugId": "d66dafc5-103c-47ca-89ae-294007149cff",
+          "standardName": "艾米替诺福韦",
+          "score": 1
+        },
+        {
+          "drugId": "247f2152-6e5b-416a-aca5-b6898497de95",
+          "standardName": "艾普美妥司他",
+          "score": 1
+        },
+        {
+          "drugId": "848806d1-9fc0-400a-bc80-fdd74a99c960",
+          "standardName": "艾考磷布韦",
+          "score": 0.883333
+        }
+      ]
+    },
+    {
+      "sourceRow": "144",
+      "dealName": "百奥赛图与ABL Bio达成合作，共同开发新型双抗ADC药物",
+      "assetName": "RenLite® 平台",
+      "suggestions": [
+        {
+          "drugId": "277bda64-8ae1-4128-85c7-7d3a3b13f31e",
+          "standardName": "芮特韦拜单抗",
+          "score": 1
+        },
+        {
+          "drugId": "a358cc49-6702-4375-b10b-dc06624fa43d",
+          "standardName": "AHB-137",
+          "score": 1
+        },
+        {
+          "drugId": "597b57d1-2f55-4dac-85ff-12297b65ba57",
+          "standardName": "NFS-05",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "145",
+      "dealName": "迈威生物在南亚及非洲市场达成供应和商业化协议",
+      "assetName": "9MW0813",
+      "suggestions": [
+        {
+          "drugId": "b4186efa-9d8d-413c-8ebe-5d7f67484fd1",
+          "standardName": "9MW1411",
+          "score": 0.75
+        },
+        {
+          "drugId": "dc743d1e-a3fc-43d0-8506-97000d299dea",
+          "standardName": "9MW1911",
+          "score": 0.75
+        },
+        {
+          "drugId": "7aa58292-9939-4db6-bd8c-06168a79fba4",
+          "standardName": "9MW3811",
+          "score": 0.75
+        }
+      ]
+    },
+    {
+      "sourceRow": "146",
+      "dealName": "英矽智能与中国生物制药子公司invoX达成合作，利用人工智能拓展药物潜在适应症",
+      "assetName": "PandaOmics® platform",
+      "suggestions": [
+        {
+          "drugId": "f26f9b9e-caaa-400c-8be5-9b1d7716b045",
+          "standardName": "PD-1Ab21-BCMACAR-T",
+          "score": 0.963158
+        },
+        {
+          "drugId": "0de4d63b-fe75-4159-bf16-4ecd7a31c9d0",
+          "standardName": "PD-1Ab21-CD19CAR-T",
+          "score": 0.963158
+        },
+        {
+          "drugId": "bf98cb89-b7a1-41cb-85f2-1d1ecfacc882",
+          "standardName": "PD1-IFNα fusion protein",
+          "score": 0.933333
+        }
+      ]
+    },
+    {
+      "sourceRow": "147",
+      "dealName": "百奥赛图与BioCopy达成类TCR抗体评估与潜在授权协议",
+      "assetName": "TCR-like antibodies to intracellular tumor-associated antigens",
+      "suggestions": [
+        {
+          "drugId": "006957a5-7637-47b1-a780-1ee47a7ef4ec",
+          "standardName": "TR64",
+          "score": 0.356452
+        },
+        {
+          "drugId": "bcf36eab-df35-436c-bacd-c8b38e4693ba",
+          "standardName": "三价新冠-三价流感病毒疫苗",
+          "score": 0.365385
+        },
+        {
+          "drugId": "c0a69bf9-273b-4f88-82a9-bf7009da3a15",
+          "standardName": "靶向新冠病毒蛋白的TCR-T",
+          "score": 0.737097
+        }
+      ]
+    },
+    {
+      "sourceRow": "148",
+      "dealName": "Sciwind Biosciences and HK inno.N Corporation Announce Licensing and Partnership Agreement for Ecnoglutide Injection (XW003) in South Korea",
+      "assetName": "埃诺格鲁肽",
+      "suggestions": [
+        {
+          "drugId": "e1feee33-47fd-4b2a-81dd-b3093807686f",
+          "standardName": "埃克替尼",
+          "score": 0.86
+        },
+        {
+          "drugId": "236e1c16-52d7-44e3-b379-0c63bd43ab91",
+          "standardName": "埃普奈明",
+          "score": 0.86
+        },
+        {
+          "drugId": "4ae32cb8-4fe8-4c88-8b6b-4263efd90c07",
+          "standardName": "[18F]BF3-BPA",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "149",
+      "dealName": "普米斯宣布将一款临床前双特异性抗体授权给BioNTech 用于全球开发、生产和商业化",
+      "assetName": "a preclinical bispecific antibody",
+      "suggestions": [
+        {
+          "drugId": "3a3dd0a6-a6ac-43ac-bd26-c59f4aa36562",
+          "standardName": "AC群脑膜炎球菌(结合)b型流感嗜血杆菌(结合)联合疫苗",
+          "score": 1
+        },
+        {
+          "drugId": "89125d9b-ead2-4433-8839-a25cbed4af0c",
+          "standardName": "anti-PSCA CAR-T",
+          "score": 1
+        },
+        {
+          "drugId": "c78f6437-c537-4fcb-bcb6-1367647a6f8b",
+          "standardName": "autologous CD84-CART",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "150",
+      "dealName": "Formosa Pharmaceuticals Announces Licensing Agreement with Tabuk Pharmaceuticals, for Commercialization of Clobetasol Propionate Ophthalmic Suspension for the Treatment of Inflammation and Pain Following Ocular Surgery",
+      "assetName": "APP13007 (丙酸氯倍他索纳米粒)",
+      "suggestions": [
+        {
+          "drugId": "932e2cbd-1398-4c4a-9568-776c0a557b9a",
+          "standardName": "AAV-hfCas13Y-gMAPT",
+          "score": 0.5
+        },
+        {
+          "drugId": "92ac0058-191b-48be-8efe-b9dedbbc5cc7",
+          "standardName": "AAV8-DX88-HSA",
+          "score": 0.634615
+        },
+        {
+          "drugId": "2ffb3395-cbf5-4963-bc74-b0bf178e0643",
+          "standardName": "anti-MAGE-A4 CAR-T",
+          "score": 0.5
+        }
+      ]
+    },
+    {
+      "sourceRow": "151",
+      "dealName": "ProGen Signs MOU for Collaborative Research and Material Transfer Agreement with LaNova Medicines",
+      "assetName": "PG-217; LX-ADC™ platform",
+      "suggestions": [
+        {
+          "drugId": "bf98cb89-b7a1-41cb-85f2-1d1ecfacc882",
+          "standardName": "PD1-IFNα fusion protein",
+          "score": 0.35
+        },
+        {
+          "drugId": "6e3309a9-7f49-452a-a1e0-0bf96e848fcd",
+          "standardName": "舒达吡啶",
+          "score": 0.43
+        },
+        {
+          "drugId": "1512c11c-a9a7-4187-9301-04864d2d2f1f",
+          "standardName": "EI-011",
+          "score": 0.43
+        }
+      ]
+    },
+    {
+      "sourceRow": "154",
+      "dealName": "跨洋合作丨诗健生物与Sidewinder Therapeutics 达成EZWi-Fit®平台技术授权",
+      "assetName": "ADC product against specific targets; EZWi-Fit platform",
+      "suggestions": [
+        {
+          "drugId": "66d26641-2804-4b16-9208-916c55b3efdd",
+          "standardName": "anti-TNFα antibody-GC conjugate",
+          "score": 0.546667
+        },
+        {
+          "drugId": "7ebe247b-9a51-4b98-81f7-6602d86ce85e",
+          "standardName": "anti-CCR8xCTLA-4 bispecific antibody",
+          "score": 0.480556
+        },
+        {
+          "drugId": "d0bfc329-3b7c-4c50-b3fa-304eac7265ab",
+          "standardName": "D0037",
+          "score": 0.37037
+        }
+      ]
+    },
+    {
+      "sourceRow": "155",
+      "dealName": "星辰智曜宣布与默克达成脂质全面授权合作",
+      "assetName": "核酸脂质递送技术",
+      "suggestions": [
+        {
+          "drugId": "drug-shr1210",
+          "standardName": "SHR-1210 (卡瑞利珠单抗)",
+          "score": 0.85
+        },
+        {
+          "drugId": "drug-shr1701",
+          "standardName": "SHR-1701",
+          "score": 0.85
+        },
+        {
+          "drugId": "drug-tislelizumab",
+          "standardName": "替雷利珠单抗",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "156",
+      "dealName": "拓展亚太市场，英矽智能与韩国Therasid Bioscience签署战略合作",
+      "assetName": "Pharma.AI platform",
+      "suggestions": [
+        {
+          "drugId": "f26f9b9e-caaa-400c-8be5-9b1d7716b045",
+          "standardName": "PD-1Ab21-BCMACAR-T",
+          "score": 1
+        },
+        {
+          "drugId": "0de4d63b-fe75-4159-bf16-4ecd7a31c9d0",
+          "standardName": "PD-1Ab21-CD19CAR-T",
+          "score": 1
+        },
+        {
+          "drugId": "7ab10e00-c354-4bcf-9ce5-eb7f5e68319c",
+          "standardName": "聚乙二醇干扰素α-1b",
+          "score": 0.961111
+        }
+      ]
+    },
+    {
+      "sourceRow": "157",
+      "dealName": "快讯 | 康希诺生物深度参与中马疫苗联合开发 谱写合作共赢新篇章",
+      "assetName": "mRNA多价流感疫苗",
+      "suggestions": [
+        {
+          "drugId": "f726fd90-73d3-4186-add1-6a8b62018907",
+          "standardName": "美可比林",
+          "score": 1
+        },
+        {
+          "drugId": "1a1025e0-cdcd-4ba8-9855-4abc30a82295",
+          "standardName": "mesutoclax",
+          "score": 1
+        },
+        {
+          "drugId": "4dbca285-ea4a-49d8-a32d-2edda4a64ed6",
+          "standardName": "mUox@iLAND",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "158",
+      "dealName": "嘉和生物与TRC 2004, INC.订立GB261许可协议",
+      "assetName": "GB261",
+      "suggestions": [
+        {
+          "drugId": "671cb1c9-a893-422b-b5b9-86570794b9f6",
+          "standardName": "CPU-216",
+          "score": 1
+        },
+        {
+          "drugId": "35938a98-106a-493c-8342-010799298c6f",
+          "standardName": "G型利钠肽",
+          "score": 1
+        },
+        {
+          "drugId": "9dd9fea0-dd63-4176-8504-81b6cc565c37",
+          "standardName": "GB223",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "159",
+      "dealName": "迈威生物与 CRISTÁLIA 就地舒单抗注射液在巴西市场达成战略合作",
+      "assetName": "TK006",
+      "suggestions": [
+        {
+          "drugId": "9e14c60f-d319-441c-a5f0-3907c5db61c3",
+          "standardName": "洛布替尼",
+          "score": 1
+        },
+        {
+          "drugId": "e6117c98-8b2b-40dc-aa79-0871c7579b06",
+          "standardName": "MVR-T7011",
+          "score": 1
+        },
+        {
+          "drugId": "f94557ac-9203-4fca-a6d1-50712959d0f8",
+          "standardName": "NM1F",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "160",
+      "dealName": "Formosa Pharmaceuticals Announces Licensing Agreement with Apotex Inc., for Commercialization of Clobetasol Propionate Ophthalmic Suspension for Ocular Surgery Relief and Recovery",
+      "assetName": "APP13007 (丙酸氯倍他索纳米粒)",
+      "suggestions": [
+        {
+          "drugId": "932e2cbd-1398-4c4a-9568-776c0a557b9a",
+          "standardName": "AAV-hfCas13Y-gMAPT",
+          "score": 0.5
+        },
+        {
+          "drugId": "92ac0058-191b-48be-8efe-b9dedbbc5cc7",
+          "standardName": "AAV8-DX88-HSA",
+          "score": 0.634615
+        },
+        {
+          "drugId": "2ffb3395-cbf5-4963-bc74-b0bf178e0643",
+          "standardName": "anti-MAGE-A4 CAR-T",
+          "score": 0.5
+        }
+      ]
+    },
+    {
+      "sourceRow": "163",
+      "dealName": "百奥泰与Pharmapark就BAT2306（一款参照可善挺®司库奇尤单抗开发的生物类似药）深化在俄罗斯及其他独联体国家的合作",
+      "assetName": "BAT2306",
+      "suggestions": [
+        {
+          "drugId": "ad74998d-9a9e-425f-90c1-73c19d1d1435",
+          "standardName": "倍维巴肽",
+          "score": 1
+        },
+        {
+          "drugId": "8efa0680-e2b4-43a8-bea5-71596a89f247",
+          "standardName": "BAJ-702",
+          "score": 1
+        },
+        {
+          "drugId": "bcfbccc4-3ef2-433f-a6d2-e47e41c7ed90",
+          "standardName": "BAJ-703",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "165",
+      "dealName": "Pharmosa and Menagen Announce In-Licensing Collaboration for Sustained-Release Inhaled Treprostinil Product in MENAT Region",
+      "assetName": "L606 (曲前列尼尔脂质体吸入混悬液)",
+      "suggestions": [
+        {
+          "drugId": "0a3be224-6110-4b13-be82-08b700280e67",
+          "standardName": "LRRC15 program",
+          "score": 0.8
+        },
+        {
+          "drugId": "f19698b8-4869-4ded-b553-95d13e3bc788",
+          "standardName": "BG-C9074",
+          "score": 0.580769
+        },
+        {
+          "drugId": "a7897406-8c56-45fa-8f4a-f423806cbbec",
+          "standardName": "DB-1311",
+          "score": 0.526923
+        }
+      ]
+    },
+    {
+      "sourceRow": "167",
+      "dealName": "成都先导与Bridge Biotherapeutics携手推进新型抗癌药物研发",
+      "assetName": "DEL苗头化合物; DEL platform",
+      "suggestions": [
+        {
+          "drugId": "ae646a83-91f1-4a95-b30a-60448c9c6d96",
+          "standardName": "DLL3xB7H3 bsADCs",
+          "score": 0.65
+        },
+        {
+          "drugId": "f03e702f-5c5b-4feb-aa38-c670f0dbde1c",
+          "standardName": "D16-M1P2",
+          "score": 0.566667
+        },
+        {
+          "drugId": "8d686334-ed93-4848-a034-f70ca1932e4b",
+          "standardName": "DAT-2645",
+          "score": 0.566667
+        }
+      ]
+    },
+    {
+      "sourceRow": "168",
+      "dealName": "Biohaven retains global rights for BHV-1530 under the agreement via an exclusive license with GeneQuantum and Aimed Bio",
+      "assetName": "GR1017; 创新性偶联技术赋能ADC开发",
+      "suggestions": [
+        {
+          "drugId": "13bd793a-71df-463d-85f7-53c77f96a3db",
+          "standardName": "A群链球菌",
+          "score": 0.616667
+        },
+        {
+          "drugId": "ce6eec2e-ef92-47e2-b4ae-b9a65e43c0bc",
+          "standardName": "爱地那非",
+          "score": 0.45
+        },
+        {
+          "drugId": "02dfa61c-8d16-453b-9e4e-8c7a36b79142",
+          "standardName": "迪拓赛替",
+          "score": 0.516667
+        }
+      ]
+    },
+    {
+      "sourceRow": "171",
+      "dealName": "晶泰控股：自愿性公告 - 与DoveTree订立有关合作之合作意向书",
+      "assetName": "小分子及抗体候选药物; AI+机器人药物发现平台",
+      "suggestions": [
+        {
+          "drugId": "bfc741e6-b8db-41fb-aa2c-763840490c55",
+          "standardName": "acRNA-CAR-NK",
+          "score": 0.515217
+        },
+        {
+          "drugId": "6c8c47a7-6674-4060-9f5e-ba40c24f2ff3",
+          "standardName": "AD treatment",
+          "score": 0.733333
+        },
+        {
+          "drugId": "2537b3b9-c833-4699-9888-a3004c7ca2f9",
+          "standardName": "ALRN-0192519",
+          "score": 0.515217
+        }
+      ]
+    },
+    {
+      "sourceRow": "172",
+      "dealName": "石药集团与ASTRAZENECA订立战略研发合作协议",
+      "assetName": "AI引擎双轮驱动的高效药物发现平台; 口服小分子候选药物",
+      "suggestions": [
+        {
+          "drugId": "213ba3a1-d9bb-491c-a762-d82137a23dc5",
+          "standardName": "ACC allosteric inhibitor B1",
+          "score": 0.383333
+        },
+        {
+          "drugId": "d6c728a0-54e7-44de-99cb-0426d7bcaa54",
+          "standardName": "ApoE program",
+          "score": 0.675
+        },
+        {
+          "drugId": "c9e6ebea-3267-49c5-a717-21a28a6e676e",
+          "standardName": "autologous Tris-CAR-T cells",
+          "score": 0.383333
+        }
+      ]
+    },
+    {
+      "sourceRow": "173",
+      "dealName": "和铂医药与阿斯利康达成全球战略合作，共同研发新一代抗体疗法",
+      "assetName": "further targets to multi-specific antibodies; multispecific antibody 2 (和铂医药); multispecific antibody 1 (和铂医药)",
+      "suggestions": [
+        {
+          "drugId": "eddb0ebe-8196-4730-8745-3536d2615a48",
+          "standardName": "mRNA encoding PDL1 within LNP",
+          "score": 0.246552
+        },
+        {
+          "drugId": "24d33199-6087-4497-ae6b-8d2c0a71aabe",
+          "standardName": "MSTN环肽",
+          "score": 0.351923
+        },
+        {
+          "drugId": "8943e28c-2646-45ba-9094-c69452a9cf86",
+          "standardName": "MUC16 targeting T cell engager",
+          "score": 0.243333
+        }
+      ]
+    },
+    {
+      "sourceRow": "175",
+      "dealName": "元思生肽（Syneron Bio）与阿斯利康达成战略合作",
+      "assetName": "Synova macrocyclic peptide (元思生肽); Synova™",
+      "suggestions": [
+        {
+          "drugId": "88018e67-f872-41fd-8d99-9338430c8da3",
+          "standardName": "super TCR-T HPV E6 program",
+          "score": 0.257692
+        },
+        {
+          "drugId": "b6ab3477-7d93-40d0-ae76-bf121eaa933e",
+          "standardName": "安尼妥单抗",
+          "score": 0.410526
+        },
+        {
+          "drugId": "9bd0f197-7dd0-47c7-8caa-3d9ff7b1eda6",
+          "standardName": "瑞可福泰",
+          "score": 0.410526
+        }
+      ]
+    },
+    {
+      "sourceRow": "176",
+      "dealName": "默沙东协议获得礼新医药在研PD-1/VEGF双特异性抗体LM-299全球独家许可",
+      "assetName": "LM-299",
+      "suggestions": [
+        {
+          "drugId": "16274122-ac21-43c2-bb10-f68d3d8c5f44",
+          "standardName": "美珀珠单抗",
+          "score": 1
+        },
+        {
+          "drugId": "a1e3a19e-3449-42dd-92aa-698e2b6e1bc8",
+          "standardName": "替达派西普",
+          "score": 1
+        },
+        {
+          "drugId": "8910c6f0-08dd-4be4-89d4-d88f0afa6127",
+          "standardName": "岩藻糖化糖胺聚糖",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "178",
+      "dealName": "石药集团小分子GLP-1受体激动剂授权Madrigal",
+      "assetName": "SYH2086",
+      "suggestions": [
+        {
+          "drugId": "cdaed42d-4e95-45ad-baab-c1e719342b55",
+          "standardName": "CKBA",
+          "score": 1
+        },
+        {
+          "drugId": "95abb1ac-d77a-4089-bb8f-92a64fbdcff7",
+          "standardName": "GW906",
+          "score": 1
+        },
+        {
+          "drugId": "8640d546-eddc-465d-8bf9-2460c0af522c",
+          "standardName": "JMT108",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "180",
+      "dealName": "默沙东与翰森制药就在研口服GLP-1受体激动剂达成全球独家许可协议",
+      "assetName": "HS-10535",
+      "suggestions": [
+        {
+          "drugId": "a354a01d-5767-4975-a26e-4cb943e79b54",
+          "standardName": "吡咯替尼",
+          "score": 1
+        },
+        {
+          "drugId": "8ee82289-fab6-490c-ac77-c91612eaa7d8",
+          "standardName": "asnuciclib",
+          "score": 1
+        },
+        {
+          "drugId": "8eb44bb8-3b7f-46c6-961b-846b49adadde",
+          "standardName": "D35-19",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "181",
+      "dealName": "翰森制药：内幕消息 - 与REGENERON订立许可协议",
+      "assetName": "HS-20094",
+      "suggestions": [
+        {
+          "drugId": "a354a01d-5767-4975-a26e-4cb943e79b54",
+          "standardName": "吡咯替尼",
+          "score": 1
+        },
+        {
+          "drugId": "8ee82289-fab6-490c-ac77-c91612eaa7d8",
+          "standardName": "asnuciclib",
+          "score": 1
+        },
+        {
+          "drugId": "8eb44bb8-3b7f-46c6-961b-846b49adadde",
+          "standardName": "D35-19",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "188",
+      "dealName": "百裕制药与诺华签订一款在研抗肿瘤小分子药物的独家许可协议",
+      "assetName": "一款小分子抗肿瘤药物",
+      "suggestions": [
+        {
+          "drugId": "drug-ibi308",
+          "standardName": "IBI308 (信迪利单抗)",
+          "score": 0.85
+        },
+        {
+          "drugId": "4406edee-03ba-4f1c-9bbc-53e132d4a189",
+          "standardName": "124I-18B10",
+          "score": 0.85
+        },
+        {
+          "drugId": "1f289d67-df6a-4512-b368-365a587b4a47",
+          "standardName": "177Lu-D7ND",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "190",
+      "dealName": "石药集团：自愿公告 - 与CIPLA USA, INC.就伊立替康脂质体注射液订立之独家许可协议",
+      "assetName": "多恩益(伊立替康脂质体)",
+      "suggestions": [
+        {
+          "drugId": "0e0b98f6-63fc-49cb-bf33-004ce02a4ad4",
+          "standardName": "[177Lu]Lu-L6",
+          "score": 0.595455
+        },
+        {
+          "drugId": "4ae32cb8-4fe8-4c88-8b6b-4263efd90c07",
+          "standardName": "[18F]BF3-BPA",
+          "score": 0.65
+        },
+        {
+          "drugId": "b2802521-2917-45d4-9813-3fbc138b1661",
+          "standardName": "177Lu-NY005",
+          "score": 0.595455
+        }
+      ]
+    },
+    {
+      "sourceRow": "193",
+      "dealName": "Candid Therapeutics and EpimAb Biotherapeutics Enter Into Research Collaboration to Discover and Develop Novel T-Cell Engagers for Autoimmune Indications",
+      "assetName": "t-cell engager program candidates",
+      "suggestions": [
+        {
+          "drugId": "41b74763-67ac-4c6c-a190-65e8d4f8ee6c",
+          "standardName": "TP53-R248Q mutant TCR-T cells",
+          "score": 0.979412
+        },
+        {
+          "drugId": "09925528-35d9-4918-908b-7d56ac83077c",
+          "standardName": "TM4SF1-MYC siRNA conjugates",
+          "score": 0.978788
+        },
+        {
+          "drugId": "8086e817-02ab-4851-b224-013a0ea74b9e",
+          "standardName": "TM4SF1-cMET bispecific ADC",
+          "score": 0.957576
+        }
+      ]
+    },
+    {
+      "sourceRow": "194",
+      "dealName": "科伦博泰与Windward Bio就抗胸腺基质淋巴细胞生成素（TSLP）单克隆抗体SKB378/HBM9378订立独占性许可协议",
+      "assetName": "HBM9378",
+      "suggestions": [
+        {
+          "drugId": "2675a127-c9b1-4a05-9793-6dfbf164f722",
+          "standardName": "喜贝康",
+          "score": 1
+        },
+        {
+          "drugId": "2c93df07-0577-4a8d-b1f5-1fedde511eae",
+          "standardName": "AZD5863",
+          "score": 1
+        },
+        {
+          "drugId": "c8723ff0-555e-48f3-93b4-6a85046c92d4",
+          "standardName": "BGM0504",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "195",
+      "dealName": "百济神州宣布以最高9.5亿美元签订塔拉妥单抗的特许权使用费转让协议",
+      "assetName": "塔拉妥单抗",
+      "suggestions": [
+        {
+          "drugId": "4ae32cb8-4fe8-4c88-8b6b-4263efd90c07",
+          "standardName": "[18F]BF3-BPA",
+          "score": 0.85
+        },
+        {
+          "drugId": "ee25bc4a-69b2-4c68-a71e-4d08187b0020",
+          "standardName": "130H2",
+          "score": 0.85
+        },
+        {
+          "drugId": "904c6630-49c8-4786-96c1-a91afc5d68b9",
+          "standardName": "177Lu-JH04",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "198",
+      "dealName": "药明生物和Candid Therapeutics就T细胞衔接子三特异性抗体达成研究服务合作",
+      "assetName": "T细胞衔接子三特异性抗体",
+      "suggestions": [
+        {
+          "drugId": "drug-tislelizumab",
+          "standardName": "替雷利珠单抗",
+          "score": 1
+        },
+        {
+          "drugId": "d05b7ab8-3906-4b19-9c8b-582a43b0c8b6",
+          "standardName": "tifcemalimab",
+          "score": 1
+        },
+        {
+          "drugId": "40eea4a5-09f4-41a6-ac14-f409684b1237",
+          "standardName": "TMPRSS6 RNAi",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "205",
+      "dealName": "RAPT Therapeutics and Shanghai Jemincare Pharmaceutical Announce Exclusive License Agreement for Novel Long-Acting anti-IgE Antibody",
+      "assetName": "JYB1904",
+      "suggestions": [
+        {
+          "drugId": "ecf04137-dff1-4eff-911f-953e0c7038e8",
+          "standardName": "苯乙基异硫氰酸酯",
+          "score": 1
+        },
+        {
+          "drugId": "67b77d66-eeeb-44bc-8d96-5d7b025b5487",
+          "standardName": "依沃西单抗",
+          "score": 1
+        },
+        {
+          "drugId": "25ccdfc9-12a2-454b-807e-74a598a327ea",
+          "standardName": "DBM-1152A",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "206",
+      "dealName": "和铂医药与大塚制药达成全球战略合作，共同推进BCMAxCD3双特异性T细胞衔接器开发",
+      "assetName": "R7020",
+      "suggestions": [
+        {
+          "drugId": "bfc13c2c-746e-4b35-9cae-bc8d4c554d61",
+          "standardName": "冻干带状疱疹mRNA疫苗",
+          "score": 1
+        },
+        {
+          "drugId": "65308619-1cdc-48c0-ae45-af03759495de",
+          "standardName": "冻干结核病mRNA疫苗",
+          "score": 1
+        },
+        {
+          "drugId": "7ec4b597-0cf8-4639-9d60-ab36c3b64c16",
+          "standardName": "普美昔替尼",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "207",
+      "dealName": "复星医药：海外监管公告 - 关於控股子公司签订许可协议的公告",
+      "assetName": "XH-S003",
+      "suggestions": [
+        {
+          "drugId": "3aa3d4c4-85af-405c-9bbd-452ad7dc2ccc",
+          "standardName": "valiloxybate",
+          "score": 1
+        },
+        {
+          "drugId": "7ad716d1-3171-476e-9d27-bfff2e006226",
+          "standardName": "XH-5102",
+          "score": 1
+        },
+        {
+          "drugId": "fe5a6c48-c8fb-4718-9a97-9c6d8dd73e5a",
+          "standardName": "XH-6003",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "209",
+      "dealName": "岸迈生物与Vignette Bio宣布就开发BCMA×CD3双特异性抗体EMB-06达成战略合作",
+      "assetName": "cizutamig",
+      "suggestions": [
+        {
+          "drugId": "7f6c866d-0840-470f-914b-ae35423b5485",
+          "standardName": "CIK cells",
+          "score": 1
+        },
+        {
+          "drugId": "2576f880-24f2-40c5-b174-1704c1dba9af",
+          "standardName": "CNK-UT002",
+          "score": 1
+        },
+        {
+          "drugId": "a38f935d-a6ee-4869-9218-80a66af4f867",
+          "standardName": "CNK-UT004",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "210",
+      "dealName": "康诺亚-B：自愿性公告有关CM336的独家许可协议",
+      "assetName": "CM336",
+      "suggestions": [
+        {
+          "drugId": "9342217a-2f95-4a9d-a859-dffad8871f4a",
+          "standardName": "伊非尼酮",
+          "score": 1
+        },
+        {
+          "drugId": "96a23981-f35e-458f-a2c6-98be3792b678",
+          "standardName": "C5252",
+          "score": 1
+        },
+        {
+          "drugId": "657b81fa-8c0c-4826-8586-d144d851b5b6",
+          "standardName": "CF3CN",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "214",
+      "dealName": "英矽智能与美纳里尼二次合作，达成5.5亿美元管线对外授权交易",
+      "assetName": "第二款候选药物",
+      "suggestions": [
+        {
+          "drugId": "drug-ibi308",
+          "standardName": "IBI308 (信迪利单抗)",
+          "score": 0.85
+        },
+        {
+          "drugId": "44b7aefd-185f-4ab2-af0b-559328290ce6",
+          "standardName": "15A1Z16",
+          "score": 0.85
+        },
+        {
+          "drugId": "08b50f12-55d4-40c3-b5d2-7867fbb1c411",
+          "standardName": "23F5Z04",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "215",
+      "dealName": "康诺亚和诺诚健华联合宣布就CD20xCD3双抗CM355(ICP-B02) 与Prolium达成授权许可合作",
+      "assetName": "CM355",
+      "suggestions": [
+        {
+          "drugId": "9342217a-2f95-4a9d-a859-dffad8871f4a",
+          "standardName": "伊非尼酮",
+          "score": 1
+        },
+        {
+          "drugId": "96a23981-f35e-458f-a2c6-98be3792b678",
+          "standardName": "C5252",
+          "score": 1
+        },
+        {
+          "drugId": "657b81fa-8c0c-4826-8586-d144d851b5b6",
+          "standardName": "CF3CN",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "218",
+      "dealName": "康诺亚就潜在同类最优CD38单抗CM313达成独家授权合作，以创新模式再出海",
+      "assetName": "CM313",
+      "suggestions": [
+        {
+          "drugId": "9342217a-2f95-4a9d-a859-dffad8871f4a",
+          "standardName": "伊非尼酮",
+          "score": 1
+        },
+        {
+          "drugId": "96a23981-f35e-458f-a2c6-98be3792b678",
+          "standardName": "C5252",
+          "score": 1
+        },
+        {
+          "drugId": "657b81fa-8c0c-4826-8586-d144d851b5b6",
+          "standardName": "CF3CN",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "219",
+      "dealName": "重磅！复宏汉霖与山德士就伊匹木单抗生物类似药达成授权合作，总金额超3亿美元",
+      "assetName": "HLX13",
+      "suggestions": [
+        {
+          "drugId": "e7d5ff3c-2a4d-42da-ac1d-bd5c0c0c1569",
+          "standardName": "伊努西单抗",
+          "score": 1
+        },
+        {
+          "drugId": "aef018f6-105f-40b5-91d4-7083e50b77be",
+          "standardName": "依格美妥司他",
+          "score": 1
+        },
+        {
+          "drugId": "29296d80-4d3d-48b4-a54d-93428cbdcada",
+          "standardName": "AAV-gOTOF-emxABE",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "221",
+      "dealName": "天境生物与赛诺菲就全球创新CD73靶向肿瘤疗法达成大中华区战略合作",
+      "assetName": "尤莱利单抗",
+      "suggestions": [
+        {
+          "drugId": "4ae32cb8-4fe8-4c88-8b6b-4263efd90c07",
+          "standardName": "[18F]BF3-BPA",
+          "score": 0.85
+        },
+        {
+          "drugId": "ee25bc4a-69b2-4c68-a71e-4d08187b0020",
+          "standardName": "130H2",
+          "score": 0.85
+        },
+        {
+          "drugId": "904c6630-49c8-4786-96c1-a91afc5d68b9",
+          "standardName": "177Lu-JH04",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "224",
+      "dealName": "Bio-Thera Solutions Announces Exclusive Commercialization and License Agreement with Intas Pharmaceuticals for BAT2506, a Proposed Biosimilar Referencing Simponi® (golimumab), in the United States of America",
+      "assetName": "BAT2506",
+      "suggestions": [
+        {
+          "drugId": "ad74998d-9a9e-425f-90c1-73c19d1d1435",
+          "standardName": "倍维巴肽",
+          "score": 1
+        },
+        {
+          "drugId": "8efa0680-e2b4-43a8-bea5-71596a89f247",
+          "standardName": "BAJ-702",
+          "score": 1
+        },
+        {
+          "drugId": "bcfbccc4-3ef2-433f-a6d2-e47e41c7ed90",
+          "standardName": "BAJ-703",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "225",
+      "dealName": "百奥泰与Intas Pharmaceuticals就BAT2506（参照欣普尼®戈利木单抗开发的生物类似药）达成在美国市场的合作",
+      "assetName": "BAT2506",
+      "suggestions": [
+        {
+          "drugId": "ad74998d-9a9e-425f-90c1-73c19d1d1435",
+          "standardName": "倍维巴肽",
+          "score": 1
+        },
+        {
+          "drugId": "8efa0680-e2b4-43a8-bea5-71596a89f247",
+          "standardName": "BAJ-702",
+          "score": 1
+        },
+        {
+          "drugId": "bcfbccc4-3ef2-433f-a6d2-e47e41c7ed90",
+          "standardName": "BAJ-703",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "226",
+      "dealName": "Liquidia and Pharmosa Biopharm Expand Collaboration to Develop Sustained Release Inhaled Treprostinil (L606)",
+      "assetName": "L606 (曲前列尼尔脂质体吸入混悬液)",
+      "suggestions": [
+        {
+          "drugId": "0a3be224-6110-4b13-be82-08b700280e67",
+          "standardName": "LRRC15 program",
+          "score": 0.8
+        },
+        {
+          "drugId": "f19698b8-4869-4ded-b553-95d13e3bc788",
+          "standardName": "BG-C9074",
+          "score": 0.580769
+        },
+        {
+          "drugId": "a7897406-8c56-45fa-8f4a-f423806cbbec",
+          "standardName": "DB-1311",
+          "score": 0.526923
+        }
+      ]
+    },
+    {
+      "sourceRow": "227",
+      "dealName": "百奥泰：百奥泰 关于与STADA就BAT1806（托珠单抗）注射液签署授权许可与商业化协议的公告",
+      "assetName": "BAT1806",
+      "suggestions": [
+        {
+          "drugId": "ad74998d-9a9e-425f-90c1-73c19d1d1435",
+          "standardName": "倍维巴肽",
+          "score": 1
+        },
+        {
+          "drugId": "8efa0680-e2b4-43a8-bea5-71596a89f247",
+          "standardName": "BAJ-702",
+          "score": 1
+        },
+        {
+          "drugId": "bcfbccc4-3ef2-433f-a6d2-e47e41c7ed90",
+          "standardName": "BAJ-703",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "228",
+      "dealName": "复宏汉霖：内幕消息公告 - 就HLX15（重组抗CD38全人单克隆抗体注射液）与Dr. Reddy’s订立的许可协议",
+      "assetName": "HLX15",
+      "suggestions": [
+        {
+          "drugId": "e7d5ff3c-2a4d-42da-ac1d-bd5c0c0c1569",
+          "standardName": "伊努西单抗",
+          "score": 1
+        },
+        {
+          "drugId": "aef018f6-105f-40b5-91d4-7083e50b77be",
+          "standardName": "依格美妥司他",
+          "score": 1
+        },
+        {
+          "drugId": "29296d80-4d3d-48b4-a54d-93428cbdcada",
+          "standardName": "AAV-gOTOF-emxABE",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "229",
+      "dealName": "总金额超1.12亿美元，复宏汉霖就H药与Lotus达成韩国独家授权合作",
+      "assetName": "斯鲁利单抗",
+      "suggestions": [
+        {
+          "drugId": "9e0e9f42-9b72-4633-a6b7-19658aa676eb",
+          "standardName": "利厄替尼",
+          "score": 0.883333
+        },
+        {
+          "drugId": "617ea0e2-26c9-4e1c-acd5-2256cdd39e46",
+          "standardName": "斯泰度塔单抗",
+          "score": 0.883333
+        },
+        {
+          "drugId": "a2f95541-340e-4961-ae82-83f3e60c0185",
+          "standardName": "斯乐韦米单抗",
+          "score": 0.883333
+        }
+      ]
+    },
+    {
+      "sourceRow": "230",
+      "dealName": "Clearside Biomedical Partner Arctic Vision Executes Commercial Collaboration Agreement with Santen Pharmaceutical Co., Ltd for ARVN001 Suprachoroidal Space Injection Therapy for the Treatment of Uveitic Macular Edema",
+      "assetName": "CLS-TA (曲安奈德脉络膜上腔注射混悬液)",
+      "suggestions": [
+        {
+          "drugId": "a9236c49-45bc-4a32-a093-bf0df536aa27",
+          "standardName": "戈来雷塞",
+          "score": 0.616667
+        },
+        {
+          "drugId": "27d31f9e-5739-4f45-a3d8-b3639dedefd5",
+          "standardName": "环状RNA GM-CSF",
+          "score": 0.5
+        },
+        {
+          "drugId": "ada1288d-4d5d-450e-9a88-a351f2b8cbbf",
+          "standardName": "CD20×4-1BB BsAb",
+          "score": 0.58
+        }
+      ]
+    },
+    {
+      "sourceRow": "232",
+      "dealName": "苏州泽璟生物制药股份有限公司关于自愿披露签署注射用重组人促甲状腺激素独家市场推广服务协议的公告",
+      "assetName": "赛诺璟(重组人促甲状腺激素)",
+      "suggestions": [
+        {
+          "drugId": "bd9fa35d-8ec2-4b2d-be0e-a0604a77e446",
+          "standardName": "重组人偏肺病毒疫苗",
+          "score": 0.85
+        },
+        {
+          "drugId": "abec833a-b098-4b29-9063-7cb1ecef865c",
+          "standardName": "重组人神经生长因子",
+          "score": 0.8
+        },
+        {
+          "drugId": "f9690768-ace5-4866-a105-cf87d0fa5678",
+          "standardName": "重组人神经生长因子",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "sourceRow": "234",
+      "dealName": "百奥泰：百奥泰 自愿披露关于与SteinCares就BAT2406（度普利尤单抗）注射液签署授权许可及生产、供货和商业化协议的公告",
+      "assetName": "BAT2406",
+      "suggestions": [
+        {
+          "drugId": "ad74998d-9a9e-425f-90c1-73c19d1d1435",
+          "standardName": "倍维巴肽",
+          "score": 1
+        },
+        {
+          "drugId": "8efa0680-e2b4-43a8-bea5-71596a89f247",
+          "standardName": "BAJ-702",
+          "score": 1
+        },
+        {
+          "drugId": "bcfbccc4-3ef2-433f-a6d2-e47e41c7ed90",
+          "standardName": "BAJ-703",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "235",
+      "dealName": "Bio-Thera Solutions Expands Partnership with SteinCares in LATAM with Addition of a Third Biosimilar to Partnership",
+      "assetName": "BAT2306",
+      "suggestions": [
+        {
+          "drugId": "ad74998d-9a9e-425f-90c1-73c19d1d1435",
+          "standardName": "倍维巴肽",
+          "score": 1
+        },
+        {
+          "drugId": "8efa0680-e2b4-43a8-bea5-71596a89f247",
+          "standardName": "BAJ-702",
+          "score": 1
+        },
+        {
+          "drugId": "bcfbccc4-3ef2-433f-a6d2-e47e41c7ed90",
+          "standardName": "BAJ-703",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "236",
+      "dealName": "PharmaEssentia Announces Licensing Agreement with FORUS Therapeutics to Commercialize BESREMi® (ropeginterferon alfa-2b-njft) in Canada",
+      "assetName": "ropeginterferon alfa-2b",
+      "suggestions": [
+        {
+          "drugId": "bca0602d-ca1b-49a1-8bdb-15801d3d4f74",
+          "standardName": "溶葡萄球菌酶",
+          "score": 1
+        },
+        {
+          "drugId": "c95c4ce6-81b0-4606-bac5-8f8c340c70f1",
+          "standardName": "rAAV2-NRF2-opt",
+          "score": 0.970833
+        },
+        {
+          "drugId": "e9d1ecfa-a187-45d1-a566-d1852d70e4b2",
+          "standardName": "口服轮状病毒活疫苗",
+          "score": 0.969565
+        }
+      ]
+    },
+    {
+      "sourceRow": "238",
+      "dealName": "Nona Biosciences Enters into Collaboration Agreement with Umoja Biopharma to Advance In Vivo CAR-T Cell Therapies",
+      "assetName": "CAR design for novel drug candidates; multi-target antibody",
+      "suggestions": [
+        {
+          "drugId": "e29ab6bf-a1f3-4202-a5a2-a6a8f7660c7f",
+          "standardName": "compound 22b",
+          "score": 0.734483
+        },
+        {
+          "drugId": "7019430f-bdfa-4e31-b27c-7023829522b2",
+          "standardName": "CD24 ADC",
+          "score": 0.583333
+        },
+        {
+          "drugId": "bc5de316-70f0-4b30-8022-f8edef0c57d2",
+          "standardName": "MSLN/HER2 CAR-T",
+          "score": 0.608621
+        }
+      ]
+    },
+    {
+      "sourceRow": "239",
+      "dealName": "Nona Biosciences Enters Strategic Collaboration with Alkyon Therapeutics for Next-Generation Immunotherapeutics Discovery",
+      "assetName": "Harbour Mice",
+      "suggestions": [
+        {
+          "drugId": "49f41b1d-5e74-4f94-bb01-d5bb856ffff2",
+          "standardName": "hMPV vaccine",
+          "score": 1
+        },
+        {
+          "drugId": "d13e832e-5f99-4549-a8a6-96545b619d07",
+          "standardName": "HYP-2090PTSA",
+          "score": 1
+        },
+        {
+          "drugId": "7ee85a02-97b1-47e1-b738-442aff227456",
+          "standardName": "HHT120",
+          "score": 0.946154
+        }
+      ]
+    },
+    {
+      "sourceRow": "240",
+      "dealName": "信念医药与AskBio达成战略合作共同探索创新基因疗法潜力",
+      "assetName": "基因疗法",
+      "suggestions": [
+        {
+          "drugId": "904c6630-49c8-4786-96c1-a91afc5d68b9",
+          "standardName": "177Lu-JH04",
+          "score": 0.85
+        },
+        {
+          "drugId": "faf2cc0d-5559-42ae-8ff2-bf1dc5c6546c",
+          "standardName": "阿美替尼",
+          "score": 0.85
+        },
+        {
+          "drugId": "b7d9c3af-9179-4685-9b49-357c3da12b4e",
+          "standardName": "阿泰特韦",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "241",
+      "dealName": "LeaderMed Group and Combiphar Form Joint Venture on LM-008, a Novel GLP-1 Dual Agonist, Targeting Indonesia's High Diabetes and/or Obesity Prevalence",
+      "assetName": "pegapamodutide",
+      "suggestions": [
+        {
+          "drugId": "58bbe385-a88d-4db3-bd23-9b465d82e026",
+          "standardName": "PKMYT1抑制剂",
+          "score": 1
+        },
+        {
+          "drugId": "8dc4472f-127c-40c0-9fb3-26bcb71c69c2",
+          "standardName": "PMC930",
+          "score": 1
+        },
+        {
+          "drugId": "e96d992f-7fef-4178-9f25-fb5979514d43",
+          "standardName": "Pan-KRas PROTAC",
+          "score": 0.953333
+        }
+      ]
+    },
+    {
+      "sourceRow": "242",
+      "dealName": "晶泰科技与Janssen Biotech签署大分子药物发现AI平台授权协议",
+      "assetName": "XtalFold™ AI platform",
+      "suggestions": [
+        {
+          "drugId": "d82a013c-1a88-4699-8404-b79eb1e17f4d",
+          "standardName": "Xs02",
+          "score": 0.895
+        },
+        {
+          "drugId": "6a9d8af1-bd09-4f22-81df-5e6588fca782",
+          "standardName": "环状RNA G-CSF",
+          "score": 0.85
+        },
+        {
+          "drugId": "5b49970e-4e6b-41d1-a958-09eb379d1193",
+          "standardName": "卡前列甲酯",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "243",
+      "dealName": "EB Announces Exclusive Licensing Agreement with PBI Portugal Unipessoal Lda., a wholly owned subsidiary of the German group Pharma Bavaria International",
+      "assetName": "ENERGI-F703",
+      "suggestions": [
+        {
+          "drugId": "5dbd434c-555f-4915-878e-f7757bfd3be1",
+          "standardName": "爱普列特",
+          "score": 1
+        },
+        {
+          "drugId": "a9f1d841-00ea-4205-9236-e0b71300a108",
+          "standardName": "普络西单抗",
+          "score": 1
+        },
+        {
+          "drugId": "e95a2311-ad5a-47f3-9fff-19d3d15dde5d",
+          "standardName": "EGFR UCAR-T",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "244",
+      "dealName": "Formosa Pharmaceuticals and DÁVI Farmacêutica Announce Licensing Agreement for Clobetasol Propionate Ophthalmic Suspension for the Treatment of Post-Operative Inflammation and Pain",
+      "assetName": "APP13007 (丙酸氯倍他索纳米粒)",
+      "suggestions": [
+        {
+          "drugId": "932e2cbd-1398-4c4a-9568-776c0a557b9a",
+          "standardName": "AAV-hfCas13Y-gMAPT",
+          "score": 0.5
+        },
+        {
+          "drugId": "92ac0058-191b-48be-8efe-b9dedbbc5cc7",
+          "standardName": "AAV8-DX88-HSA",
+          "score": 0.634615
+        },
+        {
+          "drugId": "2ffb3395-cbf5-4963-bc74-b0bf178e0643",
+          "standardName": "anti-MAGE-A4 CAR-T",
+          "score": 0.5
+        }
+      ]
+    },
+    {
+      "sourceRow": "245",
+      "dealName": "天广实和康源博创与辉瑞公司达成战略合作，携手共同开发多发性骨髓瘤创新产品",
+      "assetName": "多发性骨髓瘤创新疗法",
+      "suggestions": [
+        {
+          "drugId": "drug-ibi308",
+          "standardName": "IBI308 (信迪利单抗)",
+          "score": 0.85
+        },
+        {
+          "drugId": "4406edee-03ba-4f1c-9bbc-53e132d4a189",
+          "standardName": "124I-18B10",
+          "score": 0.85
+        },
+        {
+          "drugId": "1f289d67-df6a-4512-b368-365a587b4a47",
+          "standardName": "177Lu-D7ND",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "246",
+      "dealName": "复宏汉霖与沙特阿拉伯SVAX公司达成战略合作，拓展全球增长版图",
+      "assetName": "HLX03; HLX04; HLX17",
+      "suggestions": [
+        {
+          "drugId": "49f41b1d-5e74-4f94-bb01-d5bb856ffff2",
+          "standardName": "hMPV vaccine",
+          "score": 0.591667
+        },
+        {
+          "drugId": "e7d5ff3c-2a4d-42da-ac1d-bd5c0c0c1569",
+          "standardName": "伊努西单抗",
+          "score": 0.505882
+        },
+        {
+          "drugId": "aef018f6-105f-40b5-91d4-7083e50b77be",
+          "standardName": "依格美妥司他",
+          "score": 0.547059
+        }
+      ]
+    },
+    {
+      "sourceRow": "247",
+      "dealName": "科伦博泰与默沙东签订了开发 SKB535 用于癌症治疗的许可与合作协议",
+      "assetName": "MK-6204",
+      "suggestions": [
+        {
+          "drugId": "5a45ba81-c496-4c82-a8f0-44dea3ed2ce3",
+          "standardName": "玛舒拉沙韦",
+          "score": 1
+        },
+        {
+          "drugId": "4d48fd16-2b88-46d5-a89d-a8d29e25def4",
+          "standardName": "ASN-1733",
+          "score": 1
+        },
+        {
+          "drugId": "bf02e7e5-1900-401e-b155-5eee47de657c",
+          "standardName": "BAT8006",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "248",
+      "dealName": "迈威生物就地舒单抗注射液在秘鲁市场达成战略合作",
+      "assetName": "TK006",
+      "suggestions": [
+        {
+          "drugId": "9e14c60f-d319-441c-a5f0-3907c5db61c3",
+          "standardName": "洛布替尼",
+          "score": 1
+        },
+        {
+          "drugId": "e6117c98-8b2b-40dc-aa79-0871c7579b06",
+          "standardName": "MVR-T7011",
+          "score": 1
+        },
+        {
+          "drugId": "f94557ac-9203-4fca-a6d1-50712959d0f8",
+          "standardName": "NM1F",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "250",
+      "dealName": "再鼎医药与辉瑞就新型抗菌药物鼎优乐®（舒巴坦钠-度洛巴坦钠）达成战略合作",
+      "assetName": "舒巴坦+度洛巴坦",
+      "suggestions": [
+        {
+          "drugId": "drug-shr1210",
+          "standardName": "SHR-1210 (卡瑞利珠单抗)",
+          "score": 0.85
+        },
+        {
+          "drugId": "drug-shr1701",
+          "standardName": "SHR-1701",
+          "score": 0.85
+        },
+        {
+          "drugId": "drug-tislelizumab",
+          "standardName": "替雷利珠单抗",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "251",
+      "dealName": "G20快讯 | 康希诺生物携手巴西最大疫苗制造商 共谱全球南方合作华章",
+      "assetName": "创新疫苗及mRNA技术",
+      "suggestions": [
+        {
+          "drugId": "0e0b98f6-63fc-49cb-bf33-004ce02a4ad4",
+          "standardName": "[177Lu]Lu-L6",
+          "score": 0.85
+        },
+        {
+          "drugId": "4ae32cb8-4fe8-4c88-8b6b-4263efd90c07",
+          "standardName": "[18F]BF3-BPA",
+          "score": 0.85
+        },
+        {
+          "drugId": "b2802521-2917-45d4-9813-3fbc138b1661",
+          "standardName": "177Lu-NY005",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "252",
+      "dealName": "Duality Biologics Announces Expansion of Adcendo ApS Collaboration Through Option Exercise of Strategic License Agreement",
+      "assetName": "ADC product candidates",
+      "suggestions": [
+        {
+          "drugId": "baa51b7e-4791-4233-82ba-5efb399064a2",
+          "standardName": "ActRIIB circRNA",
+          "score": 1
+        },
+        {
+          "drugId": "14e931ac-4ed9-4c9e-9cc7-3658ef5589ee",
+          "standardName": "anti-CD33 CAR NK cells",
+          "score": 1
+        },
+        {
+          "drugId": "2ffb3395-cbf5-4963-bc74-b0bf178e0643",
+          "standardName": "anti-MAGE-A4 CAR-T",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "253",
+      "dealName": "Boan Reached a Strategic Cooperation for Denosumab in Brazil",
+      "assetName": "BA1102",
+      "suggestions": [
+        {
+          "drugId": "2978c4a3-f85c-4ed5-a57a-4d6222ae5306",
+          "standardName": "卟硒啉",
+          "score": 1
+        },
+        {
+          "drugId": "7ec4b597-0cf8-4639-9d60-ab36c3b64c16",
+          "standardName": "普美昔替尼",
+          "score": 1
+        },
+        {
+          "drugId": "0852d92c-1f4e-486a-b1b9-2811ba8d69e9",
+          "standardName": "BA1106",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "254",
+      "dealName": "Formosa Pharmaceuticals and Medvisis Switzerland Announce Licensing Agreement for Clobetasol Propionate Ophthalmic Suspension for the Treatment of Post-Operative Inflammation and Pain",
+      "assetName": "APP13007 (丙酸氯倍他索纳米粒)",
+      "suggestions": [
+        {
+          "drugId": "932e2cbd-1398-4c4a-9568-776c0a557b9a",
+          "standardName": "AAV-hfCas13Y-gMAPT",
+          "score": 0.5
+        },
+        {
+          "drugId": "92ac0058-191b-48be-8efe-b9dedbbc5cc7",
+          "standardName": "AAV8-DX88-HSA",
+          "score": 0.634615
+        },
+        {
+          "drugId": "2ffb3395-cbf5-4963-bc74-b0bf178e0643",
+          "standardName": "anti-MAGE-A4 CAR-T",
+          "score": 0.5
+        }
+      ]
+    },
+    {
+      "sourceRow": "255",
+      "dealName": "Nona Biosciences and Kodiak Sciences Partner on Next-Generation Antibody Therapies for Ophthalmic Diseases",
+      "assetName": "Antibody Therapies for Ophthalmic Diseases",
+      "suggestions": [
+        {
+          "drugId": "8e3a77be-7000-4853-8c01-38d7070af79b",
+          "standardName": "anti-KRAS/CD3 TCR-ICE",
+          "score": 1
+        },
+        {
+          "drugId": "30769451-06c3-4788-b2bb-5b0abec78f8f",
+          "standardName": "antibody-pan-KRASmt siRNA conjugate",
+          "score": 0.966667
+        },
+        {
+          "drugId": "7ebe247b-9a51-4b98-81f7-6602d86ce85e",
+          "standardName": "anti-CCR8xCTLA-4 bispecific antibody",
+          "score": 0.953333
+        }
+      ]
+    },
+    {
+      "sourceRow": "256",
+      "dealName": "迈威生物与沙特制药公司 TABUK 就两款产品在中东北非地区达成战略合作",
+      "assetName": "TK006",
+      "suggestions": [
+        {
+          "drugId": "9e14c60f-d319-441c-a5f0-3907c5db61c3",
+          "standardName": "洛布替尼",
+          "score": 1
+        },
+        {
+          "drugId": "e6117c98-8b2b-40dc-aa79-0871c7579b06",
+          "standardName": "MVR-T7011",
+          "score": 1
+        },
+        {
+          "drugId": "f94557ac-9203-4fca-a6d1-50712959d0f8",
+          "standardName": "NM1F",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "257",
+      "dealName": "DPBIO and Leveragen Announce Strategic Partnership to Advance Antibody Discovery",
+      "assetName": "antibody discovery",
+      "suggestions": [
+        {
+          "drugId": "932e2cbd-1398-4c4a-9568-776c0a557b9a",
+          "standardName": "AAV-hfCas13Y-gMAPT",
+          "score": 1
+        },
+        {
+          "drugId": "92ac0058-191b-48be-8efe-b9dedbbc5cc7",
+          "standardName": "AAV8-DX88-HSA",
+          "score": 1
+        },
+        {
+          "drugId": "2ffb3395-cbf5-4963-bc74-b0bf178e0643",
+          "standardName": "anti-MAGE-A4 CAR-T",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "258",
+      "dealName": "百奥赛图宣布Adcendo ApS行使抗体选择权以加速ADC开发",
+      "assetName": "全人抗体",
+      "suggestions": [
+        {
+          "drugId": "904c6630-49c8-4786-96c1-a91afc5d68b9",
+          "standardName": "177Lu-JH04",
+          "score": 0.85
+        },
+        {
+          "drugId": "faf2cc0d-5559-42ae-8ff2-bf1dc5c6546c",
+          "standardName": "阿美替尼",
+          "score": 0.85
+        },
+        {
+          "drugId": "b7d9c3af-9179-4685-9b49-357c3da12b4e",
+          "standardName": "阿泰特韦",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "259",
+      "dealName": "百时美施贵宝从艾博兹医药重新获得RayzeBio管线产品在大中华区市场独家开发和商业化权利",
+      "assetName": "ABZ-706",
+      "suggestions": [
+        {
+          "drugId": "660b6af6-9c94-445a-8097-d05abe3e0544",
+          "standardName": "昂戈瑞西单抗",
+          "score": 1
+        },
+        {
+          "drugId": "40f0e581-f708-402d-85c0-ad0043276fc4",
+          "standardName": "八氢氨吖啶",
+          "score": 1
+        },
+        {
+          "drugId": "6e875e83-e0ef-4b44-b3e2-b9a16b1274e0",
+          "standardName": "尼布林",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "260",
+      "dealName": "Bio-Thera Solutions Partners with Tabuk Pharmaceuticals to Commercialize BAT2206, a Stelara® (Ustekinumab) Biosimilar in Saudi Arabia",
+      "assetName": "BAT2206",
+      "suggestions": [
+        {
+          "drugId": "ad74998d-9a9e-425f-90c1-73c19d1d1435",
+          "standardName": "倍维巴肽",
+          "score": 1
+        },
+        {
+          "drugId": "8efa0680-e2b4-43a8-bea5-71596a89f247",
+          "standardName": "BAJ-702",
+          "score": 1
+        },
+        {
+          "drugId": "bcfbccc4-3ef2-433f-a6d2-e47e41c7ed90",
+          "standardName": "BAJ-703",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "261",
+      "dealName": "爱科百发宣布与Partex对于自分泌运动因子抑制剂AK0707开展合作及对外授权事宜达成战略合作",
+      "assetName": "AK0707",
+      "suggestions": [
+        {
+          "drugId": "e2223519-5aca-462b-b8cc-ab9c3e2c1546",
+          "standardName": "司普奇拜单抗",
+          "score": 1
+        },
+        {
+          "drugId": "06ff6e61-93f8-4a36-bb32-7840eed23bde",
+          "standardName": "A-2019",
+          "score": 1
+        },
+        {
+          "drugId": "567e56a1-a499-477e-970d-2ceb65b80d13",
+          "standardName": "AC-101",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "262",
+      "dealName": "康泰民海与孟加拉药企签订13价肺炎疫苗授权代理和技术转移协议",
+      "assetName": "13价肺炎球菌多糖结合疫苗(民海生物)",
+      "suggestions": [
+        {
+          "drugId": "a10831b0-fcee-467d-a1c5-0a79427aa1fd",
+          "standardName": "氟[18F]阿法肽",
+          "score": 0.461111
+        },
+        {
+          "drugId": "16f075ed-7dff-4dfa-81c2-d848ea8688ce",
+          "standardName": "18F-AlF-NOTA-FAPI",
+          "score": 0.314706
+        },
+        {
+          "drugId": "f82eded3-91e6-42c2-9c31-83c703352eab",
+          "standardName": "177Lu-LNC1010",
+          "score": 0.365385
+        }
+      ]
+    },
+    {
+      "sourceRow": "263",
+      "dealName": "亦诺微与Merz达成合作",
+      "assetName": "一项外泌体候选产品",
+      "suggestions": [
+        {
+          "drugId": "e1698b73-7b5e-4c0a-ba69-d3c51906de87",
+          "standardName": "23-R09 (FRα)",
+          "score": 0.85
+        },
+        {
+          "drugId": "c0a32478-e818-4eb5-af39-322583d26114",
+          "standardName": "68Ga-HX01",
+          "score": 0.85
+        },
+        {
+          "drugId": "ab12fee1-1631-4683-ac4f-d7e72cc92a1d",
+          "standardName": "68Ga-JH12",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "265",
+      "dealName": "百奥赛图宣布与育世博达成合作，推进双特异性抗体双药物偶联物（BsAD2C）研发",
+      "assetName": "双特异性抗体双药物偶联物(BsAD2C)",
+      "suggestions": [
+        {
+          "drugId": "2978c4a3-f85c-4ed5-a57a-4d6222ae5306",
+          "standardName": "卟硒啉",
+          "score": 0.481579
+        },
+        {
+          "drugId": "7ec4b597-0cf8-4639-9d60-ab36c3b64c16",
+          "standardName": "普美昔替尼",
+          "score": 0.371053
+        },
+        {
+          "drugId": "0852d92c-1f4e-486a-b1b9-2811ba8d69e9",
+          "standardName": "BA1106",
+          "score": 0.371053
+        }
+      ]
+    },
+    {
+      "sourceRow": "266",
+      "dealName": "百奥赛图宣布与SOTIO达成全人源抗体许可协议，用于开发治疗结直肠癌的新型ADC候选药物SOT109",
+      "assetName": "SOT109",
+      "suggestions": [
+        {
+          "drugId": "b6ab3477-7d93-40d0-ae76-bf121eaa933e",
+          "standardName": "安尼妥单抗",
+          "score": 1
+        },
+        {
+          "drugId": "9bd0f197-7dd0-47c7-8caa-3d9ff7b1eda6",
+          "standardName": "瑞可福泰",
+          "score": 1
+        },
+        {
+          "drugId": "a751bf87-0235-494d-847d-b87917089b1e",
+          "standardName": "舒瑞基奥仑赛",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "267",
+      "dealName": "晶泰科技与优时比签署大分子药物发现AI平台授权协议",
+      "assetName": "xtalfold™ ai 平台",
+      "suggestions": [
+        {
+          "drugId": "d82a013c-1a88-4699-8404-b79eb1e17f4d",
+          "standardName": "Xs02",
+          "score": 0.876471
+        },
+        {
+          "drugId": "e10f15cf-d117-4fc1-b23a-ca2ed37adad0",
+          "standardName": "[177Lu]Lu-FL801",
+          "score": 0.85
+        },
+        {
+          "drugId": "d2d2c2e0-dcd0-4502-98a7-5ea3743cc977",
+          "standardName": "[68Ga]Ga-FL-031",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "268",
+      "dealName": "和正医药/上海药物所共同宣布BTK降解剂对外达成全球许可战略合作",
+      "assetName": "潜在最佳的BTK降解剂",
+      "suggestions": [
+        {
+          "drugId": "0e0b98f6-63fc-49cb-bf33-004ce02a4ad4",
+          "standardName": "[177Lu]Lu-L6",
+          "score": 0.85
+        },
+        {
+          "drugId": "4ae32cb8-4fe8-4c88-8b6b-4263efd90c07",
+          "standardName": "[18F]BF3-BPA",
+          "score": 0.85
+        },
+        {
+          "drugId": "b2802521-2917-45d4-9813-3fbc138b1661",
+          "standardName": "177Lu-NY005",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "269",
+      "dealName": "复宏汉霖再度携手Abbott，多款生物药布局新兴市场",
+      "assetName": "四款生物类似药; 一款生物创新药",
+      "suggestions": [
+        {
+          "drugId": "509fb56c-0eca-463f-8c86-2b29972c5ee9",
+          "standardName": "四价肠道病毒灭活疫苗",
+          "score": 0.64
+        },
+        {
+          "drugId": "afe2888b-f5b0-42ce-9984-3974984d2003",
+          "standardName": "四价肠道病毒灭活疫苗(Vero细胞)",
+          "score": 0.438235
+        },
+        {
+          "drugId": "5a16a90c-03a3-46f0-8807-15c11026f55e",
+          "standardName": "四价肠道病毒灭活疫苗(Vero细胞)",
+          "score": 0.438235
+        }
+      ]
+    },
+    {
+      "sourceRow": "270",
+      "dealName": "兆科眼科就于澳洲及新西兰商业化BRIMOCHOL PF与AFT Pharmaceuticals展开合作",
+      "assetName": "溴莫尼定+卡巴胆碱",
+      "suggestions": [
+        {
+          "drugId": "e1698b73-7b5e-4c0a-ba69-d3c51906de87",
+          "standardName": "23-R09 (FRα)",
+          "score": 0.85
+        },
+        {
+          "drugId": "c0a32478-e818-4eb5-af39-322583d26114",
+          "standardName": "68Ga-HX01",
+          "score": 0.85
+        },
+        {
+          "drugId": "ab12fee1-1631-4683-ac4f-d7e72cc92a1d",
+          "standardName": "68Ga-JH12",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "273",
+      "dealName": "百奥泰与World Medicine就BAT2206（一款参照喜达诺®乌司奴单抗开发的生物类似药）达成在土耳其市场的合作",
+      "assetName": "BAT2206",
+      "suggestions": [
+        {
+          "drugId": "ad74998d-9a9e-425f-90c1-73c19d1d1435",
+          "standardName": "倍维巴肽",
+          "score": 1
+        },
+        {
+          "drugId": "8efa0680-e2b4-43a8-bea5-71596a89f247",
+          "standardName": "BAJ-702",
+          "score": 1
+        },
+        {
+          "drugId": "bcfbccc4-3ef2-433f-a6d2-e47e41c7ed90",
+          "standardName": "BAJ-703",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "275",
+      "dealName": "民海生物加码布局非洲疫苗市场 与加纳疫苗企业签署PCV13技术转移协议",
+      "assetName": "13价肺炎球菌多糖结合疫苗(民海生物)",
+      "suggestions": [
+        {
+          "drugId": "a10831b0-fcee-467d-a1c5-0a79427aa1fd",
+          "standardName": "氟[18F]阿法肽",
+          "score": 0.461111
+        },
+        {
+          "drugId": "16f075ed-7dff-4dfa-81c2-d848ea8688ce",
+          "standardName": "18F-AlF-NOTA-FAPI",
+          "score": 0.314706
+        },
+        {
+          "drugId": "f82eded3-91e6-42c2-9c31-83c703352eab",
+          "standardName": "177Lu-LNC1010",
+          "score": 0.365385
+        }
+      ]
+    },
+    {
+      "sourceRow": "277",
+      "dealName": "启德医药重磅跨国合作落地",
+      "assetName": "多靶点创新ADC药物",
+      "suggestions": [
+        {
+          "drugId": "drug-ibi308",
+          "standardName": "IBI308 (信迪利单抗)",
+          "score": 0.85
+        },
+        {
+          "drugId": "4406edee-03ba-4f1c-9bbc-53e132d4a189",
+          "standardName": "124I-18B10",
+          "score": 0.85
+        },
+        {
+          "drugId": "1f289d67-df6a-4512-b368-365a587b4a47",
+          "standardName": "177Lu-D7ND",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "278",
+      "dealName": "首付近2亿元，贝海生物BEIZRAY——首个成功授权出海美国的改良型新药",
+      "assetName": "BH009 (多西他赛)",
+      "suggestions": [
+        {
+          "drugId": "3f0963cc-bbd0-4a9b-9cb7-367f37aa4bdb",
+          "standardName": "异丙双酚",
+          "score": 0.733333
+        },
+        {
+          "drugId": "40eadb5e-7ec0-4e0c-a489-1541ae6e4236",
+          "standardName": "BC005",
+          "score": 0.71
+        },
+        {
+          "drugId": "b6d935cb-7102-40ad-bbc8-6bd7a2efabec",
+          "standardName": "BC006",
+          "score": 0.71
+        }
+      ]
+    },
+    {
+      "sourceRow": "280",
+      "dealName": "Cipla and Formosa sign multi-regional licensing deal for Clobetasol Suspension",
+      "assetName": "APP13007 (丙酸氯倍他索纳米粒)",
+      "suggestions": [
+        {
+          "drugId": "932e2cbd-1398-4c4a-9568-776c0a557b9a",
+          "standardName": "AAV-hfCas13Y-gMAPT",
+          "score": 0.5
+        },
+        {
+          "drugId": "92ac0058-191b-48be-8efe-b9dedbbc5cc7",
+          "standardName": "AAV8-DX88-HSA",
+          "score": 0.634615
+        },
+        {
+          "drugId": "2ffb3395-cbf5-4963-bc74-b0bf178e0643",
+          "standardName": "anti-MAGE-A4 CAR-T",
+          "score": 0.5
+        }
+      ]
+    },
+    {
+      "sourceRow": "281",
+      "dealName": "HiRO and Hallym University Sacred Heart Hospital Sign Strategic MOU to Advance Drug Development",
+      "assetName": "innovation in drug",
+      "suggestions": [
+        {
+          "drugId": "38b67a83-de37-4b16-a8a3-ad8029ac5e8c",
+          "standardName": "IL-13/OX-40L bsAb",
+          "score": 0.961111
+        },
+        {
+          "drugId": "43e842af-9d9f-4e69-af9b-462bcbbec3bf",
+          "standardName": "I型III型脊髓灰质炎减毒活疫苗",
+          "score": 0.922222
+        },
+        {
+          "drugId": "1b1f805a-dff8-4cfe-bf0c-7546caebd5de",
+          "standardName": "ITGB6单克隆抗体",
+          "score": 0.883333
+        }
+      ]
+    },
+    {
+      "sourceRow": "282",
+      "dealName": "Sermonix and Regor Announce Strategic Collaboration to Optimize Regor's Proprietary rCARD Platform for Identification of Novel Targets and Therapeutics",
+      "assetName": "rCARD Platform",
+      "suggestions": [
+        {
+          "drugId": "c95c4ce6-81b0-4606-bac5-8f8c340c70f1",
+          "standardName": "rAAV2-NRF2-opt",
+          "score": 0.35
+        },
+        {
+          "drugId": "b1fa4ff8-46e8-4e4f-915c-f05e85f2c8b8",
+          "standardName": "RV-G mRNA",
+          "score": 0.461111
+        },
+        {
+          "drugId": "6a490244-08e0-4658-a286-682b2f1bdb18",
+          "standardName": "CB06-036",
+          "score": 0.65
+        }
+      ]
+    },
+    {
+      "sourceRow": "283",
+      "dealName": "GV20 Therapeutics Announces Collaboration Agreement with Mitsubishi Tanabe Pharma Corporation to Develop Novel Antibody-Drug Conjugates",
+      "assetName": "XBH102; XBH107",
+      "suggestions": [
+        {
+          "drugId": "5b53b775-67e3-492b-8292-78b08ca24efd",
+          "standardName": "HS-10383",
+          "score": 0.623077
+        },
+        {
+          "drugId": "ec60ce41-8f45-4a79-bf60-12913ce15674",
+          "standardName": "ruzaltatug rezetecan",
+          "score": 0.623077
+        },
+        {
+          "drugId": "2390f323-5cf0-45ff-9e60-22eda05aa9e3",
+          "standardName": "XBH200",
+          "score": 0.623077
+        }
+      ]
+    },
+    {
+      "sourceRow": "284",
+      "dealName": "拜耳与浦合医药签署I期临床PRMT5抑制剂全球许可协议",
+      "assetName": "BAY 3713372",
+      "suggestions": [
+        {
+          "drugId": "4a1ad2ad-210e-47a5-9494-1aadf4473e90",
+          "standardName": "BA7208/7125",
+          "score": 1
+        },
+        {
+          "drugId": "0a3d55e9-0ac4-454f-bc85-b87e82dcdf45",
+          "standardName": "BCMA CAR-NK",
+          "score": 1
+        },
+        {
+          "drugId": "ad74998d-9a9e-425f-90c1-73c19d1d1435",
+          "standardName": "倍维巴肽",
+          "score": 0.941667
+        }
+      ]
+    },
+    {
+      "sourceRow": "285",
+      "dealName": "百奥泰与Dr. Reddy’s就BAT2206（乌司奴单抗）和BAT2506（戈利木单抗）签署在东南亚市场的授权许可及商业化协议",
+      "assetName": "BAT2206; BAT2506",
+      "suggestions": [
+        {
+          "drugId": "0a3d55e9-0ac4-454f-bc85-b87e82dcdf45",
+          "standardName": "BCMA CAR-NK",
+          "score": 0.745455
+        },
+        {
+          "drugId": "64dcfc0d-e488-4d52-9adf-c056bfaeeff6",
+          "standardName": "Bi-VHH-1",
+          "score": 0.9125
+        },
+        {
+          "drugId": "108d9aa6-788b-4bb1-bd9a-1b90c6586c08",
+          "standardName": "Bi-VHH-2",
+          "score": 0.9125
+        }
+      ]
+    },
+    {
+      "sourceRow": "286",
+      "dealName": "博锐生物三款生物药达成土耳其市场出海合作",
+      "assetName": "HS022; HS627; HS626",
+      "suggestions": [
+        {
+          "drugId": "49f41b1d-5e74-4f94-bb01-d5bb856ffff2",
+          "standardName": "hMPV vaccine",
+          "score": 0.591667
+        },
+        {
+          "drugId": "e7d5ff3c-2a4d-42da-ac1d-bd5c0c0c1569",
+          "standardName": "伊努西单抗",
+          "score": 0.505882
+        },
+        {
+          "drugId": "aef018f6-105f-40b5-91d4-7083e50b77be",
+          "standardName": "依格美妥司他",
+          "score": 0.547059
+        }
+      ]
+    },
+    {
+      "sourceRow": "287",
+      "dealName": "天境生物与Biogen合作两项三期全球多中心临床研究，加速推进菲泽妥单抗在自免疾病领域的布局",
+      "assetName": "菲泽妥单抗",
+      "suggestions": [
+        {
+          "drugId": "4ae32cb8-4fe8-4c88-8b6b-4263efd90c07",
+          "standardName": "[18F]BF3-BPA",
+          "score": 0.85
+        },
+        {
+          "drugId": "ee25bc4a-69b2-4c68-a71e-4d08187b0020",
+          "standardName": "130H2",
+          "score": 0.85
+        },
+        {
+          "drugId": "904c6630-49c8-4786-96c1-a91afc5d68b9",
+          "standardName": "177Lu-JH04",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "288",
+      "dealName": "恒瑞医药：恒瑞医药关于与Merck KGaA, Darmstadt, Germany签署SHR7280项目授权许可协议的公告",
+      "assetName": "SHR7280",
+      "suggestions": [
+        {
+          "drugId": "cdaed42d-4e95-45ad-baab-c1e719342b55",
+          "standardName": "CKBA",
+          "score": 1
+        },
+        {
+          "drugId": "95abb1ac-d77a-4089-bb8f-92a64fbdcff7",
+          "standardName": "GW906",
+          "score": 1
+        },
+        {
+          "drugId": "8640d546-eddc-465d-8bf9-2460c0af522c",
+          "standardName": "JMT108",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "289",
+      "dealName": "诺思兰德与韩国EpiBiotech签订战略合作协议",
+      "assetName": "细胞治疗领域技术",
+      "suggestions": [
+        {
+          "drugId": "drug-shr1210",
+          "standardName": "SHR-1210 (卡瑞利珠单抗)",
+          "score": 0.85
+        },
+        {
+          "drugId": "drug-shr1701",
+          "standardName": "SHR-1701",
+          "score": 0.85
+        },
+        {
+          "drugId": "drug-tislelizumab",
+          "standardName": "替雷利珠单抗",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "290",
+      "dealName": "Er-Kim Announces Exclusive Distribution Agreement with Polaris Pharmaceuticals to Commercialize Pegargiminase (ADZODI) for  Malignant Pleural Mesothelioma (MPM) in Multiple EMEA Markets",
+      "assetName": "pegargiminase",
+      "suggestions": [
+        {
+          "drugId": "drug-shr1701",
+          "standardName": "SHR-1701",
+          "score": 1
+        },
+        {
+          "drugId": "c0dd493f-35a1-4636-8def-2f6786bf9d08",
+          "standardName": "PD1-TIL cells",
+          "score": 1
+        },
+        {
+          "drugId": "9cef21fe-8e48-497e-9618-92cf598a3f54",
+          "standardName": "PROTAC 180055",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "291",
+      "dealName": "兆科眼科-B：自愿性公布－与INTERPHARMA订立三份分销协议，以於泰国商业化NVK002、BRIMOCHOL TM PF及六款青光眼药物",
+      "assetName": "NVK-002 (阿托品); 溴莫尼定+卡巴胆碱",
+      "suggestions": [
+        {
+          "drugId": "756a5bb7-e3f2-4800-8ddc-b8f6946ada6a",
+          "standardName": "N14",
+          "score": 0.666667
+        },
+        {
+          "drugId": "ffd2d2ad-ef4e-42f3-9a31-d985796b459b",
+          "standardName": "NEUK203-215",
+          "score": 0.340909
+        },
+        {
+          "drugId": "d74f1e32-4e27-4dd9-9e4d-03859971d281",
+          "standardName": "lofacimig",
+          "score": 0.45
+        }
+      ]
+    },
+    {
+      "sourceRow": "292",
+      "dealName": "Formosa Pharmaceuticals and Saval Corporation Announce Licensing Agreement for Clobetasol Propionate Ophthalmic Suspension for the Treatment of Post-Operative Inflammation and Pain",
+      "assetName": "APP13007 (丙酸氯倍他索纳米粒)",
+      "suggestions": [
+        {
+          "drugId": "932e2cbd-1398-4c4a-9568-776c0a557b9a",
+          "standardName": "AAV-hfCas13Y-gMAPT",
+          "score": 0.5
+        },
+        {
+          "drugId": "92ac0058-191b-48be-8efe-b9dedbbc5cc7",
+          "standardName": "AAV8-DX88-HSA",
+          "score": 0.634615
+        },
+        {
+          "drugId": "2ffb3395-cbf5-4963-bc74-b0bf178e0643",
+          "standardName": "anti-MAGE-A4 CAR-T",
+          "score": 0.5
+        }
+      ]
+    },
+    {
+      "sourceRow": "293",
+      "dealName": "星锐医药与韩国公司Genexine达成战略合作，推进LNP递送技术在肺部疾病治疗领域的应用",
+      "assetName": "STAR LNP递送技术平台",
+      "suggestions": [
+        {
+          "drugId": "1e2db6fb-8c87-4747-9fab-e0fd5a51ed35",
+          "standardName": "SIK2/3 Inhibitors",
+          "score": 0.5
+        },
+        {
+          "drugId": "795f935b-7bb0-461b-b346-f92d1edc9b6a",
+          "standardName": "SynM",
+          "score": 0.5
+        },
+        {
+          "drugId": "drug-shr1210",
+          "standardName": "SHR-1210 (卡瑞利珠单抗)",
+          "score": 0.675
+        }
+      ]
+    },
+    {
+      "sourceRow": "294",
+      "dealName": "复星医药与Fakeeh Care Group达成战略合作 共同推进创新产品落地中东",
+      "assetName": "CAR T细胞疗法; 生物药",
+      "suggestions": [
+        {
+          "drugId": "7019430f-bdfa-4e31-b27c-7023829522b2",
+          "standardName": "CD24 ADC",
+          "score": 0.4125
+        },
+        {
+          "drugId": "10015891-925b-4ef8-aed6-8caec2165304",
+          "standardName": "clinflamozide",
+          "score": 0.311538
+        },
+        {
+          "drugId": "7f6c866d-0840-470f-914b-ae35423b5485",
+          "standardName": "CIK cells",
+          "score": 0.4125
+        }
+      ]
+    },
+    {
+      "sourceRow": "295",
+      "dealName": "Formosa Pharmaceuticals Announces Licensing Agreement with Apotex Inc., for Commercialization of Clobetasol Propionate Ophthalmic Suspension for Post-Ocular Surgery Inflammation and Pain for Mexico",
+      "assetName": "APP13007 (丙酸氯倍他索纳米粒)",
+      "suggestions": [
+        {
+          "drugId": "932e2cbd-1398-4c4a-9568-776c0a557b9a",
+          "standardName": "AAV-hfCas13Y-gMAPT",
+          "score": 0.5
+        },
+        {
+          "drugId": "92ac0058-191b-48be-8efe-b9dedbbc5cc7",
+          "standardName": "AAV8-DX88-HSA",
+          "score": 0.634615
+        },
+        {
+          "drugId": "2ffb3395-cbf5-4963-bc74-b0bf178e0643",
+          "standardName": "anti-MAGE-A4 CAR-T",
+          "score": 0.5
+        }
+      ]
+    },
+    {
+      "sourceRow": "296",
+      "dealName": "原启生物与Umoja Biopharma达成战略合作 携手开发创新型体内CAR-T",
+      "assetName": "in vivo CAR-T program (原启+Umoja)",
+      "suggestions": [
+        {
+          "drugId": "9342217a-2f95-4a9d-a859-dffad8871f4a",
+          "standardName": "伊非尼酮",
+          "score": 0.266667
+        },
+        {
+          "drugId": "96a23981-f35e-458f-a2c6-98be3792b678",
+          "standardName": "C5252",
+          "score": 0.266667
+        },
+        {
+          "drugId": "657b81fa-8c0c-4826-8586-d144d851b5b6",
+          "standardName": "CF3CN",
+          "score": 0.266667
+        }
+      ]
+    },
+    {
+      "sourceRow": "298",
+      "dealName": "快讯！爱尔兰亿一就Ryzneuta®与LENIS公司达成商业合作",
+      "assetName": "艾贝格司亭α",
+      "suggestions": [
+        {
+          "drugId": "848806d1-9fc0-400a-bc80-fdd74a99c960",
+          "standardName": "艾考磷布韦",
+          "score": 1
+        },
+        {
+          "drugId": "13e0584d-857f-4e8a-9eb5-d590240c2004",
+          "standardName": "艾玛昔替尼",
+          "score": 1
+        },
+        {
+          "drugId": "3d72f27c-5fc6-4a1c-acd8-8ee688e2dd88",
+          "standardName": "艾帕依泊汀α",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "299",
+      "dealName": "Formosa Pharmaceuticals and Adalvo Limited Announce Licensing Agreement for Clobetasol Propionate Ophthalmic Suspension for the Treatment of Ocular Inflammation and Pain",
+      "assetName": "APP13007 (丙酸氯倍他索纳米粒)",
+      "suggestions": [
+        {
+          "drugId": "932e2cbd-1398-4c4a-9568-776c0a557b9a",
+          "standardName": "AAV-hfCas13Y-gMAPT",
+          "score": 0.5
+        },
+        {
+          "drugId": "92ac0058-191b-48be-8efe-b9dedbbc5cc7",
+          "standardName": "AAV8-DX88-HSA",
+          "score": 0.634615
+        },
+        {
+          "drugId": "2ffb3395-cbf5-4963-bc74-b0bf178e0643",
+          "standardName": "anti-MAGE-A4 CAR-T",
+          "score": 0.5
+        }
+      ]
+    },
+    {
+      "sourceRow": "300",
+      "dealName": "爱科百发与Partex深化战略合作，共同推进新型ATR抑制剂AK0658的全球开发",
+      "assetName": "AK0658",
+      "suggestions": [
+        {
+          "drugId": "e2223519-5aca-462b-b8cc-ab9c3e2c1546",
+          "standardName": "司普奇拜单抗",
+          "score": 1
+        },
+        {
+          "drugId": "06ff6e61-93f8-4a36-bb32-7840eed23bde",
+          "standardName": "A-2019",
+          "score": 1
+        },
+        {
+          "drugId": "567e56a1-a499-477e-970d-2ceb65b80d13",
+          "standardName": "AC-101",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "301",
+      "dealName": "Transpire Bio Enters into Exclusive License Agreement with Suzhou Intragrand Pharma for Investigational PDE4 Inhibitor",
+      "assetName": "ITG-1052",
+      "suggestions": [
+        {
+          "drugId": "6e875e83-e0ef-4b44-b3e2-b9a16b1274e0",
+          "standardName": "尼布林",
+          "score": 1
+        },
+        {
+          "drugId": "84af5543-ca07-408f-8671-36b592b3ee5b",
+          "standardName": "IAMA-004",
+          "score": 1
+        },
+        {
+          "drugId": "b79a11a0-0da7-4a01-bd4f-373b5813e2c4",
+          "standardName": "IAMA-005",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "302",
+      "dealName": "OBI Pharma Enters ADC Collaboration with TegMine Therapeutics utilizing GlycOBI® and TegMiner™ Enabling Technologies",
+      "assetName": "GlycOBI® ADC enabling technologies",
+      "suggestions": [
+        {
+          "drugId": "c28e694f-1385-4fd1-9f9d-f645c69c4e22",
+          "standardName": "GPC3 CAR-T-CD39-VHH-PD-L1-ScFv",
+          "score": 0.96
+        },
+        {
+          "drugId": "5483d672-85a3-4452-8029-552b2888e1a6",
+          "standardName": "GIP受体调节剂",
+          "score": 0.957576
+        },
+        {
+          "drugId": "ba838157-2603-4d28-a088-c8ee3f75a199",
+          "standardName": "GSDMB inhibitor",
+          "score": 0.924324
+        }
+      ]
+    },
+    {
+      "sourceRow": "303",
+      "dealName": "Medicovestor, Inc. and Sanyou Biopharmaceuticals Forge Strategic Partnership to Develop First-in-Class Chemoimmunotherapy Antibody-Drug Conjugates",
+      "assetName": "chemoimmunotherapy ADCs (Medicovestor)",
+      "suggestions": [
+        {
+          "drugId": "7019430f-bdfa-4e31-b27c-7023829522b2",
+          "standardName": "CD24 ADC",
+          "score": 0.796154
+        },
+        {
+          "drugId": "dbfdb33b-40fd-4be8-988a-0665747a98f1",
+          "standardName": "CI-135 CAR-T cell",
+          "score": 0.644118
+        },
+        {
+          "drugId": "0414be58-cfab-4bf3-b2ec-cac7d83cc0da",
+          "standardName": "CD3/CD28 co-stim TCE",
+          "score": 0.57
+        }
+      ]
+    },
+    {
+      "sourceRow": "304",
+      "dealName": "Harrow Acquires U.S. Commercial Rights to BYQLOVI™ (Clobetasol Propionate Ophthalmic Suspension) 0.05% from Formosa Pharmaceuticals",
+      "assetName": "APP13007 (丙酸氯倍他索纳米粒)",
+      "suggestions": [
+        {
+          "drugId": "932e2cbd-1398-4c4a-9568-776c0a557b9a",
+          "standardName": "AAV-hfCas13Y-gMAPT",
+          "score": 0.5
+        },
+        {
+          "drugId": "92ac0058-191b-48be-8efe-b9dedbbc5cc7",
+          "standardName": "AAV8-DX88-HSA",
+          "score": 0.634615
+        },
+        {
+          "drugId": "2ffb3395-cbf5-4963-bc74-b0bf178e0643",
+          "standardName": "anti-MAGE-A4 CAR-T",
+          "score": 0.5
+        }
+      ]
+    },
+    {
+      "sourceRow": "305",
+      "dealName": "诗健生物与Sovran达成战略合作 共拓下一代抗体和ADC药物开发",
+      "assetName": "EZWi-Fit®平台; 新型ADC候选分子; 新型抗体候选分子",
+      "suggestions": [
+        {
+          "drugId": "5dbd434c-555f-4915-878e-f7757bfd3be1",
+          "standardName": "爱普列特",
+          "score": 0.556667
+        },
+        {
+          "drugId": "a9f1d841-00ea-4205-9236-e0b71300a108",
+          "standardName": "普络西单抗",
+          "score": 0.556667
+        },
+        {
+          "drugId": "e95a2311-ad5a-47f3-9fff-19d3d15dde5d",
+          "standardName": "EGFR UCAR-T",
+          "score": 0.659091
+        }
+      ]
+    },
+    {
+      "sourceRow": "307",
+      "dealName": "兆科眼科与Somerset Therapeutics LLC达成战略合作，推进美国业务扩张",
+      "assetName": "创新药物",
+      "suggestions": [
+        {
+          "drugId": "904c6630-49c8-4786-96c1-a91afc5d68b9",
+          "standardName": "177Lu-JH04",
+          "score": 0.85
+        },
+        {
+          "drugId": "faf2cc0d-5559-42ae-8ff2-bf1dc5c6546c",
+          "standardName": "阿美替尼",
+          "score": 0.85
+        },
+        {
+          "drugId": "b7d9c3af-9179-4685-9b49-357c3da12b4e",
+          "standardName": "阿泰特韦",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "309",
+      "dealName": "瑞科生物与印度Biological E公司就重组九价HPV疫苗达成产品授权合作",
+      "assetName": "重组人乳头瘤病毒(6/11/16/18/31/33/45/52/58型)九价疫苗(瑞科生物)",
+      "suggestions": [
+        {
+          "drugId": "10015d95-42e8-4e52-8f4c-d28499d9cdaf",
+          "standardName": "白介素-2 125Ala",
+          "score": 0.29
+        },
+        {
+          "drugId": "d5c8ee09-801d-4116-ad32-4fb0aa5e457c",
+          "standardName": "新型冠状病毒灭活疫苗",
+          "score": 0.29
+        },
+        {
+          "drugId": "38ca84dc-f96d-4015-8504-d1790c3ef1e4",
+          "standardName": "重组埃博拉病毒病疫苗",
+          "score": 0.29
+        }
+      ]
+    },
+    {
+      "sourceRow": "310",
+      "dealName": "兆科眼科与Jamjoom Pharma达成战略合作，为中东地区带来变革性的干眼症治疗方案",
+      "assetName": "环孢素A眼凝胶",
+      "suggestions": [
+        {
+          "drugId": "drug-ibi308",
+          "standardName": "IBI308 (信迪利单抗)",
+          "score": 0.85
+        },
+        {
+          "drugId": "44b7aefd-185f-4ab2-af0b-559328290ce6",
+          "standardName": "15A1Z16",
+          "score": 0.85
+        },
+        {
+          "drugId": "08b50f12-55d4-40c3-b5d2-7867fbb1c411",
+          "standardName": "23F5Z04",
+          "score": 0.85
+        }
+      ]
+    },
+    {
+      "sourceRow": "311",
+      "dealName": "Adagene announces up to $25 million strategic investment from Sanofi",
+      "assetName": "third SAFEbody",
+      "suggestions": [
+        {
+          "drugId": "298519ca-868a-4e1e-a1fd-d14094da9532",
+          "standardName": "TCR-T-CMV",
+          "score": 0.461111
+        },
+        {
+          "drugId": "24d8bb58-fb9d-4f7d-a0b1-1f842e2fde3a",
+          "standardName": "TCR-T-HPV",
+          "score": 0.461111
+        },
+        {
+          "drugId": "795f935b-7bb0-461b-b346-f92d1edc9b6a",
+          "standardName": "SynM",
+          "score": 0.35
+        }
+      ]
+    },
+    {
+      "sourceRow": "312",
+      "dealName": "Adagene and ConjugateBio Partner to Develop Novel Antibody Drug Conjugate",
+      "assetName": "proprietary antibody",
+      "suggestions": [
+        {
+          "drugId": "bf98cb89-b7a1-41cb-85f2-1d1ecfacc882",
+          "standardName": "PD1-IFNα fusion protein",
+          "score": 0.966667
+        },
+        {
+          "drugId": "f26f9b9e-caaa-400c-8be5-9b1d7716b045",
+          "standardName": "PD-1Ab21-BCMACAR-T",
+          "score": 0.93
+        },
+        {
+          "drugId": "0de4d63b-fe75-4159-bf16-4ecd7a31c9d0",
+          "standardName": "PD-1Ab21-CD19CAR-T",
+          "score": 0.93
+        }
+      ]
+    },
+    {
+      "sourceRow": "314",
+      "dealName": "迈威生物就两款地舒单抗注射液在菲律宾市场签署授权许可及商业化协议",
+      "assetName": "TK006",
+      "suggestions": [
+        {
+          "drugId": "9e14c60f-d319-441c-a5f0-3907c5db61c3",
+          "standardName": "洛布替尼",
+          "score": 1
+        },
+        {
+          "drugId": "e6117c98-8b2b-40dc-aa79-0871c7579b06",
+          "standardName": "MVR-T7011",
+          "score": 1
+        },
+        {
+          "drugId": "f94557ac-9203-4fca-a6d1-50712959d0f8",
+          "standardName": "NM1F",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "319",
+      "dealName": "兆科眼科就硫酸阿托品滴眼液于印度尼西亚商业化，与PT Ferron Par Pharmaceuticals达成战略合作",
+      "assetName": "NVK-002 (阿托品)",
+      "suggestions": [
+        {
+          "drugId": "756a5bb7-e3f2-4800-8ddc-b8f6946ada6a",
+          "standardName": "N14",
+          "score": 0.85
+        },
+        {
+          "drugId": "ffd2d2ad-ef4e-42f3-9a31-d985796b459b",
+          "standardName": "NEUK203-215",
+          "score": 0.340909
+        },
+        {
+          "drugId": "d74f1e32-4e27-4dd9-9e4d-03859971d281",
+          "standardName": "lofacimig",
+          "score": 0.45
+        }
+      ]
+    },
+    {
+      "sourceRow": "320",
+      "dealName": "诺峰药业与美国Rapafusyn达成战略合作协议，共同推进分子胶创新药研发，攻克难成药靶点",
+      "assetName": "BioCarier®技术",
+      "suggestions": [
+        {
+          "drugId": "ad74998d-9a9e-425f-90c1-73c19d1d1435",
+          "standardName": "倍维巴肽",
+          "score": 1
+        },
+        {
+          "drugId": "cc1f52ba-17f6-4579-93fb-1b1d6aa9696d",
+          "standardName": "博安霉素",
+          "score": 1
+        },
+        {
+          "drugId": "0d186705-f3bf-4c46-a54c-c79fb3c0c7fa",
+          "standardName": "b型流感嗜血杆菌结合疫苗",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "sourceRow": "321",
+      "dealName": "晶泰科技与韩国东亚公司签署合作，共同研发免疫与炎症领域新药",
+      "assetName": "针对免疫与炎症性疾病的创新疗法",
+      "suggestions": [
+        {
+          "drugId": "drug-shr1210",
+          "standardName": "SHR-1210 (卡瑞利珠单抗)",
+          "score": 0.85
+        },
+        {
+          "drugId": "0d947adb-8162-4e6c-be6d-08799ce064b2",
+          "standardName": "[111In]In-FL-261",
+          "score": 0.85
+        },
+        {
+          "drugId": "90ea880e-9074-4fb1-919d-c6aa2273b758",
+          "standardName": "[177Lu]Lu-FL-261",
+          "score": 0.85
+        }
+      ]
+    }
+  ]
+}

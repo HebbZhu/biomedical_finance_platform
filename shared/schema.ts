@@ -750,12 +750,22 @@ export const CompanyCreateSchema = z.object({
 
 export type CompanyCreate = z.infer<typeof CompanyCreateSchema>;
 
+const CompanyDataQualitySchema = z.object({
+  missing_fields: z.array(z.string()).default([]),
+  source: z.string().optional(),
+  updated_at: z.string().optional(),
+  quality_score: z.number().min(0).max(1).optional(),
+  quality_level: z.enum(["high", "medium", "low"]).optional(),
+  warnings: z.array(z.string()).optional(),
+});
+
 export const CompanySchema = CompanyCreateSchema.extend({
   id: z.string().uuid(),
   tenantId: z.string().uuid(),
   createdBy: z.string().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
+  data_quality: CompanyDataQualitySchema.optional(),
 });
 
 export type Company = z.infer<typeof CompanySchema>;

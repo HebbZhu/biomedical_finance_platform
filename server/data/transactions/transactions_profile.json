@@ -1,0 +1,12 @@
+{
+  "rows": 320,
+  "missing": {
+    "deal_name": 0,
+    "deal_date": 0,
+    "seller": 0,
+    "buyer": 0
+  },
+  "generated_at": "2026-03-01T02:17:42.450217+00:00",
+  "source_file": "D:\\trac_project\\biomedical_finance_platform\\docs\\05-Assessments\\example data\\NextPharma-医药交易-20250829-0d9d39c6d308479b9ed65aff866c6c1b(1).xlsx",
+  "output": "D:\\trac_project\\biomedical_finance_platform\\server\\data\\transactions\\transactions_master.jsonl"
+}

@@ -1,0 +1,638 @@
+{
+  "version": "1.0",
+  "updatedAt": "2026-03-01T02:21:13.484Z",
+  "aliases": {
+    "伦康依隆妥单抗": "伦康依隆妥单抗",
+    "bw-00163": "BW-00163",
+    "珀维拉芙普": "珀维拉芙普α",
+    "es019": "ES019",
+    "db-1311": "DB-1311",
+    "hrs-1167": "HRS-1167",
+    "mtx-13": "MTX-13",
+    "sonesitatug vedotin": "sonesitatug vedotin",
+    "lb2102": "美珀珠单抗",
+    "hbm9033": "HBM9033",
+    "shr-1905": "SHR-1905",
+    "yl202": "YL202",
+    "arts-023": "ARTS-023",
+    "特瑞普利单抗": "特瑞普利单抗",
+    "泽美妥司他": "泽美妥司他",
+    "恩沃利单抗": "恩沃利单抗",
+    "sys6002": "SYS6002",
+    "gfh375": "GFH375",
+    "匹米替尼": "匹米替尼",
+    "lm-305": "LM-305",
+    "225ac-fl-091": "225Ac-FL-091",
+    "alrn-0192519": "ALRN-0192519",
+    "men2312": "MEN2312",
+    "hsk31858": "HSK31858",
+    "disc-3405": "安达艾替尼",
+    "jyp0015": "JYP0015",
+    "cm536": "CM536",
+    "吡咯替尼": "吡咯替尼",
+    "依沃西单抗": "依沃西单抗",
+    "cb06-036": "CB06-036",
+    "pandaomics technology": "PD1-IFNα fusion protein",
+    "c-car066": "C-CAR066",
+    "泽布替尼": "泽布替尼",
+    "c5252": "C5252",
+    "imp1734": "HS-10383",
+    "ism3091": "ISM3091",
+    "img-018": "IMG-018",
+    "卡瑞利珠单抗": "卡度尼利单抗",
+    "波哌达可基": "波哌达可基",
+    "tc-car031": "TC-CAR031",
+    "谷美替尼": "谷美替尼",
+    "舒格利单抗": "舒格利单抗",
+    "hcab harbour mice platform and site-specific conjugation technology": "重组乙型肝炎疫苗",
+    "mdg3010": "MDG3010",
+    "bc001": "BC001",
+    "amt-754 adc": "尼布林",
+    "skb571": "SKB571",
+    "hrs-9821": "HRS-9821",
+    "ssgj-707": "玛舒拉沙韦",
+    "泰它西普": "泰它西普",
+    "vrb-103": "VRB-103",
+    "ys2302018": "ATB102",
+    "ubt251": "UBT251",
+    "hrs-5346": "HRS-5346",
+    "xnw27011": "XNW27011",
+    "sys6005": "SYS6005",
+    "mrg007": "MRG007",
+    "db-1418": "DB-1418",
+    "ibi3009": "IBI3009",
+    "shr-4849": "SHR-2017",
+    "db-1324": "DB-1324",
+    "bosakitug": "bosakitug",
+    "hec88473": "asnuciclib",
+    "mil116": "MIL116",
+    "ctm012": "CTM012",
+    "dec002": "DEC002",
+    "vbc103": "VBC103",
+    "sim0505": "SIM0505",
+    "velinotamig": "23价肺炎球菌多糖疫苗",
+    "xh-s004": "XH-S004",
+    "lbl-051": "LBL-051",
+    "9mw3811": "9MW3811",
+    "qx030n": "QX030N",
+    "vbs102": "VBS102",
+    "bcg034": "BCG034",
+    "aj007": "AJ007",
+    "em1031": "EM1031",
+    "slvv": "SynM",
+    "img-013": "IMG-013",
+    "spd8": "SynM",
+    "scr-8572": "SCR-8572",
+    "hpb-143": "HPB-143",
+    "srsd107": "SRSD107",
+    "srb123": "SRB123",
+    "molecular modeling platform for drug discovery": "靶向MUC1的CAR",
+    "lx101": "LX101",
+    "kq-2003": "KQ-2003",
+    "novel myeloid engager therapeutics against selected targets": "nanobody-based CD5-targeted CAR-T cells",
+    "atb102": "ATB102",
+    "艾帕依泊汀": "艾帕依泊汀α"
+  },
+  "meta": {
+    "伦康依隆妥单抗": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:05.471Z"
+    },
+    "bw-00163": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:05.577Z"
+    },
+    "珀维拉芙普": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:05.597Z"
+    },
+    "es019": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:05.768Z"
+    },
+    "db-1311": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:05.852Z"
+    },
+    "hrs-1167": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:05.904Z"
+    },
+    "mtx-13": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.005Z"
+    },
+    "sonesitatug vedotin": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.071Z"
+    },
+    "lb2102": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.105Z"
+    },
+    "hbm9033": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.126Z"
+    },
+    "shr-1905": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.179Z"
+    },
+    "yl202": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.337Z"
+    },
+    "arts-023": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.348Z"
+    },
+    "特瑞普利单抗": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 6,
+      "lastSeenAt": "2026-03-01T02:21:12.276Z"
+    },
+    "泽美妥司他": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.398Z"
+    },
+    "恩沃利单抗": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.408Z"
+    },
+    "sys6002": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.421Z"
+    },
+    "gfh375": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 6,
+      "lastSeenAt": "2026-03-01T02:21:12.246Z"
+    },
+    "匹米替尼": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 6,
+      "lastSeenAt": "2026-03-01T02:21:11.400Z"
+    },
+    "lm-305": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.523Z"
+    },
+    "225ac-fl-091": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.537Z"
+    },
+    "alrn-0192519": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.550Z"
+    },
+    "men2312": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.559Z"
+    },
+    "hsk31858": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.569Z"
+    },
+    "disc-3405": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.610Z"
+    },
+    "jyp0015": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.621Z"
+    },
+    "cm536": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.754Z"
+    },
+    "吡咯替尼": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.816Z"
+    },
+    "依沃西单抗": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:06.852Z"
+    },
+    "cb06-036": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:07.081Z"
+    },
+    "pandaomics technology": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:07.186Z"
+    },
+    "c-car066": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:07.307Z"
+    },
+    "泽布替尼": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:07.322Z"
+    },
+    "c5252": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:07.338Z"
+    },
+    "imp1734": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:07.566Z"
+    },
+    "ism3091": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:08.091Z"
+    },
+    "img-018": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:08.177Z"
+    },
+    "卡瑞利珠单抗": {
+      "source": "auto_dictionary",
+      "confidence": 1,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:08.358Z"
+    },
+    "波哌达可基": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:08.370Z"
+    },
+    "tc-car031": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:08.532Z"
+    },
+    "谷美替尼": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:09.408Z"
+    },
+    "舒格利单抗": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 12,
+      "lastSeenAt": "2026-03-01T02:21:12.317Z"
+    },
+    "hcab harbour mice platform and site-specific conjugation technology": {
+      "source": "auto_dictionary",
+      "confidence": 1,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:09.746Z"
+    },
+    "mdg3010": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.017Z"
+    },
+    "bc001": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.037Z"
+    },
+    "amt-754 adc": {
+      "source": "auto_dictionary",
+      "confidence": 1,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.097Z"
+    },
+    "skb571": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.162Z"
+    },
+    "hrs-9821": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.281Z"
+    },
+    "ssgj-707": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.291Z"
+    },
+    "泰它西普": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.443Z"
+    },
+    "vrb-103": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.532Z"
+    },
+    "ys2302018": {
+      "source": "auto_dictionary",
+      "confidence": 1,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.560Z"
+    },
+    "ubt251": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.609Z"
+    },
+    "hrs-5346": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.619Z"
+    },
+    "xnw27011": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.630Z"
+    },
+    "sys6005": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.640Z"
+    },
+    "mrg007": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.650Z"
+    },
+    "db-1418": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.659Z"
+    },
+    "ibi3009": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.688Z"
+    },
+    "shr-4849": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.724Z"
+    },
+    "db-1324": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.736Z"
+    },
+    "bosakitug": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.801Z"
+    },
+    "hec88473": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.811Z"
+    },
+    "mil116": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.840Z"
+    },
+    "ctm012": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.854Z"
+    },
+    "dec002": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.870Z"
+    },
+    "vbc103": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.882Z"
+    },
+    "sim0505": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.899Z"
+    },
+    "velinotamig": {
+      "source": "auto_dictionary",
+      "confidence": 1,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:10.911Z"
+    },
+    "xh-s004": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:11.004Z"
+    },
+    "lbl-051": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:11.051Z"
+    },
+    "9mw3811": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:11.061Z"
+    },
+    "qx030n": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:11.070Z"
+    },
+    "vbs102": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:11.120Z"
+    },
+    "bcg034": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:11.131Z"
+    },
+    "aj007": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:11.179Z"
+    },
+    "em1031": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:11.208Z"
+    },
+    "slvv": {
+      "source": "auto_dictionary",
+      "confidence": 1,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:11.437Z"
+    },
+    "img-013": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:11.513Z"
+    },
+    "spd8": {
+      "source": "auto_dictionary",
+      "confidence": 1,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:12.080Z"
+    },
+    "scr-8572": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:12.235Z"
+    },
+    "hpb-143": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:12.383Z"
+    },
+    "srsd107": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:12.900Z"
+    },
+    "srb123": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:13.133Z"
+    },
+    "molecular modeling platform for drug discovery": {
+      "source": "auto_dictionary",
+      "confidence": 1,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:13.161Z"
+    },
+    "lx101": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:13.349Z"
+    },
+    "kq-2003": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:13.378Z"
+    },
+    "novel myeloid engager therapeutics against selected targets": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:13.389Z"
+    },
+    "atb102": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:13.398Z"
+    },
+    "艾帕依泊汀": {
+      "source": "auto_dictionary",
+      "confidence": 0.99,
+      "usage": 3,
+      "lastSeenAt": "2026-03-01T02:21:13.407Z"
+    }
+  }
+}

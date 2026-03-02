@@ -6,6 +6,7 @@ import { createServer } from "http";
 import path from "path";
 import { fileURLToPath } from "url";
 import routes from "./routes";
+import publicAuthRoutes from "./routes/public-auth-routes";
 import { log } from "./observability/logger";
 import { getMetricsSnapshot } from "./observability/metrics";
 import { authenticate, requireRole } from "./auth";
@@ -70,6 +71,8 @@ async function startServer() {
     res.json({ success: true, data: getMetricsSnapshot() });
   });
 
+  // Public auth endpoints are intentionally outside API-key middleware.
+  app.use("/api/v1/auth", publicAuthRoutes);
   app.use("/api/v1", routes);
 
   app.use(errorHandler);

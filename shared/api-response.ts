@@ -1,14 +1,16 @@
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   success: boolean;
   data?: T;
   error?: {
     message: string;
     code: string;
-    details?: any;
+    details?: unknown;
   };
   meta?: {
     timestamp: number;
     requestId?: string;
+    language?: string;
+    message?: string;
     pagination?: {
       page: number;
       pageSize: number;
@@ -34,7 +36,7 @@ export function successResponse<T>(
 export function errorResponse(
   message: string,
   code: string,
-  details?: any,
+  details?: unknown,
 ): ApiResponse {
   return {
     success: false,

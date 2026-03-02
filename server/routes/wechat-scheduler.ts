@@ -1,6 +1,6 @@
 import express from "express";
 import { z } from "zod";
-import { getAuthContext } from "../auth";
+import { getAuthContext, requireCapability } from "../auth";
 import { sendError, sendSuccess } from "../utils/response";
 import {
   configureDailySchedule,
@@ -10,6 +10,7 @@ import {
 } from "../services/wechat-scheduler";
 
 const router = express.Router();
+router.use(requireCapability("scheduler.manage"));
 
 const ConfigureDailyScheduleSchema = z.object({
   name: z.string().min(1),
@@ -23,7 +24,9 @@ const ConfigureDailyScheduleSchema = z.object({
   groupIds: z.array(z.string()).optional(),
 });
 
-router.get("/wechat-source/schedules", async (req, res) => {
+router.get(
+  ["/wechat-source/schedules", "/platform/wechat-source/schedules"],
+  async (req, res) => {
   try {
     const auth = getAuthContext(req);
     const items = await listDailySchedules(auth.tenantId);
@@ -37,9 +40,12 @@ router.get("/wechat-source/schedules", async (req, res) => {
       error,
     );
   }
-});
+  },
+);
 
-router.post("/wechat-source/schedules", async (req, res) => {
+router.post(
+  ["/wechat-source/schedules", "/platform/wechat-source/schedules"],
+  async (req, res) => {
   try {
     const auth = getAuthContext(req);
     const parsed = ConfigureDailyScheduleSchema.safeParse(req.body);
@@ -76,10 +82,14 @@ router.post("/wechat-source/schedules", async (req, res) => {
       error,
     );
   }
-});
+  },
+);
 
 router.post(
-  "/wechat-source/schedules/:scheduleTaskId/run-now",
+  [
+    "/wechat-source/schedules/:scheduleTaskId/run-now",
+    "/platform/wechat-source/schedules/:scheduleTaskId/run-now",
+  ],
   async (req, res) => {
     try {
       const auth = getAuthContext(req);
@@ -101,7 +111,9 @@ router.post(
   },
 );
 
-router.get("/wechat-source/schedules/runs", async (req, res) => {
+router.get(
+  ["/wechat-source/schedules/runs", "/platform/wechat-source/schedules/runs"],
+  async (req, res) => {
   try {
     const auth = getAuthContext(req);
     const limit = req.query.limit ? Number(req.query.limit) : 50;
@@ -119,6 +131,7 @@ router.get("/wechat-source/schedules/runs", async (req, res) => {
       error,
     );
   }
-});
+  },
+);
 
 export default router;

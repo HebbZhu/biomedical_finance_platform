@@ -1,0 +1,13 @@
+{
+  "rows": 312,
+  "missing": {
+    "company_name": 0,
+    "unified_credit_code": 1,
+    "company_status": 1,
+    "province": 1,
+    "api_status": 0
+  },
+  "generated_at": "2026-03-01T02:17:42.620145+00:00",
+  "source_file": "D:\\trac_project\\biomedical_finance_platform\\docs\\05-Assessments\\example data\\企业工商信息_20251231_114516.xlsx",
+  "output": "D:\\trac_project\\biomedical_finance_platform\\server\\data\\company-biz\\company_biz_master.jsonl"
+}

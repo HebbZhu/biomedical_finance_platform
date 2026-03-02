@@ -1,11 +1,12 @@
 import express, { Request, Response } from "express";
 import { z } from "zod";
 import prisma from "../db/prisma";
-import { getAuthContext } from "../auth";
+import { getAuthContext, requireCapability } from "../auth";
 import { sendError, sendSuccess } from "../utils/response";
 import { crawlWeChatGroup, listWeChatArticles } from "../services/wechat-crawler";
 
 const router = express.Router();
+router.use(requireCapability("scheduler.manage"));
 
 const CreateGroupSchema = z.object({
   name: z.string().min(1),
@@ -27,7 +28,7 @@ const CrawlGroupSchema = z.object({
   groupId: z.string(),
 });
 
-router.get("/wechat-groups", async (req: Request, res: Response) => {
+router.get(["/wechat-groups", "/platform/wechat-groups"], async (req: Request, res: Response) => {
   try {
     const auth = getAuthContext(req);
     const groups = await prisma.weChatGroup.findMany({
@@ -40,7 +41,7 @@ router.get("/wechat-groups", async (req: Request, res: Response) => {
   }
 });
 
-router.post("/wechat-groups", async (req: Request, res: Response) => {
+router.post(["/wechat-groups", "/platform/wechat-groups"], async (req: Request, res: Response) => {
   try {
     const auth = getAuthContext(req);
     const parsed = CreateGroupSchema.safeParse(req.body);
@@ -79,7 +80,7 @@ router.post("/wechat-groups", async (req: Request, res: Response) => {
   }
 });
 
-router.put("/wechat-groups/:groupId", async (req: Request, res: Response) => {
+router.put(["/wechat-groups/:groupId", "/platform/wechat-groups/:groupId"], async (req: Request, res: Response) => {
   try {
     const auth = getAuthContext(req);
     const { groupId } = req.params;
@@ -121,7 +122,7 @@ router.put("/wechat-groups/:groupId", async (req: Request, res: Response) => {
   }
 });
 
-router.delete("/wechat-groups/:groupId", async (req: Request, res: Response) => {
+router.delete(["/wechat-groups/:groupId", "/platform/wechat-groups/:groupId"], async (req: Request, res: Response) => {
   try {
     const auth = getAuthContext(req);
     const { groupId } = req.params;
@@ -143,7 +144,7 @@ router.delete("/wechat-groups/:groupId", async (req: Request, res: Response) => 
   }
 });
 
-router.post("/wechat-groups/:groupId/crawl", async (req: Request, res: Response) => {
+router.post(["/wechat-groups/:groupId/crawl", "/platform/wechat-groups/:groupId/crawl"], async (req: Request, res: Response) => {
   try {
     const auth = getAuthContext(req);
     const { groupId } = req.params;
@@ -167,7 +168,7 @@ router.post("/wechat-groups/:groupId/crawl", async (req: Request, res: Response)
   }
 });
 
-router.get("/wechat-articles", async (req: Request, res: Response) => {
+router.get(["/wechat-articles", "/platform/wechat-articles"], async (req: Request, res: Response) => {
   try {
     const auth = getAuthContext(req);
     const { groupId, ghid, limit, offset } = req.query;
@@ -186,7 +187,7 @@ router.get("/wechat-articles", async (req: Request, res: Response) => {
   }
 });
 
-router.get("/wechat-groups/:groupId/articles", async (req: Request, res: Response) => {
+router.get(["/wechat-groups/:groupId/articles", "/platform/wechat-groups/:groupId/articles"], async (req: Request, res: Response) => {
   try {
     const auth = getAuthContext(req);
     const { groupId } = req.params;

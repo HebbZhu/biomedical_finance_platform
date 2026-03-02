@@ -17,9 +17,11 @@ export type GapPlanItem = {
   promptLibraryVersion: string;
 };
 
-const inferIndicationKey = (name: string): string | null => {
+const inferIndicationKey = (name?: string | null): string | null => {
+  const safeName = String(name ?? "").trim();
+  if (!safeName) return null;
   const found = INDICATION_CATALOG.find(
-    (item) => item.name.toLowerCase() === name.toLowerCase(),
+    (item) => item.name.toLowerCase() === safeName.toLowerCase(),
   );
   return found?.id ?? null;
 };
@@ -107,8 +109,13 @@ export const buildGapPlanFromDraft = async (args: {
 
   for (const pipeline of args.draft.pipelines ?? []) {
     for (const indication of pipeline.indications ?? []) {
-      const indicationKey = inferIndicationKey(indication.name) ?? undefined;
-      const required = requiredKeysForIndication(indication.phase);
+      const indicationName = String(indication.name ?? "").trim();
+      // Some model outputs include incomplete indication rows (name missing).
+      // Skip these rows to avoid invalid query planning and runtime crashes.
+      if (!indicationName) continue;
+
+      const indicationKey = inferIndicationKey(indicationName) ?? undefined;
+      const required = requiredKeysForIndication(String(indication.phase ?? "NA"));
 
       for (const paramKey of required) {
         const spec = getParamPromptSpec(paramKey);
@@ -126,11 +133,11 @@ export const buildGapPlanFromDraft = async (args: {
           region: args.region,
           scopeLevel: spec.scopeHint,
           indicationKey,
-          indicationName: indication.name,
+          indicationName,
           paramKey,
           suggestedQueries: spec.buildSearchQueries({
             companyName: args.draft.company_name,
-            indicationName: indication.name,
+            indicationName,
             region: args.region,
           }),
           promptLibraryVersion: PROMPT_LIBRARY_VERSION,

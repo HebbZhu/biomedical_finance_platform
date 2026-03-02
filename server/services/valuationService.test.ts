@@ -84,7 +84,7 @@ describe("Valuation Service", () => {
     });
   });
 
-  describe.skip("runValuation integration", () => {
+  describe("runValuation integration", () => {
     it("should execute valuation with basic input", async () => {
       const { runValuation } = await import("../services/valuationService");
       
@@ -125,7 +125,7 @@ describe("Valuation Service", () => {
       });
 
       expect(result).toBeDefined();
-      expect(result).toHaveProperty("id");
+      expect(result).toHaveProperty("status");
     });
 
     it("should handle multiple pipelines", async () => {

@@ -12,6 +12,8 @@ export interface ApiResponse<T = any> {
   meta?: {
     timestamp: number;
     requestId?: string;
+    language?: string;
+    message?: string;
   };
 }
 

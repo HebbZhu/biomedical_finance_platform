@@ -107,6 +107,8 @@ model Tenant {
   drugLicenses             DrugLicense[]
   clinicalTrials           ClinicalTrial[]
   transactions             Transaction[]
+  transactionAssetCandidates TransactionAssetCandidate[]
+  transactionAssetAliasReviews TransactionAssetAliasReview[]
   temporalVersions         TemporalVersion[]
   temporalRelations        TemporalRelation[]
   feedback                 Feedback[]
@@ -114,6 +116,9 @@ model Tenant {
   wechatArticles           WeChatArticle[]
   feedbackAnalyses         FeedbackAnalysis[]
   modelOptimizationSuggestions ModelOptimizationSuggestion[]
+  notifications            Notification[]
+  notificationRules        NotificationRule[]
+  notificationLogs         NotificationLog[]
 
   @@unique([name])
 }
@@ -591,6 +596,8 @@ model Drug {
 
   licenses              DrugLicense[]
   transactions          Transaction[]
+  resolvedTransactionAssets TransactionAssetCandidate[] @relation("ResolvedAssetDrug")
+  aliasReviewMappings TransactionAssetAliasReview[] @relation("AliasReviewDrug")
   clinicalTrials        ClinicalTrial[]
   createdBy             String?
   createdAt             DateTime @default(now())
@@ -721,6 +728,7 @@ model Transaction {
   createdBy             String?
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
+  assetCandidates       TransactionAssetCandidate[]
 
   @@index([tenantId, transactionType])
   @@index([tenantId, buyerId])
@@ -736,6 +744,84 @@ enum TransactionType {
   MERGER
   COLLABORATION
   INVESTMENT
+}
+
+enum TransactionAssetKind {
+  DRUG
+  PLATFORM
+  TECHNOLOGY
+  PACKAGE
+  OTHER
+}
+
+enum TransactionAssetResolutionStatus {
+  PENDING
+  RESOLVED
+  BLOCKED
+  IGNORED
+}
+
+enum AliasReviewStatus {
+  PENDING
+  APPROVED
+  BLOCKED
+}
+
+model TransactionAssetCandidate {
+  id                    String   @id @default(uuid())
+  tenantId              String
+  tenant                Tenant   @relation(fields: [tenantId], references: [id])
+  transactionId         String?
+  transaction           Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  sourceRow             String   @default("")
+  sourceFile            String?
+  dealName              String?
+  assetRawName          String
+  normalizedAssetName   String
+  assetKind             TransactionAssetKind
+  resolutionStatus      TransactionAssetResolutionStatus @default(PENDING)
+  resolvedDrugId        String?
+  resolvedDrug          Drug?    @relation("ResolvedAssetDrug", fields: [resolvedDrugId], references: [id], onDelete: SetNull)
+  matchedBy             String?
+  confidence            Float?
+  suggestions           Json?
+  qualityMeta           Json?
+  metadata              Json?
+  lastSeenAt            DateTime @default(now())
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@unique([tenantId, sourceRow, normalizedAssetName])
+  @@index([tenantId, resolutionStatus, assetKind])
+  @@index([tenantId, transactionId])
+  @@index([tenantId, resolvedDrugId])
+  @@index([tenantId, normalizedAssetName])
+}
+
+model TransactionAssetAliasReview {
+  id                    String   @id @default(uuid())
+  tenantId              String
+  tenant                Tenant   @relation(fields: [tenantId], references: [id])
+  aliasRaw              String
+  normalizedAlias       String
+  assetKind             TransactionAssetKind?
+  status                AliasReviewStatus @default(PENDING)
+  canonicalDrugId       String?
+  canonicalDrug         Drug?    @relation("AliasReviewDrug", fields: [canonicalDrugId], references: [id], onDelete: SetNull)
+  canonicalDrugName     String?
+  source                String?
+  confidence            Float?
+  usage                 Int      @default(0)
+  notes                 String?
+  lastSeenAt            DateTime @default(now())
+  reviewedBy            String?
+  reviewedAt            DateTime?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@unique([tenantId, normalizedAlias])
+  @@index([tenantId, status, updatedAt])
+  @@index([tenantId, canonicalDrugId])
 }
 
 // ============================================
@@ -1084,3 +1170,58 @@ model AnalyticsEvent {
   @@index([tenantId, sessionId, createdAt])
 }
 
+model Notification {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  userId      String?
+  title       String
+  message     String
+  priority    String   @default("normal")
+  channels    Json
+  metadata    Json?
+  scheduledAt DateTime?
+  expiresAt   DateTime?
+  status      String   @default("pending")
+  readAt      DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  logs NotificationLog[]
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, status, readAt])
+}
+
+model NotificationRule {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  name        String
+  description String?
+  eventType   String
+  conditions  Json     @default("{}")
+  actions     Json
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([tenantId, eventType, enabled])
+  @@index([tenantId, createdAt])
+}
+
+model NotificationLog {
+  id             String   @id @default(uuid())
+  tenantId       String
+  tenant         Tenant   @relation(fields: [tenantId], references: [id])
+  notificationId String
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  channel        String
+  status         String
+  error          String?
+  sentAt         DateTime?
+  createdAt      DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+  @@index([notificationId, createdAt])
+}

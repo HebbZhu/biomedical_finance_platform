@@ -1,0 +1,27 @@
+feat: V2.1 Release - Enterprise Scoring, Hotspots, Chat Gateway, Notifications
+
+Major Features:
+- Opportunity Score Engine with 5 dimensions (Drug Pipeline, Transactions, Clinical Trials, Technology, Market)
+- Knowledge Extraction Engine with LLM + Ontology constraints
+- Hotspot Identifier with trend analysis and categorization
+- Chat Gateway for unified conversational interface
+- Notification Service with multi-channel support (WebSocket, Webhook, Email, SMS)
+
+Frontend:
+- ScoringPage: Enterprise leaderboard, top opportunities, detail query
+- HotspotsPage: Topic list, trending, category distribution
+
+Backend Services:
+- server/services/opportunity-score/index.ts
+- server/services/knowledge-extraction/index.ts
+- server/services/hotspot-identifier/index.ts
+- server/services/chat-gateway/index.ts
+- server/services/notification/index.ts
+
+API Routes:
+- /scoring/* - Enterprise scoring endpoints
+- /hotspot/* - Hotspot identification endpoints
+- /notifications/* - Notification management
+
+Documentation:
+- docs/05-Assessments/DEVELOPMENT_LOG_V2.1.md

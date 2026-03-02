@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import DashboardLayout from "@/components/layout/DashboardLayout";
+import PlatformLayout from "@/components/layout/PlatformLayout";
 import {
   Card,
   CardContent,
@@ -16,11 +16,18 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from 'react-i18next';
+import axios from "axios";
 
 const formatUtcTime = (hour: number, minute: number) =>
   `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} UTC`;
 
 const toLocal = (iso?: string) => (iso ? new Date(iso).toLocaleString() : "-");
+
+type WeChatGroupLite = {
+  id: string;
+  name: string;
+  ghids?: string[];
+};
 
 export default function WeChatSchedulerPage() {
   const queryClient = useQueryClient();
@@ -69,10 +76,15 @@ export default function WeChatSchedulerPage() {
       });
       await refreshAll();
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
+      const message = axios.isAxiosError(error)
+        ? error.message
+        : error instanceof Error
+          ? error.message
+          : undefined;
       toast({
         title: t('common.failed'),
-        description: error?.message ?? t('wechatScheduler.saveFailed'),
+        description: message ?? t('wechatScheduler.saveFailed'),
         variant: "destructive",
       });
     },
@@ -85,10 +97,15 @@ export default function WeChatSchedulerPage() {
       toast({ title: t('wechatScheduler.triggered'), description: t('wechatScheduler.scheduleRunStarted') });
       await refreshAll();
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
+      const message = axios.isAxiosError(error)
+        ? error.message
+        : error instanceof Error
+          ? error.message
+          : undefined;
       toast({
         title: t('common.failed'),
-        description: error?.message ?? t('wechatScheduler.runFailed'),
+        description: message ?? t('wechatScheduler.runFailed'),
         variant: "destructive",
       });
     },
@@ -102,7 +119,7 @@ export default function WeChatSchedulerPage() {
   );
 
   return (
-    <DashboardLayout>
+    <PlatformLayout>
       <div className="space-y-6 p-6">
         <div className="flex items-center justify-between">
           <div>
@@ -182,7 +199,7 @@ export default function WeChatSchedulerPage() {
                 <div className="space-y-2">
                   <Label>{t('wechatScheduler.selectGroups')}</Label>
                   <div className="space-y-2 rounded-md border p-3">
-                    {(groupsQuery.data as any[]).map((group) => (
+                    {(groupsQuery.data as WeChatGroupLite[]).map((group) => (
                       <label
                         key={group.id}
                         className="flex items-center gap-2 text-sm"
@@ -254,7 +271,7 @@ export default function WeChatSchedulerPage() {
                     <div>
                       <div className="font-medium">{item.dataSource.name}</div>
                       <div className="text-xs text-muted-foreground">
-                        {item.dataSource.ghid} ·{
+                        {item.dataSource.ghid} 路{
                           formatUtcTime(
                             item.schedule.hourUTC,
                             item.schedule.minuteUTC,
@@ -282,7 +299,7 @@ export default function WeChatSchedulerPage() {
                     </div>
                   </div>
                   <div className="mt-2 text-xs text-muted-foreground">
-                    {t('wechatScheduler.lastRunDate')}: {item.schedule.lastRunDate ?? "-"} · {t('wechatScheduler.lastSync')}: {toLocal(item.dataSource.lastSyncAt)}
+                    {t('wechatScheduler.lastRunDate')}: {item.schedule.lastRunDate ?? "-"} 路 {t('wechatScheduler.lastSync')}: {toLocal(item.dataSource.lastSyncAt)}
                   </div>
                   {item.errorMessage ? (
                     <div className="mt-2 text-xs text-red-500">
@@ -334,7 +351,7 @@ export default function WeChatSchedulerPage() {
                   {run.processedItems}/{run.failedItems}
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  {t('wechatScheduler.start')}: {toLocal(run.startedAt)} · {t('wechatScheduler.end')}:{
+                  {t('wechatScheduler.start')}: {toLocal(run.startedAt)} 路 {t('wechatScheduler.end')}:{
                     toLocal(run.completedAt)
                   }
                 </div>
@@ -351,6 +368,7 @@ export default function WeChatSchedulerPage() {
           </CardContent>
         </Card>
       </div>
-    </DashboardLayout>
+    </PlatformLayout>
   );
 }
+

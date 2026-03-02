@@ -30,7 +30,7 @@ import { enqueueAnalysis } from "./jobs/analysisQueue";
 import { INDICATION_CATALOG } from "./services/indications";
 import { buildAnalysisPlan } from "./services/analysisPlan";
 import { extractEvidenceSnippetsFromPdf } from "./services/documentSnippetExtractor";
-import { runKnowledgeAssistant } from "./services/knowledgeAssistant";
+import { runKnowledgeAssistant, retrieveKnowledgeCitations } from "./services/knowledgeAssistant";
 import { log } from "./observability/logger";
 import articlesRoutes from "./routes/articles";
 import companiesRoutes from "./routes/companies";
@@ -53,15 +53,17 @@ import governanceRoutes from "./routes/governance";
 import contentStudioRoutes from "./routes/content-studio";
 import valuationRoutes from "./routes/valuation-routes";
 import analyticsRoutes from "./routes/analytics-routes";
-import knowledgeRoutes from "./routes/knowledge-routes";
-import documentsRoutes from "./routes/documents-routes";
-import referenceParamsRoutes from "./routes/reference-params-routes";
-import adminRoutes from "./routes/admin-routes";
 import scoringRoutes from "./routes/scoring";
 import hotspotRoutes from "./routes/hotspot";
 import notificationRoutes from "./routes/notification";
+import platformAccessRoutes from "./routes/platform-access";
+import platformSuperAdminRoutes from "./routes/platform-super-admin";
+import platformClinicalTrialsRoutes from "./routes/platform-clinicaltrials";
+import platformTier1SourcesRoutes from "./routes/platform-tier1-sources";
+import tier1DomainDataRoutes from "./routes/tier1-domain-data";
 import { runDomainGovernanceAgent } from "./services/governance";
 import { AccuracyMode } from "./services/governance/types";
+import { buildRecommendedParams } from "./services/recommended-params";
 import {
   inferLogicTypeFromSource,
   inferRelationTypeFromPayload,
@@ -108,48 +110,6 @@ const writeReferenceParamReviewLog = async (args: {
       meta: (args.meta ?? undefined) as any,
     },
   });
-};
-
-const buildRecommendedParams = (phase: string) => {
-  const phaseKey = phase.toLowerCase();
-  const posMap: Record<
-    string,
-    { p1: number; p2: number; p3: number; nda: number }
-  > = {
-    "phase 1": { p1: 0.6, p2: 0.35, p3: 0.6, nda: 0.9 },
-    "phase 2": { p1: 0.6, p2: 0.4, p3: 0.6, nda: 0.9 },
-    "phase 3": { p1: 0.6, p2: 0.4, p3: 0.65, nda: 0.9 },
-    nda: { p1: 0.6, p2: 0.4, p3: 0.65, nda: 0.92 },
-    marketed: { p1: 1, p2: 1, p3: 1, nda: 1 },
-  };
-
-  const pos = posMap[phaseKey] ?? posMap["phase 1"];
-
-  return {
-    source: "Internal Benchmark Dataset v1.0",
-    confidence_score: 0.55,
-    ai_analysis_summary:
-      "Benchmarked against historical clinical transition and cost distributions.",
-    pos: {
-      phase1_to_phase2: pos.p1,
-      phase2_to_phase3: pos.p2,
-      phase3_to_nda: pos.p3,
-      nda_to_approval: pos.nda,
-    },
-    cost_usd_m: {
-      phase1: 5,
-      phase2: 15,
-      phase3: 45,
-      nda: 6,
-    },
-    duration_months: {
-      phase1: 18,
-      phase2: 24,
-      phase3: 30,
-      nda: 12,
-    },
-    discount_rate: 0.12,
-  };
 };
 
 const escapeCsv = (value: unknown) => {
@@ -316,6 +276,7 @@ router.get("/auth/me", (req, res) => {
     tenant_id: auth.tenantId,
     api_key_id: auth.apiKeyId,
     role: auth.role,
+    capabilities: auth.capabilities,
     key_name: auth.keyName,
   });
 });
@@ -753,7 +714,8 @@ router.get("/parameters/indications", (_req, res) => {
 
 router.post("/parameters/recommend", (req, res) => {
   const { indication_id, phase, custom_indication_name } = req.body || {};
-  if (!phase) {
+  const normalizedPhase = String(phase ?? "").trim();
+  if (!normalizedPhase) {
     return sendError(res, 400, "Missing phase", "VALIDATION_ERROR");
   }
 
@@ -762,7 +724,7 @@ router.post("/parameters/recommend", (req, res) => {
   );
   const indicationName =
     custom_indication_name || indication?.name || "Unknown Indication";
-  const recommended = buildRecommendedParams(phase);
+  const recommended = buildRecommendedParams(normalizedPhase);
 
   return sendSuccess(res, {
     indication_id: indication_id || "custom",
@@ -2055,6 +2017,26 @@ router.get("/knowledge/items", async (req, res) => {
   return sendSuccess(res, items.map(mapKnowledgeItem));
 });
 
+router.get("/knowledge/search", async (req, res) => {
+  const auth = getAuthContext(req);
+  const query = String(req.query.q ?? "").trim();
+  const topK = parseInt(req.query.topK as string) || 8;
+  const lambda = parseFloat(req.query.lambda as string) || 0.5;
+  const useMMR = req.query.useMMR !== "false";
+
+  if (!query) {
+    return sendError(res, 400, "搜索关键词不能为空", "VALIDATION_ERROR");
+  }
+
+  const citations = await retrieveKnowledgeCitations({
+    tenantId: auth.tenantId,
+    message: query,
+    options: { topK, lambda, useMMR },
+  });
+
+  return sendSuccess(res, { citations });
+});
+
 router.post("/knowledge/items", async (req, res) => {
   const auth = getAuthContext(req);
   const parsed = KnowledgeItemCreateSchema.safeParse(req.body);
@@ -2267,6 +2249,17 @@ router.post("/knowledge/chat", async (req, res) => {
     });
   }
 
+  const existingMessages = await prisma.knowledgeChatMessage.findMany({
+    where: { tenantId: auth.tenantId, sessionId: session.id },
+    orderBy: { createdAt: "asc" },
+    take: 20,
+  });
+
+  const history = existingMessages.map(m => ({
+    role: m.role,
+    content: m.content,
+  }));
+
   await prisma.knowledgeChatMessage.create({
     data: {
       tenantId: auth.tenantId,
@@ -2280,6 +2273,7 @@ router.post("/knowledge/chat", async (req, res) => {
     tenantId: auth.tenantId,
     message: payload.message,
     projectId: payload.projectId,
+    history,
   });
 
   const createdAssistantMessage = await prisma.knowledgeChatMessage.create({
@@ -2320,6 +2314,45 @@ router.post("/knowledge/chat", async (req, res) => {
       createdAt: createdAssistantMessage.createdAt.toISOString(),
     },
   });
+});
+
+router.delete("/knowledge/chat/sessions/:sessionId", async (req, res) => {
+  const auth = getAuthContext(req);
+  const { sessionId } = req.params;
+
+  const session = await prisma.knowledgeChatSession.findFirst({
+    where: { id: sessionId, tenantId: auth.tenantId },
+    select: { id: true },
+  });
+
+  if (!session) {
+    return sendError(res, 404, "Chat session not found", "NOT_FOUND");
+  }
+
+  await prisma.knowledgeChatSession.delete({
+    where: { id: sessionId },
+  });
+
+  return sendSuccess(res, { success: true, sessionId });
+});
+
+router.delete("/knowledge/chat/messages/:messageId", async (req, res) => {
+  const auth = getAuthContext(req);
+  const { messageId } = req.params;
+
+  const message = await prisma.knowledgeChatMessage.findFirst({
+    where: { id: messageId, tenantId: auth.tenantId },
+  });
+
+  if (!message) {
+    return sendError(res, 404, "消息不存在", "NOT_FOUND");
+  }
+
+  await prisma.knowledgeChatMessage.delete({
+    where: { id: messageId },
+  });
+
+  return sendSuccess(res, { success: true });
 });
 
 // -----------------------------------------------------------------------------
@@ -2477,12 +2510,13 @@ router.use(governanceRoutes);
 router.use(contentStudioRoutes);
 router.use(valuationRoutes);
 router.use(analyticsRoutes);
-router.use(knowledgeRoutes);
-router.use(documentsRoutes);
-router.use(referenceParamsRoutes);
-router.use(adminRoutes);
 router.use("/scoring", scoringRoutes);
 router.use("/hotspot", hotspotRoutes);
 router.use("/notifications", notificationRoutes);
+router.use(platformAccessRoutes);
+router.use(platformSuperAdminRoutes);
+router.use(platformClinicalTrialsRoutes);
+router.use(platformTier1SourcesRoutes);
+router.use(tier1DomainDataRoutes);
 
 export default router;

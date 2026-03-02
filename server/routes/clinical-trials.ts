@@ -1,9 +1,104 @@
 import express from "express";
 import prisma from "../db/prisma";
 import { getAuthContext } from "../auth";
+import { STORAGE_SERVICE_BASE_URL, STORAGE_SERVICE_TIMEOUT_MS } from "../config";
 import { sendSuccess, sendError } from "../utils/response";
 
 const router = express.Router();
+
+const fetchJsonWithTimeout = async (url: string, init: RequestInit = {}) => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), STORAGE_SERVICE_TIMEOUT_MS);
+  try {
+    const response = await fetch(url, { ...init, signal: controller.signal });
+    const text = await response.text();
+    let body: any = null;
+    if (text) {
+      try {
+        body = JSON.parse(text);
+      } catch {
+        body = { raw: text };
+      }
+    }
+    return { ok: response.ok, status: response.status, body };
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+
+router.get("/clinical-trials/external/recent", async (req, res) => {
+  try {
+    getAuthContext(req);
+    const limitRaw = Number(req.query.limit ?? 20);
+    const limit = Number.isFinite(limitRaw)
+      ? Math.max(1, Math.min(limitRaw, 200))
+      : 20;
+    const upstream = await fetchJsonWithTimeout(
+      `${STORAGE_SERVICE_BASE_URL}/clinical-trials/recent?limit=${limit}`,
+      { method: "GET" },
+    );
+    if (!upstream.ok) {
+      return sendError(
+        res,
+        502,
+        "Failed to fetch external clinical trials",
+        "UPSTREAM_ERROR",
+        upstream.body,
+      );
+    }
+    return sendSuccess(res, {
+      source: "storage-service",
+      items: upstream.body?.items ?? [],
+    });
+  } catch (error) {
+    return sendError(
+      res,
+      502,
+      "External clinical trials service unavailable",
+      "UPSTREAM_UNAVAILABLE",
+      error,
+    );
+  }
+});
+
+router.get("/trials/:nctId/publications", async (req, res) => {
+  try {
+    getAuthContext(req);
+    const nctId = String(req.params.nctId || "").trim();
+    if (!nctId) {
+      return sendError(res, 400, "nctId is required", "VALIDATION_ERROR");
+    }
+    const limitRaw = Number(req.query.limit ?? 100);
+    const limit = Number.isFinite(limitRaw)
+      ? Math.max(1, Math.min(limitRaw, 500))
+      : 100;
+    const upstream = await fetchJsonWithTimeout(
+      `${STORAGE_SERVICE_BASE_URL}/trials/${encodeURIComponent(nctId)}/publications?limit=${limit}`,
+      { method: "GET" },
+    );
+    if (!upstream.ok) {
+      return sendError(
+        res,
+        502,
+        "Failed to fetch trial publications",
+        "UPSTREAM_ERROR",
+        upstream.body,
+      );
+    }
+    return sendSuccess(res, {
+      nctId,
+      items: upstream.body?.items ?? [],
+    });
+  } catch (error) {
+    return sendError(
+      res,
+      502,
+      "Trial publications service unavailable",
+      "UPSTREAM_UNAVAILABLE",
+      error,
+    );
+  }
+});
 
 router.get("/clinical-trials", async (req, res) => {
   try {

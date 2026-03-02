@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import DashboardLayout from "@/components/layout/DashboardLayout";
+import PlatformLayout from "@/components/layout/PlatformLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -53,7 +53,7 @@ export default function Analytics() {
     const map = new Map<string, GroupedEventsByIp>();
 
     for (const event of events) {
-      const ip = event.ipAddress?.trim() || "未知 IP";
+      const ip = event.ipAddress?.trim() || "鏈煡 IP";
       const current = map.get(ip);
       if (!current) {
         map.set(ip, {
@@ -115,28 +115,28 @@ export default function Analytics() {
   }, [events]);
 
   return (
-    <DashboardLayout>
+    <PlatformLayout>
       <div className="container mx-auto max-w-6xl py-6 space-y-4">
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <div className="text-sm text-muted-foreground">统计窗口</div>
+            <div className="text-sm text-muted-foreground">缁熻绐楀彛</div>
             <select
               className="h-10 rounded-md border border-input bg-background px-3 text-sm"
               value={days}
               onChange={(e) => setDays(Number(e.target.value))}
             >
-              <option value={1}>最近 1 天</option>
-              <option value={3}>最近 3 天</option>
-              <option value={7}>最近 7 天</option>
-              <option value={30}>最近 30 天</option>
+              <option value={1}>鏈€杩?1 澶</option>
+              <option value={3}>鏈€杩?3 澶</option>
+              <option value={7}>鏈€杩?7 澶</option>
+              <option value={30}>鏈€杩?30 澶</option>
             </select>
           </div>
           <div className="min-w-[220px]">
-            <div className="text-sm text-muted-foreground">按用户名筛选</div>
+            <div className="text-sm text-muted-foreground">鎸夌敤鎴峰悕绛涢€</div>
             <Input
               value={actorName}
               onChange={(e) => setActorName(e.target.value)}
-              placeholder="例如：alice"
+              placeholder="渚嬪锛歛lice"
             />
           </div>
           <Button
@@ -147,14 +147,14 @@ export default function Analytics() {
               void eventsQuery.refetch();
             }}
           >
-            刷新
+            鍒锋柊
           </Button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm">总事件</CardTitle>
+              <CardTitle className="text-sm">鎬讳簨浠</CardTitle>
             </CardHeader>
             <CardContent className="text-2xl font-semibold">
               {summaryQuery.data?.totalEvents ?? 0}
@@ -162,7 +162,7 @@ export default function Analytics() {
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm">页面浏览</CardTitle>
+              <CardTitle className="text-sm">椤甸潰娴忚</CardTitle>
             </CardHeader>
             <CardContent className="text-2xl font-semibold">
               {summaryQuery.data?.pageViews ?? 0}
@@ -170,7 +170,7 @@ export default function Analytics() {
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm">业务动作</CardTitle>
+              <CardTitle className="text-sm">涓氬姟鍔ㄤ綔</CardTitle>
             </CardHeader>
             <CardContent className="text-2xl font-semibold">
               {summaryQuery.data?.testActions ?? 0}
@@ -178,7 +178,7 @@ export default function Analytics() {
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm">活跃用户</CardTitle>
+              <CardTitle className="text-sm">娲昏穬鐢ㄦ埛</CardTitle>
             </CardHeader>
             <CardContent className="text-2xl font-semibold">
               {summaryQuery.data?.uniqueUsers ?? 0}
@@ -188,11 +188,11 @@ export default function Analytics() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Top 活跃用户</CardTitle>
+            <CardTitle>Top 娲昏穬鐢ㄦ埛</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {testerRows.length === 0 ? (
-              <div className="text-sm text-muted-foreground">暂无数据</div>
+              <div className="text-sm text-muted-foreground">鏆傛棤鏁版嵁</div>
             ) : (
               testerRows.map((row) => (
                 <div
@@ -209,11 +209,11 @@ export default function Analytics() {
 
         <Card>
           <CardHeader>
-            <CardTitle>事件明细（按 IP 分组，可展开）</CardTitle>
+            <CardTitle>浜嬩欢鏄庣粏锛堟寜 IP 鍒嗙粍锛屽彲灞曞紑锛</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {groupedByIp.length === 0 ? (
-              <div className="text-sm text-muted-foreground">暂无事件数据</div>
+              <div className="text-sm text-muted-foreground">鏆傛棤浜嬩欢鏁版嵁</div>
             ) : (
               groupedByIp.map((group) => (
                 <details
@@ -223,11 +223,11 @@ export default function Analytics() {
                   <summary className="cursor-pointer list-none px-4 py-3 hover:bg-muted/40">
                     <div className="grid grid-cols-1 gap-1 md:grid-cols-4 md:gap-3">
                       <div className="text-sm">
-                        <span className="text-muted-foreground">IP：</span>
+                        <span className="text-muted-foreground">IP锛</span>
                         <span className="font-medium">{group.ip}</span>
                       </div>
                       <div className="text-sm">
-                        <span className="text-muted-foreground">用户名：</span>
+                        <span className="text-muted-foreground">鐢ㄦ埛鍚嶏細</span>
                         <span>
                           {group.userList.length > 0
                             ? group.userList.join(", ")
@@ -236,12 +236,12 @@ export default function Analytics() {
                       </div>
                       <div className="text-sm">
                         <span className="text-muted-foreground">
-                          最近访问：
+                          鏈€杩戣闂細
                         </span>
                         <span>{formatTime(group.latestAt ?? undefined)}</span>
                       </div>
                       <div className="text-sm">
-                        <span className="text-muted-foreground">动作数：</span>
+                        <span className="text-muted-foreground">鍔ㄤ綔鏁帮細</span>
                         <span className="font-medium">
                           {group.events.length}
                         </span>
@@ -252,11 +252,11 @@ export default function Analytics() {
                     <table className="min-w-[960px] w-full text-sm">
                       <thead className="bg-muted/40">
                         <tr>
-                          <th className="px-3 py-2 text-left">访问时间</th>
-                          <th className="px-3 py-2 text-left">用户名</th>
-                          <th className="px-3 py-2 text-left">事件</th>
-                          <th className="px-3 py-2 text-left">页面</th>
-                          <th className="px-3 py-2 text-left">接口</th>
+                          <th className="px-3 py-2 text-left">璁块棶鏃堕棿</th>
+                          <th className="px-3 py-2 text-left">鐢ㄦ埛鍚</th>
+                          <th className="px-3 py-2 text-left">浜嬩欢</th>
+                          <th className="px-3 py-2 text-left">椤甸潰</th>
+                          <th className="px-3 py-2 text-left">鎺ュ彛</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -290,6 +290,8 @@ export default function Analytics() {
           </CardContent>
         </Card>
       </div>
-    </DashboardLayout>
+    </PlatformLayout>
   );
 }
+
+

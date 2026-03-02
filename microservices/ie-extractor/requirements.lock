@@ -1,0 +1,7 @@
+# Locked dependencies for requirements.txt
+# Generated: python_deps_audit.py
+# Python version: 3.14
+# Generated at: 1772294059.9684203
+
+fastapi==0.128.0
+pydantic==2.12.5

@@ -21,7 +21,7 @@ export const formatUsdHumanByLanguage = (
   const abs = Math.abs(usd);
   const sign = usd < 0 ? "-" : "";
 
-  if (language === "zh") {
+  if (language === "zh-CN") {
     if (abs >= 100_000_000) {
       return `${sign}$${formatNumeric(abs / 100_000_000, "zh-CN", fractionDigits)}亿`;
     }

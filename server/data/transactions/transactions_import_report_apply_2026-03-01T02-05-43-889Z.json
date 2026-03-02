@@ -1,0 +1,12 @@
+{
+  "mode": "apply",
+  "tenantName": "Default Tenant",
+  "tenantId": "tenant-default",
+  "inputPath": "D:\\trac_project\\biomedical_finance_platform\\server\\data\\transactions\\transactions_master.jsonl",
+  "totalRows": 320,
+  "created": 319,
+  "skipped": 1,
+  "failed": 0,
+  "unresolvedDrugs": 260,
+  "warnings": []
+}

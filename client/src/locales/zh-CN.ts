@@ -930,5 +930,18 @@ export default {
       stable: '稳定',
       declining: '下降'
     }
+  },
+  chat: {
+    title: '对话助手',
+    newChat: '新对话',
+    welcome: '你好！我是你的生物医药情报助手，可以帮你检索公司信息、分析行业热点、理解药物管线等。请告诉我你的问题。',
+    placeholder: '请输入你的问题...',
+    noResponse: '暂无响应',
+    error: '抱歉，处理时出现错误',
+    deleteSession: '删除对话',
+    confirmDeleteSession: '确认删除该对话会话吗？',
+    sessionDeleted: '对话已删除',
+    deleteSessionFailed: '删除对话失败'
   }
 };
+

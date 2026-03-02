@@ -12,6 +12,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
   Table,
   TableBody,
   TableCell,
@@ -82,6 +87,23 @@ export default function CompaniesPage() {
         (c.region || "").toLowerCase().includes(q),
     );
   }, [companies, search]);
+
+  const missingFieldLabels = useMemo(() => ({
+    unifiedCode: t('companies.fields.unifiedCode'),
+    legalRepresentative: t('companies.fields.legalRepresentative'),
+    establishmentDate: t('companies.fields.establishmentDate'),
+    registeredCapital: t('companies.fields.registeredCapital'),
+    businessScope: t('companies.fields.businessScope'),
+    industry: t('companies.fields.industry'),
+    region: t('companies.fields.region'),
+    companyStatus: t('companies.fields.companyStatus'),
+  }), [t]);
+
+  const formatMissingFields = (fields: string[]) =>
+    fields.map((field) => {
+      const key = field as keyof typeof missingFieldLabels;
+      return missingFieldLabels[key] ?? field;
+    });
 
   const handleCreate = async () => {
     if (!newCompany.name.trim()) {
@@ -285,11 +307,39 @@ export default function CompaniesPage() {
                       <TableHead>{t('companies.companyStatus')}</TableHead>
                       <TableHead>{t('companies.industry')}</TableHead>
                       <TableHead>{t('companies.region')}</TableHead>
+                      <TableHead>{t('companies.dataQuality')}</TableHead>
                       <TableHead className="text-right">{t('common.actions')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filtered.map((company) => (
+                    {filtered.map((company) => {
+                      const dataQuality = company.data_quality;
+                      const missingFields = dataQuality?.missing_fields ?? [];
+                      const missingCount = missingFields.length;
+                      const qualityLevel = dataQuality?.quality_level;
+                      const qualityLabel = qualityLevel
+                        ? t(`companies.qualityLevels.${qualityLevel}`)
+                        : t('companies.qualityUnknown');
+                      const qualityScore =
+                        dataQuality?.quality_score != null
+                          ? `${Math.round(dataQuality.quality_score * 100)}%`
+                          : t('companies.qualityUnknown');
+                      const source = dataQuality?.source || t('companies.qualityUnknown');
+                      const updatedAt = dataQuality?.updated_at || t('companies.qualityUnknown');
+
+                      const missingLabels =
+                        missingCount > 0
+                          ? formatMissingFields(missingFields)
+                          : [t('companies.missingNone')];
+
+                      const badgeVariant =
+                        qualityLevel === "high"
+                          ? "default"
+                          : qualityLevel === "medium"
+                            ? "secondary"
+                            : "destructive";
+
+                      return (
                       <TableRow key={company.id}>
                         <TableCell className="font-medium">
                           {company.name}
@@ -301,6 +351,54 @@ export default function CompaniesPage() {
                         </TableCell>
                         <TableCell>{company.industry || "-"}</TableCell>
                         <TableCell>{company.region || "-"}</TableCell>
+                        <TableCell>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button variant="ghost" size="sm" className="px-2">
+                                <Badge variant={badgeVariant}>
+                                  {qualityLabel}
+                                </Badge>
+                                <span className="ml-2 text-xs text-muted-foreground">
+                                  {missingCount > 0
+                                    ? t('companies.missingCount', { count: missingCount })
+                                    : t('companies.missingNone')}
+                                </span>
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-72 space-y-2 text-sm">
+                              <div>
+                                <div className="text-xs uppercase text-muted-foreground">
+                                  {t('companies.missingFields')}
+                                </div>
+                                <div className="mt-1 flex flex-wrap gap-1">
+                                  {missingLabels.map((label) => (
+                                    <Badge key={label} variant="outline">
+                                      {label}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              </div>
+                              <div>
+                                <div className="text-xs uppercase text-muted-foreground">
+                                  {t('companies.dataSource')}
+                                </div>
+                                <div className="mt-1">{source}</div>
+                              </div>
+                              <div>
+                                <div className="text-xs uppercase text-muted-foreground">
+                                  {t('companies.updatedAt')}
+                                </div>
+                                <div className="mt-1">{updatedAt}</div>
+                              </div>
+                              <div>
+                                <div className="text-xs uppercase text-muted-foreground">
+                                  {t('companies.qualityScore')}
+                                </div>
+                                <div className="mt-1">{qualityScore}</div>
+                              </div>
+                            </PopoverContent>
+                          </Popover>
+                        </TableCell>
                         <TableCell className="text-right">
                           <Button
                             variant="destructive"
@@ -312,7 +410,8 @@ export default function CompaniesPage() {
                           </Button>
                         </TableCell>
                       </TableRow>
-                    ))}
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </div>
