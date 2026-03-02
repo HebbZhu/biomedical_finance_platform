@@ -282,7 +282,7 @@ export default function Home() {
           <div className="p-4 border-b space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="font-semibold text-lg">{t('home.projectList')}</h2>
-                <Link href="/valuation/new">
+                <Link href="/app/valuation/new">
                   <Button size="icon" variant="ghost" className="h-8 w-8">
                     <Plus className="h-4 w-4" />
                   </Button>
@@ -1041,7 +1041,7 @@ export default function Home() {
               <p className="text-sm max-w-xs text-center mb-6">
                 {t('home.selectExistingOrCreateNew')}
               </p>
-              <Link href="/valuation/new">
+              <Link href="/app/valuation/new">
                 <Button>
                   <Plus className="w-4 h-4 mr-2" />
                   {t('home.createNewValuationProject')}

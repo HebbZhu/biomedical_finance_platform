@@ -1,9 +1,5 @@
-import React, {
-  createContext,
-  useContext,
-  useMemo,
-} from "react";
-import { useTranslation } from 'react-i18next';
+import React, { createContext, useCallback, useContext, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 export type Language = "zh-CN" | "en-US";
 
@@ -29,24 +25,34 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const language = useMemo<Language>(() => {
     const lang = i18n.language;
-    return lang.startsWith('zh') ? 'zh-CN' : 'en-US';
+    return lang.startsWith("zh") ? "zh-CN" : "en-US";
   }, [i18n.language]);
 
-  const setLanguage = (lang: Language) => {
-    i18n.changeLanguage(lang);
-    localStorage.setItem('language', lang);
-  };
+  const setLanguage = useCallback(
+    (lang: Language) => {
+      void i18n.changeLanguage(lang);
+      localStorage.setItem("language", lang);
+    },
+    [i18n],
+  );
 
   const value = useMemo<LanguageContextValue>(() => {
-    const locale = language;
-    const millionUnit = language === "zh-CN" ? "百万" : "M";
-    const millionSharesUnit = language === "zh-CN" ? "百万股" : "Million Shares";
+    const millionUnit = t(
+      "i18n.millionUnit",
+      language === "zh-CN" ? "百万" : "M",
+    );
+    const millionSharesUnit = t(
+      "i18n.millionSharesUnit",
+      language === "zh-CN" ? "百万股" : "Million Shares",
+    );
+
     return {
       language,
       setLanguage,
-      t: (key: string, fallback?: string) => t(key, { defaultValue: fallback || key }),
+      t: (key: string, fallback?: string) =>
+        t(key, { defaultValue: fallback || key }),
       formatDate: (input: string | number | Date) =>
-        new Date(input).toLocaleDateString(locale),
+        new Date(input).toLocaleDateString(language),
       formatUsdMillions: (
         usd: number | null | undefined,
         fractionDigits = 1,
@@ -58,18 +64,18 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       millionUnit,
       millionSharesUnit,
     };
-  }, [language, t]);
+  }, [language, setLanguage, t]);
 
   return (
-    <LanguageContext.Provider value={value}>
-      {children}
-    </LanguageContext.Provider>
+    <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
   );
 }
 
 export function useLanguage() {
   const ctx = useContext(LanguageContext);
-  if (!ctx)
+  if (!ctx) {
     throw new Error("useLanguage must be used within a LanguageProvider");
+  }
   return ctx;
 }
+

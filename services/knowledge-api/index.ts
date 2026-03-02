@@ -261,6 +261,118 @@ app.get("/api/v1/knowledge/graph", async (req, res) => {
   }
 });
 
+// Industry graph endpoint
+app.get("/api/v1/graph/data", async (req, res) => {
+  try {
+    const query =
+      typeof req.query.query === "string" ? req.query.query.trim() : "";
+    const limit = Math.min(
+      200,
+      Math.max(1, Number.parseInt(String(req.query.limit ?? "80"), 10) || 80),
+    );
+
+    const session = neo4jDriver.session();
+
+    try {
+      const result = await session.run(
+        `
+        MATCH (n)
+        WHERE $query = '' OR toLower(coalesce(n.name, '')) CONTAINS toLower($query)
+        WITH n
+        LIMIT $limit
+        OPTIONAL MATCH (n)-[r]-(m)
+        RETURN n, r, m
+        LIMIT $edgeLimit
+        `,
+        {
+          query,
+          limit,
+          edgeLimit: limit * 5,
+        },
+      );
+
+      const nodeMap = new Map<
+        string,
+        {
+          id: string;
+          type: string;
+          name: string;
+          properties: Record<string, unknown>;
+        }
+      >();
+      const edgeMap = new Map<
+        string,
+        {
+          id: string;
+          sourceId: string;
+          targetId: string;
+          type: string;
+          properties: Record<string, unknown>;
+        }
+      >();
+
+      result.records.forEach((record) => {
+        const n = record.get("n");
+        const m = record.get("m");
+        const r = record.get("r");
+
+        if (n && n.elementId) {
+          nodeMap.set(n.elementId, {
+            id: n.elementId,
+            type:
+              Array.isArray(n.labels) && n.labels.length > 0
+                ? String(n.labels[0])
+                : "Unknown",
+            name: String(n.properties?.name ?? n.properties?.title ?? n.elementId),
+            properties: (n.properties ?? {}) as Record<string, unknown>,
+          });
+        }
+
+        if (m && m.elementId) {
+          nodeMap.set(m.elementId, {
+            id: m.elementId,
+            type:
+              Array.isArray(m.labels) && m.labels.length > 0
+                ? String(m.labels[0])
+                : "Unknown",
+            name: String(m.properties?.name ?? m.properties?.title ?? m.elementId),
+            properties: (m.properties ?? {}) as Record<string, unknown>,
+          });
+        }
+
+        if (r && r.elementId && r.startNodeElementId && r.endNodeElementId) {
+          edgeMap.set(r.elementId, {
+            id: r.elementId,
+            sourceId: r.startNodeElementId,
+            targetId: r.endNodeElementId,
+            type: String(r.type ?? "RELATED_TO"),
+            properties: (r.properties ?? {}) as Record<string, unknown>,
+          });
+        }
+      });
+
+      res.json({
+        code: 0,
+        message: "Graph data retrieved successfully",
+        data: {
+          nodes: Array.from(nodeMap.values()),
+          edges: Array.from(edgeMap.values()),
+          query,
+        },
+      });
+    } finally {
+      await session.close();
+    }
+  } catch (error) {
+    console.error("Graph data error:", error);
+    res.status(500).json({
+      code: 50001,
+      message: "Internal server error",
+      data: null,
+    });
+  }
+});
+
 // Get drug details endpoint
 app.get("/api/v1/knowledge/drugs/:id", async (req, res) => {
   try {

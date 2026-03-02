@@ -119,6 +119,20 @@ model Tenant {
   notifications            Notification[]
   notificationRules        NotificationRule[]
   notificationLogs         NotificationLog[]
+  industryHotspots         IndustryHotspot[]
+  companyScoringRules      CompanyScoringRule[]
+  companyScores            CompanyScore[]
+  techTracks               TechTrack[]
+  capitalFlowEvents        CapitalFlowEvent[]
+  graphNodes               GraphNode[]
+  graphEdges               GraphEdge[]
+  monitoredCompanies       MonitoredCompany[]
+  alertRules               AlertRule[]
+  alerts                   Alert[]
+  riskEvents               RiskEvent[]
+  monitoringReports        MonitoringReport[]
+  investmentProfiles       InvestmentProfile[]
+  investmentProjects       InvestmentProject[]
 
   @@unique([name])
 }
@@ -526,6 +540,11 @@ model Company {
   transactionsAsBuyer   Transaction[] @relation("Buyer")
   transactionsAsSeller  Transaction[] @relation("Seller")
   clinicalTrials        ClinicalTrial[]
+  scores                CompanyScore[]
+  capitalFlowEvents     CapitalFlowEvent[]
+  monitoredInfo         MonitoredCompany?
+  riskEvents            RiskEvent[]
+  investmentProjects    InvestmentProject[]
   createdBy             String?
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
@@ -1224,4 +1243,262 @@ model NotificationLog {
 
   @@index([tenantId, createdAt])
   @@index([notificationId, createdAt])
+}
+
+model IndustryHotspot {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  title       String
+  type        String
+  score       Float
+  trend       String
+  eventDate   DateTime
+  summary     String?
+  details     Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([tenantId, eventDate])
+  @@index([tenantId, type])
+  @@index([tenantId, score])
+}
+
+model CompanyScoringRule {
+  id            String   @id @default(uuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+  name          String
+  config        Json
+  version       Int      @default(1)
+  isActive      Boolean  @default(true)
+  description   String?
+  companyScores CompanyScore[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([tenantId, name, version])
+  @@index([tenantId, isActive])
+}
+
+model CompanyScore {
+  id              String              @id @default(uuid())
+  tenantId        String
+  tenant          Tenant              @relation(fields: [tenantId], references: [id])
+  companyId       String
+  company         Company             @relation(fields: [companyId], references: [id])
+  ruleId          String?
+  rule            CompanyScoringRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  totalScore      Float
+  dimensionScores Json                @default("{}")
+  rank            Int?
+  percentile      Float?
+  generatedAt     DateTime            @default(now())
+  createdAt       DateTime            @default(now())
+
+  @@index([tenantId, companyId, generatedAt])
+  @@index([tenantId, totalScore])
+  @@index([tenantId, generatedAt])
+}
+
+model TechTrack {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  name        String
+  popularity  Float
+  stage       String
+  description String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([tenantId, name])
+  @@index([tenantId, stage])
+  @@index([tenantId, popularity])
+}
+
+model CapitalFlowEvent {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  eventName   String
+  investor    String?
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id])
+  amount      Float
+  currency    String
+  round       String?
+  eventDate   DateTime
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([tenantId, companyId, eventDate])
+  @@index([tenantId, eventDate])
+}
+
+model GraphNode {
+  id            String      @id @default(uuid())
+  tenantId      String
+  tenant        Tenant      @relation(fields: [tenantId], references: [id])
+  type          String
+  name          String
+  properties    Json        @default("{}")
+  outgoingEdges GraphEdge[] @relation("SourceNode")
+  incomingEdges GraphEdge[] @relation("TargetNode")
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@unique([tenantId, type, name])
+  @@index([tenantId, type])
+  @@index([tenantId, name])
+}
+
+model GraphEdge {
+  id         String    @id @default(uuid())
+  tenantId   String
+  tenant     Tenant    @relation(fields: [tenantId], references: [id])
+  sourceId   String
+  targetId   String
+  type       String
+  properties Json      @default("{}")
+  sourceNode GraphNode @relation("SourceNode", fields: [sourceId], references: [id], onDelete: Cascade)
+  targetNode GraphNode @relation("TargetNode", fields: [targetId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([tenantId, sourceId, targetId, type])
+  @@index([tenantId, sourceId])
+  @@index([tenantId, targetId])
+  @@index([tenantId, type])
+}
+
+model MonitoredCompany {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  companyId String   @unique
+  company   Company  @relation(fields: [companyId], references: [id])
+  status    String   @default("active")
+  config    Json     @default("{}")
+  alerts    Alert[]
+  events    RiskEvent[]
+  reports   MonitoringReport[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, status])
+}
+
+model AlertRule {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  name      String
+  conditions Json
+  severity  String   @default("medium")
+  isActive  Boolean  @default(true)
+  alerts    Alert[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, isActive])
+  @@index([tenantId, severity])
+}
+
+model Alert {
+  id                 String          @id @default(uuid())
+  tenantId           String
+  tenant             Tenant          @relation(fields: [tenantId], references: [id])
+  monitoredCompanyId String
+  monitoredCompany   MonitoredCompany @relation(fields: [monitoredCompanyId], references: [id], onDelete: Cascade)
+  ruleId             String
+  rule               AlertRule       @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  status             String          @default("open")
+  triggeredAt        DateTime        @default(now())
+  resolvedAt         DateTime?
+  payload            Json?
+  createdAt          DateTime        @default(now())
+
+  @@index([tenantId, status, triggeredAt])
+  @@index([tenantId, monitoredCompanyId])
+  @@index([tenantId, ruleId])
+}
+
+model RiskEvent {
+  id                 String           @id @default(uuid())
+  tenantId           String
+  tenant             Tenant           @relation(fields: [tenantId], references: [id])
+  monitoredCompanyId String
+  monitoredCompany   MonitoredCompany @relation(fields: [monitoredCompanyId], references: [id], onDelete: Cascade)
+  companyId          String
+  company            Company          @relation(fields: [companyId], references: [id])
+  type               String
+  title              String
+  severity           String           @default("medium")
+  description        String?
+  occurredAt         DateTime
+  metadata           Json?
+  createdAt          DateTime         @default(now())
+
+  @@index([tenantId, monitoredCompanyId, occurredAt])
+  @@index([tenantId, companyId, occurredAt])
+  @@index([tenantId, severity])
+}
+
+model MonitoringReport {
+  id                 String           @id @default(uuid())
+  tenantId           String
+  tenant             Tenant           @relation(fields: [tenantId], references: [id])
+  monitoredCompanyId String
+  monitoredCompany   MonitoredCompany @relation(fields: [monitoredCompanyId], references: [id], onDelete: Cascade)
+  reportType         String           @default("summary")
+  status             String           @default("pending")
+  content            Json?
+  fileUrl            String?
+  generatedAt        DateTime?
+  createdBy          String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@index([tenantId, monitoredCompanyId, createdAt])
+  @@index([tenantId, status])
+}
+
+model InvestmentProfile {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  name      String
+  criteria  Json
+  weights   Json
+  projects  InvestmentProject[]
+  createdBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, name])
+  @@index([tenantId, createdAt])
+}
+
+model InvestmentProject {
+  id        String            @id @default(uuid())
+  tenantId  String
+  tenant    Tenant            @relation(fields: [tenantId], references: [id])
+  name      String
+  companyId String
+  profileId String
+  status    String            @default("potential")
+  managerId String
+  notes     Json?
+  company   Company           @relation(fields: [companyId], references: [id])
+  profile   InvestmentProfile @relation(fields: [profileId], references: [id])
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@index([tenantId, status])
+  @@index([tenantId, profileId])
+  @@index([tenantId, managerId])
+  @@index([tenantId, companyId])
 }

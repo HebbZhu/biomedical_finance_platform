@@ -125,7 +125,7 @@ export default function CompanyAnalysisDetailPage() {
           <div className="py-12 text-center">
             <FileText className="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
             <p className="mb-4 text-muted-foreground">分析不存在</p>
-            <Button onClick={() => setLocation("/companies")}>
+            <Button onClick={() => setLocation("/app/companies")}>
               <ArrowLeft className="mr-2 h-4 w-4" />
               返回列表
             </Button>
@@ -140,7 +140,7 @@ export default function CompanyAnalysisDetailPage() {
       <div className="container mx-auto max-w-[1600px] space-y-6 py-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <Button variant="outline" onClick={() => setLocation("/companies")}>
+            <Button variant="outline" onClick={() => setLocation("/app/companies")}>
               <ArrowLeft className="mr-2 h-4 w-4" />
               返回
             </Button>

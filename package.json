@@ -31,11 +31,13 @@
     "pipeline:gold:dry-run": "tsx scripts/import-pipeline-gold.ts",
     "pipeline:relations:sync": "tsx scripts/sync-pipeline-temporal-relations.ts",
     "pipeline:relations:dry-run": "tsx scripts/sync-pipeline-temporal-relations.ts",
+    "subsystems:sync": "tsx scripts/sync-subsystems.ts",
     "company:biz:normalize": "python scripts/company_biz_normalize.py",
     "company:biz:import": "tsx scripts/import-company-biz-standard.ts",
     "transactions:normalize": "python scripts/transactions_normalize.py",
     "transactions:import": "tsx scripts/import-transactions-standard.ts",
     "smoke": "tsx scripts/smoke.ts",
+    "smoke:dual-surface": "tsx scripts/smoke-dual-surface.ts",
     "cleanup:smoke": "tsx scripts/cleanup-smoke-data.ts",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -46,6 +48,7 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@antv/g6": "^5.0.51",
     "@hookform/resolvers": "^5.2.2",
     "@prisma/client": "^5.16.2",
     "@radix-ui/react-accordion": "^1.2.12",

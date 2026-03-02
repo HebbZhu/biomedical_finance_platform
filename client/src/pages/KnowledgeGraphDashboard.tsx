@@ -216,7 +216,7 @@ export default function KnowledgeGraphDashboard() {
                                   : company.industry}
                               </div>
                             </div>
-                            <Link href={`/companies/${company.id}`}>
+                            <Link href={`/app/companies/${company.id}`}>
                               <Button variant="ghost" size="sm">
                                 <ArrowUpRight className="w-4 h-4" />
                               </Button>
@@ -510,7 +510,7 @@ export default function KnowledgeGraphDashboard() {
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Link href="/companies">
+                  <Link href="/app/companies">
                     <div className="p-6 border rounded-lg hover:bg-muted transition-colors cursor-pointer">
                       <div className="flex items-center gap-3">
                         <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg">

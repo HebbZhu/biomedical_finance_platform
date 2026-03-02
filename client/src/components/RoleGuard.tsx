@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+﻿import { ReactNode } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,7 +26,7 @@ export default function RoleGuard({ children, requiredRole }: RoleGuardProps) {
               the user workspace.
             </p>
             <p>Please sign in with an admin account to continue.</p>
-            <Button onClick={() => setLocation("/chat")}>Back to User App</Button>
+            <Button onClick={() => setLocation("/app/chat")}>Back to User App</Button>
           </CardContent>
         </Card>
       </div>

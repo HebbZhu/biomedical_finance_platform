@@ -91,7 +91,7 @@ const getHeatmapColor = (value: number, min: number, max: number) => {
 };
 
 export default function ValuationResult() {
-  const [match, params] = useRoute("/valuation/result/:taskId");
+  const [match, params] = useRoute("/app/valuation/result/:taskId");
   const taskId = params?.taskId;
   const { toast } = useToast();
   const { language, formatDate } = useLanguage();
@@ -236,7 +236,7 @@ export default function ValuationResult() {
 
         // If the response contains a task_id and it's different, redirect
         if (response.task_id && response.task_id !== taskId) {
-          setLocation(`/valuation/result/${response.task_id}`);
+          setLocation(`/app/valuation/result/${response.task_id}`);
         } else {
           // If same ID or no ID returned (direct result), we should invalidate the query
           // to fetch the latest data, or ideally, update the query data directly.
@@ -276,7 +276,7 @@ export default function ValuationResult() {
                 description: "已根据新的参数重新计算估值",
               });
               // Redirect to new task
-              setLocation(`/valuation/result/${response.task_id}`);
+              setLocation(`/app/valuation/result/${response.task_id}`);
             } else if (
               taskStatus.status === "failed" ||
               taskStatus.status === "FAILURE"
@@ -329,7 +329,7 @@ export default function ValuationResult() {
               description: "已根据新的参数重新计算估值",
             });
             // Redirect to new task
-            setLocation(`/valuation/result/${response.task_id}`);
+            setLocation(`/app/valuation/result/${response.task_id}`);
           } else if (
             taskStatus.status === "failed" ||
             taskStatus.status === "FAILURE"
@@ -369,7 +369,7 @@ export default function ValuationResult() {
         "edit_valuation_data",
         JSON.stringify(result.inputs),
       );
-      window.location.href = "/valuation/new?mode=edit";
+      window.location.href = "/app/valuation/new?mode=edit";
     } else {
       toast({
         title: "无法编辑",
@@ -673,7 +673,7 @@ export default function ValuationResult() {
           <h2 className="text-2xl font-bold text-destructive">获取结果失败</h2>
           <p className="text-muted-foreground mt-2">{String(error)}</p>
           <Button asChild className="mt-4">
-            <Link href="/valuation/new">返回重试</Link>
+            <Link href="/app/valuation/new">返回重试</Link>
           </Button>
         </div>
       </DashboardLayout>

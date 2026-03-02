@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -39,7 +39,7 @@ export default function LoginPage() {
           localStorage.setItem("tenant_id", data.data.user.tenantId);
         }
         localStorage.setItem("user", JSON.stringify(data.data?.user || {}));
-        setLocation("/chat");
+        setLocation("/app/chat");
       } else {
         setError(data.error?.message || t('auth.loginFailed'));
       }

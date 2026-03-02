@@ -3,6 +3,548 @@ import { createHash } from "node:crypto";
 
 const prisma = new PrismaClient();
 
+type SeedCompany = {
+  id: string;
+  name: string;
+  industry: string | null;
+  region: string | null;
+};
+
+const buildDefaultScores = (company: SeedCompany, index: number) => {
+  const innovation = Math.max(60, 88 - index * 5);
+  const market = Math.max(58, 84 - index * 4);
+  const capital = Math.max(55, 82 - index * 3);
+  const operation = Math.max(62, 86 - index * 4);
+  const total =
+    innovation * 0.3 + market * 0.25 + capital * 0.25 + operation * 0.2;
+
+  return {
+    totalScore: Number(total.toFixed(2)),
+    dimensionScores: [
+      {
+        name: "创新能力",
+        score: innovation,
+        weight: 0.3,
+        description: `${company.industry ?? "生物医药"}技术储备与研发活跃度`,
+      },
+      {
+        name: "市场潜力",
+        score: market,
+        weight: 0.25,
+        description: `${company.region ?? "重点区域"}市场空间与可达性`,
+      },
+      {
+        name: "资本活跃度",
+        score: capital,
+        weight: 0.25,
+        description: "融资、合作与交易活跃程度",
+      },
+      {
+        name: "经营稳健度",
+        score: operation,
+        weight: 0.2,
+        description: "运营稳定性与合规表现",
+      },
+    ],
+  };
+};
+
+async function seedSubsystemDemoData(tenantId: string, companies: SeedCompany[]) {
+  if (companies.length === 0) return;
+
+  const scoreRule = await prisma.companyScoringRule.upsert({
+    where: {
+      tenantId_name_version: {
+        tenantId,
+        name: "P0-默认企业竞争力评分规则",
+        version: 1,
+      },
+    },
+    update: {
+      isActive: true,
+      description: "用于演示产业态势评分看板的默认规则",
+      config: {
+        dimensions: [
+          { key: "innovation", weight: 0.3 },
+          { key: "market", weight: 0.25 },
+          { key: "capital", weight: 0.25 },
+          { key: "operation", weight: 0.2 },
+        ],
+      },
+    },
+    create: {
+      tenantId,
+      name: "P0-默认企业竞争力评分规则",
+      version: 1,
+      isActive: true,
+      description: "用于演示产业态势评分看板的默认规则",
+      config: {
+        dimensions: [
+          { key: "innovation", weight: 0.3 },
+          { key: "market", weight: 0.25 },
+          { key: "capital", weight: 0.25 },
+          { key: "operation", weight: 0.2 },
+        ],
+      },
+    },
+  });
+
+  for (const [index, company] of companies.entries()) {
+    const score = buildDefaultScores(company, index);
+    await prisma.companyScore.upsert({
+      where: { id: `demo-company-score-${company.id}` },
+      update: {
+        ruleId: scoreRule.id,
+        totalScore: score.totalScore,
+        dimensionScores: score.dimensionScores,
+        rank: index + 1,
+        percentile: Number(
+          (((companies.length - index) / companies.length) * 100).toFixed(2),
+        ),
+        generatedAt: new Date(),
+      },
+      create: {
+        id: `demo-company-score-${company.id}`,
+        tenantId,
+        companyId: company.id,
+        ruleId: scoreRule.id,
+        totalScore: score.totalScore,
+        dimensionScores: score.dimensionScores,
+        rank: index + 1,
+        percentile: Number(
+          (((companies.length - index) / companies.length) * 100).toFixed(2),
+        ),
+      },
+    });
+  }
+
+  const hotspotSeeds = [
+    {
+      id: "demo-hotspot-pd1",
+      title: "PD-1 联合疗法在肺癌适应症持续升温",
+      type: "技术热点",
+      score: 88,
+      trend: "上升",
+      eventDate: new Date("2026-02-18T08:00:00.000Z"),
+      summary: "多家企业披露联合疗法二/三期进展，市场关注度显著提升",
+    },
+    {
+      id: "demo-hotspot-adc",
+      title: "ADC 赛道并购与授权交易活跃",
+      type: "市场热点",
+      score: 81,
+      trend: "上升",
+      eventDate: new Date("2026-02-16T08:00:00.000Z"),
+      summary: "跨境 BD 与许可交易增多，头部管线溢价明显",
+    },
+    {
+      id: "demo-hotspot-cell",
+      title: "细胞治疗产能扩建进入兑现期",
+      type: "产业热点",
+      score: 74,
+      trend: "平稳",
+      eventDate: new Date("2026-02-12T08:00:00.000Z"),
+      summary: "产业化与商业化协同推进，供给能力改善",
+    },
+    {
+      id: "demo-hotspot-policy",
+      title: "创新药支付与准入政策持续优化",
+      type: "政策热点",
+      score: 77,
+      trend: "上升",
+      eventDate: new Date("2026-02-10T08:00:00.000Z"),
+      summary: "多地探索支付机制创新，利好高价值创新药落地",
+    },
+  ] as const;
+
+  for (const hotspot of hotspotSeeds) {
+    await prisma.industryHotspot.upsert({
+      where: { id: hotspot.id },
+      update: {
+        tenantId,
+        title: hotspot.title,
+        type: hotspot.type,
+        score: hotspot.score,
+        trend: hotspot.trend,
+        eventDate: hotspot.eventDate,
+        summary: hotspot.summary,
+        details: {
+          source: "seed",
+          confidence: 0.78,
+        },
+      },
+      create: {
+        id: hotspot.id,
+        tenantId,
+        title: hotspot.title,
+        type: hotspot.type,
+        score: hotspot.score,
+        trend: hotspot.trend,
+        eventDate: hotspot.eventDate,
+        summary: hotspot.summary,
+        details: {
+          source: "seed",
+          confidence: 0.78,
+        },
+      },
+    });
+  }
+
+  const trackSeeds = [
+    {
+      id: "demo-track-pd1",
+      name: "PD-1 / PD-L1 免疫治疗",
+      popularity: 87,
+      stage: "成长期",
+      description: "适应症拓展与联合疗法并行推进",
+    },
+    {
+      id: "demo-track-adc",
+      name: "抗体偶联药物（ADC）",
+      popularity: 84,
+      stage: "成长期",
+      description: "临床数据改善推动交易活跃",
+    },
+    {
+      id: "demo-track-cell",
+      name: "细胞治疗",
+      popularity: 72,
+      stage: "萌芽期",
+      description: "制造体系与商业化路径仍在爬坡",
+    },
+    {
+      id: "demo-track-rna",
+      name: "核酸药物",
+      popularity: 69,
+      stage: "萌芽期",
+      description: "递送技术持续突破，应用场景扩展",
+    },
+  ] as const;
+
+  for (const track of trackSeeds) {
+    await prisma.techTrack.upsert({
+      where: { tenantId_name: { tenantId, name: track.name } },
+      update: {
+        popularity: track.popularity,
+        stage: track.stage,
+        description: track.description,
+        metadata: { source: "seed" },
+      },
+      create: {
+        id: track.id,
+        tenantId,
+        name: track.name,
+        popularity: track.popularity,
+        stage: track.stage,
+        description: track.description,
+        metadata: { source: "seed" },
+      },
+    });
+  }
+
+  const primaryCompanies = companies.slice(0, 3);
+  for (const [index, company] of primaryCompanies.entries()) {
+    await prisma.capitalFlowEvent.upsert({
+      where: { id: `demo-capital-${company.id}` },
+      update: {
+        tenantId,
+        eventName: `${company.name} 战略融资轮`,
+        investor: index === 0 ? "某产业基金" : "某创新资本",
+        companyId: company.id,
+        amount: 120 + index * 55,
+        currency: "USD",
+        round: ["B+", "C", "Pre-IPO"][index] ?? "C",
+        eventDate: new Date(`2026-01-${12 + index}T09:00:00.000Z`),
+        metadata: { source: "seed" },
+      },
+      create: {
+        id: `demo-capital-${company.id}`,
+        tenantId,
+        eventName: `${company.name} 战略融资轮`,
+        investor: index === 0 ? "某产业基金" : "某创新资本",
+        companyId: company.id,
+        amount: 120 + index * 55,
+        currency: "USD",
+        round: ["B+", "C", "Pre-IPO"][index] ?? "C",
+        eventDate: new Date(`2026-01-${12 + index}T09:00:00.000Z`),
+        metadata: { source: "seed" },
+      },
+    });
+  }
+
+  const graphCompanyNodes = await Promise.all(
+    companies.slice(0, 4).map((company) =>
+      prisma.graphNode.upsert({
+        where: {
+          tenantId_type_name: {
+            tenantId,
+            type: "Company",
+            name: company.name,
+          },
+        },
+        update: {
+          properties: {
+            companyId: company.id,
+            industry: company.industry,
+            region: company.region,
+          },
+        },
+        create: {
+          id: `demo-node-company-${company.id}`,
+          tenantId,
+          type: "Company",
+          name: company.name,
+          properties: {
+            companyId: company.id,
+            industry: company.industry,
+            region: company.region,
+          },
+        },
+      }),
+    ),
+  );
+
+  const demoDrugNode = await prisma.graphNode.upsert({
+    where: {
+      tenantId_type_name: {
+        tenantId,
+        type: "Drug",
+        name: "PD-1 抑制剂组合",
+      },
+    },
+    update: {
+      properties: { track: "免疫治疗", source: "seed" },
+    },
+    create: {
+      id: "demo-node-drug-pd1-combo",
+      tenantId,
+      type: "Drug",
+      name: "PD-1 抑制剂组合",
+      properties: { track: "免疫治疗", source: "seed" },
+    },
+  });
+
+  for (const companyNode of graphCompanyNodes.slice(0, 3)) {
+    await prisma.graphEdge.upsert({
+      where: {
+        tenantId_sourceId_targetId_type: {
+          tenantId,
+          sourceId: companyNode.id,
+          targetId: demoDrugNode.id,
+          type: "Develops",
+        },
+      },
+      update: {
+        properties: { source: "seed", confidence: 0.8 },
+      },
+      create: {
+        id: `demo-edge-develops-${companyNode.id}`,
+        tenantId,
+        sourceId: companyNode.id,
+        targetId: demoDrugNode.id,
+        type: "Develops",
+        properties: { source: "seed", confidence: 0.8 },
+      },
+    });
+  }
+
+  for (const [index, company] of companies.slice(0, 3).entries()) {
+    const monitored = await prisma.monitoredCompany.upsert({
+      where: { companyId: company.id },
+      update: {
+        tenantId,
+        status: "active",
+        config: { source: "seed", refreshWindowDays: 7 },
+      },
+      create: {
+        id: `demo-monitor-${company.id}`,
+        tenantId,
+        companyId: company.id,
+        status: "active",
+        config: { source: "seed", refreshWindowDays: 7 },
+      },
+    });
+
+    const rule = await prisma.alertRule.upsert({
+      where: { id: `demo-alert-rule-${index + 1}` },
+      update: {
+        tenantId,
+        name:
+          index === 0
+            ? "融资活跃度异常预警"
+            : index === 1
+              ? "临床推进延迟预警"
+              : "舆情负面波动预警",
+        severity: index === 2 ? "high" : "medium",
+        isActive: true,
+        conditions: {
+          metric:
+            index === 0
+              ? "capital_flow_drop"
+              : index === 1
+                ? "clinical_progress_delay"
+                : "negative_sentiment_ratio",
+          operator: index === 1 ? ">" : "<",
+          threshold: index === 2 ? 0.35 : 0.2,
+        },
+      },
+      create: {
+        id: `demo-alert-rule-${index + 1}`,
+        tenantId,
+        name:
+          index === 0
+            ? "融资活跃度异常预警"
+            : index === 1
+              ? "临床推进延迟预警"
+              : "舆情负面波动预警",
+        severity: index === 2 ? "high" : "medium",
+        isActive: true,
+        conditions: {
+          metric:
+            index === 0
+              ? "capital_flow_drop"
+              : index === 1
+                ? "clinical_progress_delay"
+                : "negative_sentiment_ratio",
+          operator: index === 1 ? ">" : "<",
+          threshold: index === 2 ? 0.35 : 0.2,
+        },
+      },
+    });
+
+    const eventId = `demo-risk-${company.id}`;
+    await prisma.riskEvent.upsert({
+      where: { id: eventId },
+      update: {
+        tenantId,
+        monitoredCompanyId: monitored.id,
+        companyId: company.id,
+        type: index === 0 ? "capital_warning" : "operation_warning",
+        title:
+          index === 0
+            ? `${company.name} 融资节奏波动`
+            : `${company.name} 经营指标波动`,
+        severity: index === 2 ? "high" : "medium",
+        description: "系统根据最近 30 天采集数据自动生成的监测事件",
+        occurredAt: new Date(`2026-02-${20 + index}T10:00:00.000Z`),
+        metadata: { source: "seed", generatedBy: "seed-script" },
+      },
+      create: {
+        id: eventId,
+        tenantId,
+        monitoredCompanyId: monitored.id,
+        companyId: company.id,
+        type: index === 0 ? "capital_warning" : "operation_warning",
+        title:
+          index === 0
+            ? `${company.name} 融资节奏波动`
+            : `${company.name} 经营指标波动`,
+        severity: index === 2 ? "high" : "medium",
+        description: "系统根据最近 30 天采集数据自动生成的监测事件",
+        occurredAt: new Date(`2026-02-${20 + index}T10:00:00.000Z`),
+        metadata: { source: "seed", generatedBy: "seed-script" },
+      },
+    });
+
+    await prisma.alert.upsert({
+      where: { id: `demo-alert-${company.id}` },
+      update: {
+        tenantId,
+        monitoredCompanyId: monitored.id,
+        ruleId: rule.id,
+        status: "open",
+        triggeredAt: new Date(`2026-02-${20 + index}T10:10:00.000Z`),
+        payload: { source: "seed", riskEventId: eventId },
+      },
+      create: {
+        id: `demo-alert-${company.id}`,
+        tenantId,
+        monitoredCompanyId: monitored.id,
+        ruleId: rule.id,
+        status: "open",
+        triggeredAt: new Date(`2026-02-${20 + index}T10:10:00.000Z`),
+        payload: { source: "seed", riskEventId: eventId },
+      },
+    });
+  }
+
+  const investmentProfile = await prisma.investmentProfile.upsert({
+    where: { tenantId_name: { tenantId, name: "创新药招商画像（演示）" } },
+    update: {
+      criteria: {
+        industries: ["Biotechnology", "Pharmaceuticals"],
+        regions: ["CN", "US"],
+        keywords: ["肿瘤", "免疫", "抗体", "创新药"],
+      },
+      weights: {
+        industryMatch: 0.4,
+        regionMatch: 0.25,
+        innovation: 0.2,
+        capitalActivity: 0.15,
+      },
+      createdBy: "seed",
+    },
+    create: {
+      id: "demo-investment-profile",
+      tenantId,
+      name: "创新药招商画像（演示）",
+      criteria: {
+        industries: ["Biotechnology", "Pharmaceuticals"],
+        regions: ["CN", "US"],
+        keywords: ["肿瘤", "免疫", "抗体", "创新药"],
+      },
+      weights: {
+        industryMatch: 0.4,
+        regionMatch: 0.25,
+        innovation: 0.2,
+        capitalActivity: 0.15,
+      },
+      createdBy: "seed",
+    },
+  });
+
+  for (const company of companies.slice(0, 3)) {
+    await prisma.investmentProject.upsert({
+      where: { id: `demo-investment-project-${company.id}` },
+      update: {
+        tenantId,
+        name: `${company.name} 招商跟进`,
+        companyId: company.id,
+        profileId: investmentProfile.id,
+        status: "contacting",
+        managerId: "system-seed",
+        notes: {
+          source: "seed",
+          logs: [
+            {
+              message: "已完成首轮画像匹配并进入线索池",
+              createdAt: new Date().toISOString(),
+            },
+          ],
+        },
+      },
+      create: {
+        id: `demo-investment-project-${company.id}`,
+        tenantId,
+        name: `${company.name} 招商跟进`,
+        companyId: company.id,
+        profileId: investmentProfile.id,
+        status: "contacting",
+        managerId: "system-seed",
+        notes: {
+          source: "seed",
+          logs: [
+            {
+              message: "已完成首轮画像匹配并进入线索池",
+              createdAt: new Date().toISOString(),
+            },
+          ],
+        },
+      },
+    });
+  }
+}
+
 async function main() {
   const now = new Date("2026-02-03T00:00:00.000Z");
   const version = "v2026.02";
@@ -534,6 +1076,20 @@ async function main() {
       },
     });
   }
+
+  const demoCompanies = await prisma.company.findMany({
+    where: { tenantId: tenant.id },
+    select: {
+      id: true,
+      name: true,
+      industry: true,
+      region: true,
+    },
+    orderBy: { createdAt: "asc" },
+    take: 8,
+  });
+
+  await seedSubsystemDemoData(tenant.id, demoCompanies);
 }
 
 main()

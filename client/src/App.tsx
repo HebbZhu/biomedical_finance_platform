@@ -4,8 +4,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import PlatformAuthGuard from "@/components/PlatformAuthGuard";
+import DashboardLayout from "@/components/layout/DashboardLayout";
+import LegacyI18nBridge from "@/components/LegacyI18nBridge";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { api } from "@/lib/api";
 import {
   getStoredAccessToken,
@@ -14,6 +17,10 @@ import {
   isPlatformSuperAdmin,
   type AuthCapability,
 } from "@/lib/auth";
+import LoginPage from "@/pages/LoginPage";
+import RegisterPage from "@/pages/RegisterPage";
+import PlatformLoginPage from "@/pages/PlatformLoginPage";
+import IndustryStatusDashboard from "@/pages/IndustryStatusDashboard";
 
 const NewValuation = lazy(() => import("@/pages/NewValuation"));
 const ValuationResult = lazy(() => import("@/pages/ValuationResult"));
@@ -32,6 +39,12 @@ const PlatformAccessPage = lazy(() => import("@/pages/PlatformAccessPage"));
 const PlatformSuperAdminPage = lazy(
   () => import("@/pages/PlatformSuperAdminPage"),
 );
+const PlatformUserOperationsPage = lazy(
+  () => import("@/pages/PlatformUserOperationsPage"),
+);
+const PlatformDataGovernancePage = lazy(
+  () => import("@/pages/PlatformDataGovernancePage"),
+);
 const CompaniesPage = lazy(() => import("@/pages/CompaniesPage"));
 const TransactionAssetGovernancePage = lazy(
   () => import("@/pages/TransactionAssetGovernancePage"),
@@ -48,9 +61,38 @@ const ScoringPage = lazy(() => import("@/pages/ScoringPage"));
 const HotspotsPage = lazy(() => import("@/pages/HotspotsPage"));
 const IntelligencePage = lazy(() => import("@/pages/IntelligencePage"));
 const ChatPage = lazy(() => import("@/pages/ChatPage"));
-const LoginPage = lazy(() => import("@/pages/LoginPage"));
-const RegisterPage = lazy(() => import("@/pages/RegisterPage"));
-const PlatformLoginPage = lazy(() => import("@/pages/PlatformLoginPage"));
+const IndustryHotspotsPage = lazy(() => import("@/pages/IndustryHotspotsPage"));
+const CompanyScoringPage = lazy(() => import("@/pages/CompanyScoringPage"));
+const IndustryMapExplorePage = lazy(
+  () => import("@/pages/IndustryMapExplorePage"),
+);
+const MonitoredCompaniesPage = lazy(
+  () => import("@/pages/operation-monitoring/MonitoredCompaniesPage"),
+);
+const AlertRulesPage = lazy(
+  () => import("@/pages/operation-monitoring/AlertRulesPage"),
+);
+const RiskEventsPage = lazy(
+  () => import("@/pages/operation-monitoring/RiskEventsPage"),
+);
+const InvestmentProfileConfigPage = lazy(
+  () => import("@/pages/investment-attraction/InvestmentProfileConfigPage"),
+);
+const TargetSelectionPage = lazy(
+  () => import("@/pages/investment-attraction/TargetSelectionPage"),
+);
+const CompanyPanoramaPage = lazy(
+  () => import("@/pages/investment-attraction/CompanyPanoramaPage"),
+);
+const ProjectManagementPage = lazy(
+  () => import("@/pages/investment-attraction/ProjectManagementPage"),
+);
+const PolicyServicePlaceholder = lazy(
+  () => import("@/pages/PolicyServicePlaceholder"),
+);
+const EnterpriseServicePlaceholder = lazy(
+  () => import("@/pages/EnterpriseServicePlaceholder"),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -62,18 +104,28 @@ const queryClient = new QueryClient({
 });
 
 function NotFound() {
+  const { t } = useLanguage();
   return (
     <div className="flex h-[50vh] items-center justify-center">
       <div className="text-center">
         <h1 className="text-4xl font-bold">404</h1>
-        <p className="mt-2 text-muted-foreground">Page not found</p>
+        <p className="mt-2 text-muted-foreground">
+          {t("app.notFound", "Page not found")}
+        </p>
       </div>
     </div>
   );
 }
 
 function RedirectTo({ path }: { path: string }) {
-  window.location.href = path;
+  const [location, setLocation] = useLocation();
+
+  useEffect(() => {
+    if (location !== path) {
+      setLocation(path);
+    }
+  }, [location, path, setLocation]);
+
   return null;
 }
 
@@ -108,6 +160,101 @@ function PlatformOnly({
     <PlatformAuthGuard requiredCapability={capability}>
       {children}
     </PlatformAuthGuard>
+  );
+}
+
+function IndustryStatusSubsystem() {
+  return (
+    <DashboardLayout>
+      <Switch>
+        <Route
+          path="/app/industry-status/dashboard"
+          component={IndustryStatusDashboard}
+        />
+        <Route
+          path="/app/industry-status/hotspots"
+          component={IndustryHotspotsPage}
+        />
+        <Route
+          path="/app/industry-status/company-scoring"
+          component={CompanyScoringPage}
+        />
+        <Route component={() => <RedirectTo path="/app/industry-status/dashboard" />} />
+      </Switch>
+    </DashboardLayout>
+  );
+}
+
+function IndustryMapSubsystem() {
+  return (
+    <DashboardLayout>
+      <Switch>
+        <Route path="/app/industry-map/explore" component={IndustryMapExplorePage} />
+        <Route component={() => <RedirectTo path="/app/industry-map/explore" />} />
+      </Switch>
+    </DashboardLayout>
+  );
+}
+
+function OperationMonitoringSubsystem() {
+  return (
+    <DashboardLayout>
+      <Switch>
+        <Route
+          path="/app/operation-monitoring/companies"
+          component={MonitoredCompaniesPage}
+        />
+        <Route path="/app/operation-monitoring/alerts" component={AlertRulesPage} />
+        <Route path="/app/operation-monitoring/events" component={RiskEventsPage} />
+        <Route
+          component={() => <RedirectTo path="/app/operation-monitoring/companies" />}
+        />
+      </Switch>
+    </DashboardLayout>
+  );
+}
+
+function InvestmentAttractionSubsystem() {
+  return (
+    <DashboardLayout>
+      <Switch>
+        <Route
+          path="/app/investment-attraction/profile-config"
+          component={InvestmentProfileConfigPage}
+        />
+        <Route
+          path="/app/investment-attraction/target-selection"
+          component={TargetSelectionPage}
+        />
+        <Route
+          path="/app/investment-attraction/company-panorama/:id"
+          component={CompanyPanoramaPage}
+        />
+        <Route
+          path="/app/investment-attraction/project-management"
+          component={ProjectManagementPage}
+        />
+        <Route
+          component={() => <RedirectTo path="/app/investment-attraction/profile-config" />}
+        />
+      </Switch>
+    </DashboardLayout>
+  );
+}
+
+function PolicyServiceSubsystem() {
+  return (
+    <DashboardLayout>
+      <PolicyServicePlaceholder />
+    </DashboardLayout>
+  );
+}
+
+function EnterpriseServiceSubsystem() {
+  return (
+    <DashboardLayout>
+      <EnterpriseServicePlaceholder />
+    </DashboardLayout>
   );
 }
 
@@ -147,11 +294,12 @@ function RouteAnalyticsTracker() {
 }
 
 function Router() {
+  const { t } = useLanguage();
   return (
     <Suspense
       fallback={
         <div className="flex h-[50vh] items-center justify-center text-sm text-muted-foreground">
-          Loading...
+          {t("app.loading", "Loading...")}
         </div>
       }
     >
@@ -161,7 +309,147 @@ function Router() {
         <Route path="/register" component={RegisterPage} />
         <Route path="/platform/login" component={PlatformLoginPage} />
 
-        <Route path="/" component={() => <RedirectTo path="/chat" />} />
+        <Route
+          path="/industry-status/:rest*"
+          component={() => <RedirectTo path="/app/industry-status/dashboard" />}
+        />
+        <Route
+          path="/industry-map/:rest*"
+          component={() => <RedirectTo path="/app/industry-map/explore" />}
+        />
+        <Route
+          path="/operation-monitoring/:rest*"
+          component={() => <RedirectTo path="/app/operation-monitoring/companies" />}
+        />
+        <Route
+          path="/investment-attraction/:rest*"
+          component={() =>
+            <RedirectTo path="/app/investment-attraction/profile-config" />
+          }
+        />
+        <Route
+          path="/policy-service"
+          component={() => <RedirectTo path="/app/policy-service" />}
+        />
+        <Route
+          path="/enterprise-service"
+          component={() => <RedirectTo path="/app/enterprise-service" />}
+        />
+        <Route path="/chat" component={() => <RedirectTo path="/app/chat" />} />
+        <Route
+          path="/intelligence"
+          component={() => <RedirectTo path="/app/intelligence" />}
+        />
+        <Route
+          path="/settings"
+          component={() => <RedirectTo path="/app/settings" />}
+        />
+        <Route
+          path="/documents"
+          component={() => <RedirectTo path="/app/documents" />}
+        />
+        <Route
+          path="/knowledge"
+          component={() => <RedirectTo path="/app/knowledge" />}
+        />
+        <Route
+          path="/scoring"
+          component={() => <RedirectTo path="/app/scoring" />}
+        />
+        <Route
+          path="/hotspots"
+          component={() => <RedirectTo path="/app/hotspots" />}
+        />
+        <Route
+          path="/companies"
+          component={() => <RedirectTo path="/app/companies" />}
+        />
+        <Route
+          path="/articles"
+          component={() => <RedirectTo path="/app/articles" />}
+        />
+        <Route
+          path="/articles/:id"
+          component={(params: any) => (
+            <RedirectTo path={`/app/articles/${params.id}`} />
+          )}
+        />
+        <Route
+          path="/new-valuation"
+          component={() => <RedirectTo path="/app/new-valuation" />}
+        />
+        <Route
+          path="/valuation"
+          component={() => <RedirectTo path="/app/valuation" />}
+        />
+        <Route
+          path="/valuation/new"
+          component={() => <RedirectTo path="/app/valuation/new" />}
+        />
+        <Route
+          path="/settings-page"
+          component={() => <RedirectTo path="/app/settings-page" />}
+        />
+        <Route
+          path="/content-studio"
+          component={() => <RedirectTo path="/app/content-studio" />}
+        />
+        <Route
+          path="/agents"
+          component={() => <RedirectTo path="/app/agents" />}
+        />
+        <Route
+          path="/agent-tasks"
+          component={() => <RedirectTo path="/app/agent-tasks" />}
+        />
+        <Route
+          path="/company-analyses/:id"
+          component={(params: any) => (
+            <RedirectTo path={`/app/company-analyses/${params.id}`} />
+          )}
+        />
+        <Route
+          path="/valuation/result/:taskId"
+          component={(params: any) => (
+            <RedirectTo path={`/app/valuation/result/${params.taskId}`} />
+          )}
+        />
+        <Route
+          path="/project/:taskId/pipeline/:pipelineIndex"
+          component={(params: any) => (
+            <RedirectTo
+              path={`/app/project/${params.taskId}/pipeline/${params.pipelineIndex}`}
+            />
+          )}
+        />
+
+        <Route
+          path="/app/industry-status/:rest*"
+          component={IndustryStatusSubsystem}
+        />
+        <Route path="/app/industry-map/:rest*" component={IndustryMapSubsystem} />
+        <Route
+          path="/app/operation-monitoring/:rest*"
+          component={OperationMonitoringSubsystem}
+        />
+        <Route
+          path="/app/investment-attraction/:rest*"
+          component={InvestmentAttractionSubsystem}
+        />
+        <Route path="/app/policy-service" component={PolicyServiceSubsystem} />
+        <Route
+          path="/app/enterprise-service"
+          component={EnterpriseServiceSubsystem}
+        />
+
+        <Route
+          path="/"
+          component={() => <RedirectTo path="/app/industry-status/dashboard" />}
+        />
+        <Route
+          path="/app"
+          component={() => <RedirectTo path="/app/industry-status/dashboard" />}
+        />
         <Route
           path="/platform"
           component={() => (
@@ -171,26 +459,26 @@ function Router() {
           )}
         />
 
-        <Route path="/chat" component={ChatPage} />
-        <Route path="/intelligence" component={IntelligencePage} />
-        <Route path="/subscriptions" component={Settings} />
-        <Route path="/settings" component={Settings} />
-        <Route path="/settings-page" component={SettingsPage} />
-        <Route path="/new-valuation" component={NewValuation} />
-        <Route path="/valuation" component={NewValuation} />
-        <Route path="/valuation/new" component={NewValuation} />
-        <Route path="/valuation/result/:taskId" component={ValuationResult} />
+        <Route path="/app/chat" component={ChatPage} />
+        <Route path="/app/intelligence" component={IntelligencePage} />
+        <Route path="/app/subscriptions" component={Settings} />
+        <Route path="/app/settings" component={Settings} />
+        <Route path="/app/settings-page" component={SettingsPage} />
+        <Route path="/app/new-valuation" component={NewValuation} />
+        <Route path="/app/valuation" component={NewValuation} />
+        <Route path="/app/valuation/new" component={NewValuation} />
+        <Route path="/app/valuation/result/:taskId" component={ValuationResult} />
         <Route
-          path="/project/:taskId/pipeline/:pipelineIndex"
+          path="/app/project/:taskId/pipeline/:pipelineIndex"
           component={PipelineDetail}
         />
 
-        <Route path="/documents" component={DocumentsPage} />
-        <Route path="/knowledge" component={KnowledgePage} />
-        <Route path="/knowledge-graph" component={KnowledgeGraphDashboard} />
-        <Route path="/scoring" component={ScoringPage} />
-        <Route path="/hotspots" component={HotspotsPage} />
-        <Route path="/companies" component={CompaniesPage} />
+        <Route path="/app/documents" component={DocumentsPage} />
+        <Route path="/app/knowledge" component={KnowledgePage} />
+        <Route path="/app/knowledge-graph" component={KnowledgeGraphDashboard} />
+        <Route path="/app/scoring" component={ScoringPage} />
+        <Route path="/app/hotspots" component={HotspotsPage} />
+        <Route path="/app/companies" component={CompaniesPage} />
         <Route
           path="/platform/transactions/governance"
           component={() => (
@@ -204,6 +492,22 @@ function Router() {
           component={() => (
             <PlatformOnly capability="analytics.view">
               <Analytics />
+            </PlatformOnly>
+          )}
+        />
+        <Route
+          path="/platform/data-governance"
+          component={() => (
+            <PlatformOnly capability="analytics.view">
+              <PlatformDataGovernancePage />
+            </PlatformOnly>
+          )}
+        />
+        <Route
+          path="/platform/operations"
+          component={() => (
+            <PlatformOnly capability="analytics.view">
+              <PlatformUserOperationsPage />
             </PlatformOnly>
           )}
         />
@@ -266,14 +570,14 @@ function Router() {
         />
 
         <Route
-          path="/company-analyses/:id"
+          path="/app/company-analyses/:id"
           component={CompanyAnalysisDetailPage}
         />
-        <Route path="/articles" component={ArticlesPage} />
-        <Route path="/content-studio" component={ContentStudioPage} />
-        <Route path="/articles/:id" component={ArticleDetailPage} />
-        <Route path="/agents" component={AgentsPage} />
-        <Route path="/agent-tasks" component={AgentTasksPage} />
+        <Route path="/app/articles" component={ArticlesPage} />
+        <Route path="/app/content-studio" component={ContentStudioPage} />
+        <Route path="/app/articles/:id" component={ArticleDetailPage} />
+        <Route path="/app/agents" component={AgentsPage} />
+        <Route path="/app/agent-tasks" component={AgentTasksPage} />
 
         <Route component={NotFound} />
       </Switch>
@@ -282,11 +586,15 @@ function Router() {
 }
 
 function App() {
+  const enableLegacyI18nBridge =
+    import.meta.env.VITE_ENABLE_LEGACY_I18N_BRIDGE === "true";
+
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <LanguageProvider>
           <CurrencyProvider>
+            {enableLegacyI18nBridge ? <LegacyI18nBridge /> : null}
             <Router />
             <Toaster />
           </CurrencyProvider>

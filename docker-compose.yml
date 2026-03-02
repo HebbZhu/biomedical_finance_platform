@@ -36,6 +36,53 @@
     networks:
       - biotech-network
 
+  industry-status-svc:
+    build: ./services/industry-status-svc
+    container_name: industry-status-svc
+    ports:
+      - "3010:3010"
+    environment:
+      NODE_ENV: development
+      PORT: 3010
+      CORS_ORIGIN: http://localhost:3000
+    restart: unless-stopped
+    depends_on:
+      - db
+    networks:
+      - biotech-network
+
+  operation-monitoring-svc:
+    build: ./services/operation-monitoring-svc
+    container_name: operation-monitoring-svc
+    ports:
+      - "3011:3011"
+    environment:
+      NODE_ENV: development
+      PORT: 3011
+      CORS_ORIGIN: http://localhost:3000
+      DATABASE_URL: postgresql://bioval_user:bioval_pass@db:5432/bioval?schema=public
+    restart: unless-stopped
+    depends_on:
+      - db
+    networks:
+      - biotech-network
+
+  investment-attraction-svc:
+    build: ./services/investment-attraction-svc
+    container_name: investment-attraction-svc
+    ports:
+      - "3012:3012"
+    environment:
+      NODE_ENV: development
+      PORT: 3012
+      CORS_ORIGIN: http://localhost:3000
+      DATABASE_URL: postgresql://bioval_user:bioval_pass@db:5432/bioval?schema=public
+    restart: unless-stopped
+    depends_on:
+      - db
+    networks:
+      - biotech-network
+
   kafka:
     image: bitnami/kafka:3.3.1
     container_name: kafka

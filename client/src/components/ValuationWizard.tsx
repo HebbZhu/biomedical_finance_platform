@@ -880,7 +880,7 @@ export default function ValuationWizard({
         onComplete(response.task_id);
       } else {
         // Fallback behavior if no callback provided
-        setLocation(`/?project=${response.task_id}`);
+        setLocation(`/app/new-valuation?project=${response.task_id}`);
       }
     } catch (error) {
       console.error("Submission failed:", error);

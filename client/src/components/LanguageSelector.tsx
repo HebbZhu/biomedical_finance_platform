@@ -1,14 +1,13 @@
-import { useTranslation } from 'react-i18next';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTheme } from 'next-themes';
+import { useLanguage, type Language } from '@/contexts/LanguageContext';
 
 export function LanguageSelector() {
-  const { t, i18n } = useTranslation();
+  const { t, language, setLanguage } = useLanguage();
   const { theme, setTheme } = useTheme();
 
   const handleLanguageChange = (value: string) => {
-    i18n.changeLanguage(value);
-    localStorage.setItem('language', value);
+    setLanguage(value as Language);
   };
 
   const handleThemeChange = (value: string) => {
@@ -17,7 +16,7 @@ export function LanguageSelector() {
 
   return (
     <div className="flex items-center gap-4">
-      <Select value={i18n.language} onValueChange={handleLanguageChange}>
+      <Select value={language} onValueChange={handleLanguageChange}>
         <SelectTrigger className="w-[180px]">
           <SelectValue placeholder={t('common.language')} />
         </SelectTrigger>

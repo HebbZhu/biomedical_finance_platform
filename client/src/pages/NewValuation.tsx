@@ -755,7 +755,7 @@ export default function NewValuation() {
       const response = await api.submitValuation(enterpriseData);
       toast.success("估值计算完成");
       // Redirect to Project Monitor dashboard instead of standalone result page
-      setLocation(`/?project=${response.task_id}`);
+      setLocation(`/app/new-valuation?project=${response.task_id}`);
     } catch (error) {
       console.error("Submission failed:", error);
       const anyErr = error as any;

@@ -1,17 +1,23 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
-  BarChart3,
+  Activity,
   Bell,
-  BookOpen,
+  Briefcase,
   Building2,
   ChevronDown,
   ChevronRight,
+  FolderKanban,
   Flame,
+  Landmark,
+  LayoutDashboard,
   Menu,
-  MessageSquare,
-  PenSquare,
+  Network,
+  Search,
   Settings,
+  Star,
+  Target,
+  TrendingUp,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -32,7 +38,8 @@ type NavSectionDef = {
   section: string;
   label: string;
   icon: React.ReactNode;
-  items: NavItemDef[];
+  items?: NavItemDef[];
+  href?: string;
 };
 
 interface DashboardLayoutProps {
@@ -43,60 +50,100 @@ const buildNavSections = (
   t: (key: string, fallback?: string) => string,
 ): NavSectionDef[] => [
   {
-    section: "main",
-    label: "",
-    icon: null,
+    section: "industry-status",
+    label: t("nav.subsystems.industryStatus", "Industry Status Subsystem"),
+    icon: <TrendingUp className="h-4 w-4" />,
     items: [
       {
-        href: "/chat",
-        label: t("sidebar.chat", "Chat"),
-        icon: <MessageSquare className="h-4 w-4" />,
-      },
-    ],
-  },
-  {
-    section: "user_domain",
-    label: t("sidebar.domains", "Business"),
-    icon: null,
-    items: [
-      {
-        href: "/intelligence",
-        label: t("sidebar.intelligence", "Intelligence"),
-        icon: <Building2 className="h-4 w-4" />,
+        href: "/app/industry-status/dashboard",
+        label: t("nav.pages.industryStatusDashboard", "Industry Trend Dashboard"),
+        icon: <LayoutDashboard className="h-4 w-4" />,
       },
       {
-        href: "/hotspots",
-        label: t("sidebar.hotspots", "Hotspots"),
+        href: "/app/industry-status/hotspots",
+        label: t("nav.pages.industryHotspots", "Industry Hotspot Analysis"),
         icon: <Flame className="h-4 w-4" />,
       },
       {
-        href: "/content-studio",
-        label: t("sidebar.contentStudio", "Content Studio"),
-        icon: <PenSquare className="h-4 w-4" />,
-      },
-      {
-        href: "/knowledge",
-        label: t("sidebar.knowledge", "Knowledge"),
-        icon: <BookOpen className="h-4 w-4" />,
-      },
-      {
-        href: "/valuation",
-        label: t("sidebar.valuation", "Valuation"),
-        icon: <BarChart3 className="h-4 w-4" />,
+        href: "/app/industry-status/company-scoring",
+        label: t("nav.pages.companyScoring", "Company Competitiveness Scoring"),
+        icon: <Star className="h-4 w-4" />,
       },
     ],
   },
   {
-    section: "subscriptions",
-    label: t("sidebar.subscriptions", "Subscriptions"),
-    icon: null,
+    section: "industry-map",
+    label: t("nav.subsystems.industryMap", "Industry Map Subsystem"),
+    icon: <Network className="h-4 w-4" />,
     items: [
       {
-        href: "/subscriptions",
-        label: t("sidebar.mySubscriptions", "My Subscriptions"),
-        icon: <Bell className="h-4 w-4" />,
+        href: "/app/industry-map/explore",
+        label: t("nav.pages.industryMapExplore", "Map Exploration"),
+        icon: <Network className="h-4 w-4" />,
       },
     ],
+  },
+  {
+    section: "operation-monitoring",
+    label: t(
+      "nav.subsystems.operationMonitoring",
+      "Operation Monitoring Subsystem",
+    ),
+    icon: <Activity className="h-4 w-4" />,
+    items: [
+      {
+        href: "/app/operation-monitoring/companies",
+        label: t("nav.pages.monitoredCompanies", "Monitored Companies"),
+        icon: <Building2 className="h-4 w-4" />,
+      },
+      {
+        href: "/app/operation-monitoring/alerts",
+        label: t("nav.pages.alertRules", "Alert Rule Configuration"),
+        icon: <Bell className="h-4 w-4" />,
+      },
+      {
+        href: "/app/operation-monitoring/events",
+        label: t("nav.pages.riskEvents", "Risk Event Timeline"),
+        icon: <Activity className="h-4 w-4" />,
+      },
+    ],
+  },
+  {
+    section: "investment-attraction",
+    label: t(
+      "nav.subsystems.investmentAttraction",
+      "Investment Attraction Subsystem",
+    ),
+    icon: <Target className="h-4 w-4" />,
+    items: [
+      {
+        href: "/app/investment-attraction/profile-config",
+        label: t("nav.pages.investmentProfileConfig", "Profile Configuration"),
+        icon: <Target className="h-4 w-4" />,
+      },
+      {
+        href: "/app/investment-attraction/target-selection",
+        label: t("nav.pages.targetSelection", "Target Enterprise Screening"),
+        icon: <Search className="h-4 w-4" />,
+      },
+      {
+        href: "/app/investment-attraction/project-management",
+        label: t("nav.pages.projectManagement", "Project Management"),
+        icon: <FolderKanban className="h-4 w-4" />,
+      },
+    ],
+  },
+  {
+    section: "policy-service",
+    label: t("nav.subsystems.policyService", "Policy Service Subsystem"),
+    icon: <Landmark className="h-4 w-4" />,
+    href: "/app/policy-service",
+  },
+  {
+    section: "enterprise-service",
+    label: t("nav.subsystems.enterpriseService", "Enterprise Service Subsystem"),
+    icon: <Briefcase className="h-4 w-4" />,
+    href: "/app/enterprise-service",
   },
 ];
 
@@ -108,9 +155,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [sidebarWidth, setSidebarWidth] = useState(280);
   const [isResizing, setIsResizing] = useState(false);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
-    main: true,
-    user_domain: true,
-    subscriptions: true,
+    "industry-status": true,
+    "industry-map": true,
+    "operation-monitoring": true,
+    "investment-attraction": true,
   });
 
   const sections = useMemo(() => buildNavSections(t), [t]);
@@ -160,7 +208,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   };
 
   const NavItem = ({ href, label, icon }: NavItemDef) => {
-    const isActive = location === href;
+    const isActive = location === href || location.startsWith(`${href}/`);
     return (
       <Link href={href}>
         <div
@@ -178,7 +226,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     );
   };
 
-  const NavSection = ({ section, label, icon, items }: NavSectionDef) => {
+  const NavSection = ({ section, label, icon, items, href }: NavSectionDef) => {
+    if (href) {
+      return <NavItem href={href} label={label} icon={icon} />;
+    }
     const isOpen = openSections[section];
     return (
       <Collapsible open={isOpen} onOpenChange={() => toggleSection(section)}>
@@ -194,7 +245,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
         </CollapsibleTrigger>
         <CollapsibleContent className="space-y-1 pl-2">
-          {items.map((item) => (
+          {items?.map((item) => (
             <NavItem key={item.href} {...item} />
           ))}
         </CollapsibleContent>
@@ -221,7 +272,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         <div className="my-2 border-t" />
 
         <NavItem
-          href="/settings"
+          href="/app/settings"
           label={t("sidebar.settings", "Settings")}
           icon={<Settings className="h-4 w-4" />}
         />

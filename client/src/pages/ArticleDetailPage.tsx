@@ -73,7 +73,7 @@ export default function ArticleDetailPage() {
     return { created, updated, publishDate };
   }, [article]);
 
-  const goBack = () => setLocation("/articles");
+  const goBack = () => setLocation("/app/articles");
 
   const handleDelete = async () => {
     if (!id) return;
@@ -81,7 +81,7 @@ export default function ArticleDetailPage() {
       setDeleting(true);
       await api.deleteArticle(id);
       toast({ title: "Deleted", description: "Article removed" });
-      setLocation("/articles");
+      setLocation("/app/articles");
     } catch {
       toast({
         title: "Delete failed",

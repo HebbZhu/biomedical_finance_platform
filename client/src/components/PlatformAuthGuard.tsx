@@ -1,4 +1,4 @@
-import { ReactNode, useEffect } from "react";
+﻿import { ReactNode, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,7 +44,7 @@ export default function PlatformAuthGuard({
               <Button variant="outline" onClick={() => setLocation("/platform/login")}>
                 Switch Platform Account
               </Button>
-              <Button onClick={() => setLocation("/chat")}>Back to User App</Button>
+              <Button onClick={() => setLocation("/app/chat")}>Back to User App</Button>
             </div>
           </CardContent>
         </Card>
