@@ -78,13 +78,13 @@ export default function InvestmentProfileConfigPage() {
           <h1 className="text-3xl font-bold tracking-tight">
             {t(
               "investmentAttraction.profileConfig.title",
-              "Investment Profile Configuration",
+              "招商画像配置",
             )}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {t(
               "investmentAttraction.profileConfig.subtitle",
-              "Manage profile templates across industry chain, region, company size and financing stage.",
+              "管理产业链、区域、企业规模和融资阶段等画像模板。",
             )}
           </p>
         </div>
@@ -92,7 +92,7 @@ export default function InvestmentProfileConfigPage() {
           <DialogTrigger asChild>
             <Button>
               <Plus className="mr-2 h-4 w-4" />
-              {t("investmentAttraction.profileConfig.create", "Create Profile")}
+              {t("investmentAttraction.profileConfig.create", "新建画像")}
             </Button>
           </DialogTrigger>
           <DialogContent className="space-y-4">
@@ -100,7 +100,7 @@ export default function InvestmentProfileConfigPage() {
               <DialogTitle>
                 {t(
                   "investmentAttraction.profileConfig.createTitle",
-                  "Create Investment Profile",
+                  "创建招商画像",
                 )}
               </DialogTitle>
             </DialogHeader>
@@ -109,7 +109,7 @@ export default function InvestmentProfileConfigPage() {
               onChange={(event) => setName(event.target.value)}
               placeholder={t(
                 "investmentAttraction.profileConfig.namePlaceholder",
-                "Profile name",
+                "画像名称",
               )}
             />
             <Input
@@ -117,7 +117,7 @@ export default function InvestmentProfileConfigPage() {
               onChange={(event) => setIndustries(event.target.value)}
               placeholder={t(
                 "investmentAttraction.profileConfig.industryPlaceholder",
-                "Target industries (comma-separated)",
+                "目标产业（逗号分隔）",
               )}
             />
             <Input
@@ -125,7 +125,7 @@ export default function InvestmentProfileConfigPage() {
               onChange={(event) => setRegions(event.target.value)}
               placeholder={t(
                 "investmentAttraction.profileConfig.regionPlaceholder",
-                "Target regions (comma-separated)",
+                "目标区域（逗号分隔）",
               )}
             />
             <Input
@@ -133,7 +133,7 @@ export default function InvestmentProfileConfigPage() {
               onChange={(event) => setStages(event.target.value)}
               placeholder={t(
                 "investmentAttraction.profileConfig.stagePlaceholder",
-                "Financing stages (comma-separated)",
+                "融资阶段（逗号分隔）",
               )}
             />
             <div className="grid grid-cols-2 gap-3">
@@ -142,7 +142,7 @@ export default function InvestmentProfileConfigPage() {
                 onChange={(event) => setMinEmployees(event.target.value)}
                 placeholder={t(
                   "investmentAttraction.profileConfig.minScalePlaceholder",
-                  "Minimum company size",
+                  "最小企业规模",
                 )}
               />
               <Input
@@ -150,7 +150,7 @@ export default function InvestmentProfileConfigPage() {
                 onChange={(event) => setMaxEmployees(event.target.value)}
                 placeholder={t(
                   "investmentAttraction.profileConfig.maxScalePlaceholder",
-                  "Maximum company size",
+                  "最大企业规模",
                 )}
               />
             </div>
@@ -159,7 +159,7 @@ export default function InvestmentProfileConfigPage() {
                 onClick={() => createMutation.mutate()}
                 disabled={!name.trim() || createMutation.isPending}
               >
-                {t("investmentAttraction.profileConfig.save", "Save Profile")}
+                {t("investmentAttraction.profileConfig.save", "保存画像")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -169,18 +169,18 @@ export default function InvestmentProfileConfigPage() {
       <Card>
         <CardHeader>
           <CardTitle>
-            {t("investmentAttraction.profileConfig.listTitle", "Profile Templates")}{" "}
+            {t("investmentAttraction.profileConfig.listTitle", "画像模板")}{" "}
             ({data?.total ?? 0})
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {isLoading ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              {t("investmentAttraction.profileConfig.loading", "Loading...")}
+              {t("investmentAttraction.profileConfig.loading", "加载中...")}
             </div>
           ) : (data?.items.length ?? 0) === 0 ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              {t("investmentAttraction.profileConfig.empty", "No templates")}
+              {t("investmentAttraction.profileConfig.empty", "暂无模板")}
             </div>
           ) : (
             data?.items.map((profile) => (
@@ -192,7 +192,7 @@ export default function InvestmentProfileConfigPage() {
                       <Badge variant="outline">
                         {t(
                           "investmentAttraction.profileConfig.projectCountPrefix",
-                          "Projects",
+                          "项目数",
                         )}{" "}
                         {profile._count?.projects ?? 0}
                       </Badge>
@@ -200,7 +200,7 @@ export default function InvestmentProfileConfigPage() {
                         <Target className="mr-1 h-3 w-3" />
                         {t(
                           "investmentAttraction.profileConfig.templateTag",
-                          "Profile Template",
+                          "画像模板",
                         )}
                       </Badge>
                     </div>
@@ -217,4 +217,3 @@ export default function InvestmentProfileConfigPage() {
     </div>
   );
 }
-

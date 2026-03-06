@@ -898,27 +898,6 @@ export default {
       declining: '下降'
     }
   },
-  auth: {
-    welcome: '欢迎回来',
-    loginDescription: '登录后继续使用平台',
-    login: '登录',
-    loggingIn: '登录中...',
-    loginFailed: '登录失败',
-    register: '注册',
-    registering: '注册中...',
-    registerFailed: '注册失败',
-    email: '邮箱',
-    password: '密码',
-    name: '姓名',
-    namePlaceholder: '请输入姓名',
-    confirmPassword: '确认密码',
-    passwordMismatch: '两次输入的密码不一致',
-    networkError: '网络异常，请稍后重试',
-    noAccount: '还没有账号？',
-    hasAccount: '已有账号？',
-    createAccount: '创建账号',
-    registerDescription: '注册一个新账号'
-  },
   chat: {
     title: '对话助手',
     newChat: '新对话',

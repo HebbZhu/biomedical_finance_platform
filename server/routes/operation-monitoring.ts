@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Response, Router } from "express";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import prisma from "../db/prisma";
@@ -6,11 +6,11 @@ import { getAuthContext } from "../auth";
 
 const router = Router();
 
-const sendSuccess = <T>(res: any, data: T, status = 200) =>
+const sendSuccess = <T>(res: Response, data: T, status = 200) =>
   res.status(status).json({ success: true, data });
 
 const sendError = (
-  res: any,
+  res: Response,
   status: number,
   message: string,
   code = "ERR_GENERIC",
@@ -38,6 +38,18 @@ const EventQuerySchema = z.object({
   severity: z.enum(["low", "medium", "high"]).optional(),
   companyId: z.string().uuid().optional(),
   days: z.coerce.number().int().min(1).max(365).default(30),
+});
+
+const ReportQuerySchema = z.object({
+  monitoredCompanyId: z.string().uuid().optional(),
+  companyId: z.string().uuid().optional(),
+  status: z.string().optional(),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+});
+
+const ReportCreateSchema = z.object({
+  monitoredCompanyId: z.string().uuid(),
+  reportType: z.string().min(1).max(64).optional(),
 });
 
 router.get("/overview", async (req, res) => {
@@ -357,6 +369,203 @@ router.get("/events", async (req, res) => {
       500,
       "获取风险事件失败",
       "RISK_EVENT_LIST_FAILED",
+      error instanceof Error ? error.message : String(error),
+    );
+  }
+});
+
+router.get("/reports", async (req, res) => {
+  const auth = getAuthContext(req);
+  const parsed = ReportQuerySchema.safeParse(req.query);
+  if (!parsed.success) {
+    return sendError(
+      res,
+      400,
+      "查询参数不合法",
+      "VALIDATION_ERROR",
+      parsed.error.flatten(),
+    );
+  }
+
+  try {
+    const rows = await prisma.monitoringReport.findMany({
+      where: {
+        tenantId: auth.tenantId,
+        status: parsed.data.status?.trim() || undefined,
+        monitoredCompanyId: parsed.data.monitoredCompanyId,
+        monitoredCompany: parsed.data.companyId
+          ? { companyId: parsed.data.companyId }
+          : undefined,
+      },
+      include: {
+        monitoredCompany: {
+          include: {
+            company: {
+              select: { id: true, name: true, industry: true, region: true },
+            },
+          },
+        },
+      },
+      orderBy: [{ createdAt: "desc" }],
+      take: parsed.data.limit,
+    });
+
+    return sendSuccess(res, {
+      items: rows,
+      total: rows.length,
+      generatedAt: new Date().toISOString(),
+    });
+  } catch (error) {
+    return sendError(
+      res,
+      500,
+      "获取监测报告列表失败",
+      "MONITORING_REPORT_LIST_FAILED",
+      error instanceof Error ? error.message : String(error),
+    );
+  }
+});
+
+router.post("/reports", async (req, res) => {
+  const auth = getAuthContext(req);
+  const parsed = ReportCreateSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return sendError(
+      res,
+      400,
+      "请求参数不合法",
+      "VALIDATION_ERROR",
+      parsed.error.flatten(),
+    );
+  }
+
+  try {
+    const monitored = await prisma.monitoredCompany.findFirst({
+      where: {
+        id: parsed.data.monitoredCompanyId,
+        tenantId: auth.tenantId,
+      },
+      include: {
+        company: {
+          select: { id: true, name: true, industry: true, region: true },
+        },
+      },
+    });
+    if (!monitored) {
+      return sendError(
+        res,
+        404,
+        "监测企业不存在",
+        "MONITORED_COMPANY_NOT_FOUND",
+      );
+    }
+
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const [events, alerts] = await Promise.all([
+      prisma.riskEvent.findMany({
+        where: {
+          tenantId: auth.tenantId,
+          monitoredCompanyId: monitored.id,
+          occurredAt: { gte: since },
+        },
+        orderBy: { occurredAt: "desc" },
+        take: 200,
+      }),
+      prisma.alert.findMany({
+        where: {
+          tenantId: auth.tenantId,
+          monitoredCompanyId: monitored.id,
+          status: "open",
+        },
+        include: {
+          rule: true,
+        },
+        orderBy: { triggeredAt: "desc" },
+        take: 200,
+      }),
+    ]);
+
+    const severityCounter = { low: 0, medium: 0, high: 0 };
+    for (const event of events) {
+      if (event.severity === "high") severityCounter.high += 1;
+      else if (event.severity === "medium") severityCounter.medium += 1;
+      else severityCounter.low += 1;
+    }
+
+    const recommendations: string[] = [];
+    if (severityCounter.high > 0) {
+      recommendations.push("建议立即组织高风险专项复盘，并明确责任人与处置时限。");
+    }
+    if (alerts.length > 5) {
+      recommendations.push("当前活跃预警较多，建议排查预警规则阈值并优化噪声告警。");
+    }
+    if (events.length === 0) {
+      recommendations.push("近 30 天未发现风险事件，建议维持当前监测频次并持续观察。");
+    }
+    if (recommendations.length === 0) {
+      recommendations.push("建议按周跟踪关键风险指标，关注事件等级变化趋势。");
+    }
+
+    const reportContent = {
+      summary: {
+        companyId: monitored.company.id,
+        companyName: monitored.company.name,
+        reportType: parsed.data.reportType ?? "summary",
+        periodDays: 30,
+        riskEventCount: events.length,
+        highSeverityEventCount: severityCounter.high,
+        openAlertCount: alerts.length,
+      },
+      riskBreakdown: [
+        { severity: "high", count: severityCounter.high },
+        { severity: "medium", count: severityCounter.medium },
+        { severity: "low", count: severityCounter.low },
+      ],
+      latestEvents: events.slice(0, 10).map((event) => ({
+        id: event.id,
+        type: event.type,
+        title: event.title,
+        severity: event.severity,
+        occurredAt: event.occurredAt.toISOString(),
+      })),
+      activeAlerts: alerts.slice(0, 10).map((alert) => ({
+        id: alert.id,
+        ruleName: alert.rule.name,
+        severity: alert.rule.severity,
+        triggeredAt: alert.triggeredAt.toISOString(),
+      })),
+      recommendations,
+      generatedAt: new Date().toISOString(),
+    };
+
+    const created = await prisma.monitoringReport.create({
+      data: {
+        tenantId: auth.tenantId,
+        monitoredCompanyId: monitored.id,
+        reportType: parsed.data.reportType ?? "summary",
+        status: "generated",
+        generatedAt: new Date(),
+        createdBy: auth.userEmail ?? auth.userId ?? "system",
+        content: reportContent as Prisma.InputJsonValue,
+      },
+      include: {
+        monitoredCompany: {
+          include: {
+            company: {
+              select: { id: true, name: true, industry: true, region: true },
+            },
+          },
+        },
+      },
+    });
+
+    return sendSuccess(res, created, 201);
+  } catch (error) {
+    return sendError(
+      res,
+      500,
+      "生成监测报告失败",
+      "MONITORING_REPORT_CREATE_FAILED",
       error instanceof Error ? error.message : String(error),
     );
   }

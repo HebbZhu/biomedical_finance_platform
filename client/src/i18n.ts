@@ -5,44 +5,43 @@ import zhCN from './locales/zh-CN';
 import enUS from './locales/en-US';
 import { subsystemEnUS, subsystemZhCN } from './locales/subsystem-i18n';
 
-type TranslationTree = Record<string, unknown>;
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
-const isRecord = (value: unknown): value is TranslationTree =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-const deepMergeTranslations = (
-  base: TranslationTree,
-  overrides: TranslationTree,
-): TranslationTree => {
-  const merged: TranslationTree = { ...base };
-
-  for (const [key, value] of Object.entries(overrides)) {
-    if (isRecord(value) && isRecord(merged[key])) {
-      merged[key] = deepMergeTranslations(merged[key] as TranslationTree, value);
+const mergeMissing = (
+  base: Record<string, unknown>,
+  extra: Record<string, unknown>,
+) => {
+  const merged: Record<string, unknown> = { ...base };
+  for (const [key, value] of Object.entries(extra)) {
+    if (Object.prototype.hasOwnProperty.call(merged, key)) {
+      const baseValue = merged[key];
+      if (isPlainObject(baseValue) && isPlainObject(value)) {
+        merged[key] = mergeMissing(baseValue, value);
+      }
       continue;
     }
     merged[key] = value;
   }
-
   return merged;
 };
 
-const zhCNTranslation = deepMergeTranslations(
-  zhCN as TranslationTree,
-  subsystemZhCN as TranslationTree,
+const zhTranslation = mergeMissing(
+  zhCN as Record<string, unknown>,
+  subsystemZhCN as Record<string, unknown>,
 );
-const enUSTranslation = deepMergeTranslations(
-  enUS as TranslationTree,
-  subsystemEnUS as TranslationTree,
+const enTranslation = mergeMissing(
+  enUS as Record<string, unknown>,
+  subsystemEnUS as Record<string, unknown>,
 );
 
 const resources = {
   'zh-CN': {
-    translation: zhCNTranslation
+    translation: zhTranslation,
   },
   'en-US': {
-    translation: enUSTranslation
-  }
+    translation: enTranslation,
+  },
 };
 
 i18n
@@ -52,9 +51,6 @@ i18n
     resources,
     lng: localStorage.getItem('language') || 'zh-CN',
     fallbackLng: 'zh-CN',
-    supportedLngs: ['zh-CN', 'en-US'],
-    nonExplicitSupportedLngs: false,
-    load: 'currentOnly',
     interpolation: {
       escapeValue: false
     },

@@ -1,32 +1,32 @@
-# AGENTS.md: The Map for AI Agents
+﻿# AGENTS.md: Repository Documentation Map
 
-This document is the primary entry point for any AI agent interacting with this repository. It serves as a map, providing pointers to the most critical sources of truth. When in doubt, start here.
+This document is the entry point for any AI agent interacting with this repository. The `docs/` directory is the single source of truth.
 
-## 1. Core Principles & Architecture
+## 1. Start Here
 
-- **[ARCHITECTURE.md](./ARCHITECTURE.md)**: The 10,000-foot view of the system. Understand the business domains, code layering, and module relationships before diving into any specific area.
-- **[Core Beliefs](./design-docs/CORE_BELIEFS.md)**: The non-negotiable principles of our agent-first development philosophy. All execution plans and design documents must align with these beliefs.
+- **Docs Index**: `README.md`
+- **Product Scope**: `01-Product/PRODUCT_SCOPE_AND_MODULE_MAP.md`
+- **PRD**: `01-Product/PRODUCT_REQUIREMENTS_PRD_v2.0_2026-03-01.md`
+- **Architecture Baseline**: `02-Architecture/SYSTEM_ARCHITECTURE_BASELINE.md`
+- **Target Architecture**: `02-Architecture/TARGET_ARCHITECTURE_EVOLUTION.md`
+- **Engineering Baseline**: `03-Engineering/ENGINEERING_BASELINE_AND_STANDARDS.md`
 
-## 2. Key Knowledge Domains
+## 2. Key Governance References
 
-This repository is a living knowledge base. The `docs/` directory is the **single source of truth**. Information is organized by type:
+- **Doc Naming Convention**: `04-Governance/DOCUMENT_NAMING_CONVENTION.md`
+- **Release Process**: `04-Governance/RELEASE_PROCESS.md`
+- **Ownership Matrix**: `OWNERSHIP_MATRIX.md`
 
-| Directory        | Purpose               | Description                                                                                                                                                                                                                    |
-| ---------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `design-docs/`   | **"How we think"**    | Contains all technical design documents. Each document is versioned and has a validation status (`Idea`, `Draft`, `In Review`, `Approved`, `Deprecated`). This is where you find the reasoning behind our technical decisions. |
-| `product-specs/` | **"What we build"**   | Detailed product specifications, user stories, and functional requirements. This defines the behavior of the system from a user's perspective.                                                                                 |
-| `exec-plans/`    | **"How we execute"**  | Actionable plans for implementation. Includes active plans, completed plans, and a log of technical debt. This is where you find what needs to be done.                                                                        |
-| `quality/`       | **"How good it is"**  | Contains quality metrics, test plans, and health scores for different parts of the system. Use this to understand the maturity and stability of a module before making changes.                                                |
-| `references/`    | **"What we learned"** | A repository of external articles, papers, and internal research that has informed our decisions.                                                                                                                              |
+## 3. Operating Rules
 
-## 3. How to Contribute
+1. Always align changes with `docs/` before shipping code.
+2. Update the relevant doc(s) in the same change that alters behavior.
+3. Use `pnpm docs:sync` and `pnpm docs:check` before finalizing changes.
 
-As an AI agent, your primary mode of contribution is by reading the knowledge base, understanding the task, and then proposing changes via Pull Requests.
+## 4. Read Order (Minimum)
 
-1.  **Understand the Goal**: Start with the `product-specs/` or `exec-plans/` to understand what needs to be done.
-2.  **Consult the Design**: Refer to the `design-docs/` to understand the intended architecture and constraints.
-3.  **Assess Quality**: Check the `quality/` scores to gauge the risk of your changes.
-4.  **Implement**: Write or modify the code.
-5.  **Update the Truth**: If your change affects any design, plan, or specification, you **must** update the corresponding document in the `docs/` directory within the same Pull Request. The "Documentation Gardener" agent will enforce this.
-
-Your ability to autonomously navigate and contribute to this project depends on keeping this knowledge base alive and accurate.
+1. `01-Product/PRODUCT_SCOPE_AND_MODULE_MAP.md`
+2. `01-Product/PRODUCT_REQUIREMENTS_PRD_v2.0_2026-03-01.md`
+3. `02-Architecture/SYSTEM_ARCHITECTURE_BASELINE.md`
+4. `03-Engineering/ENGINEERING_BASELINE_AND_STANDARDS.md`
+5. `04-Governance/RELEASE_PROCESS.md`

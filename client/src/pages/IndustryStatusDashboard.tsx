@@ -47,7 +47,7 @@ export default function IndustryStatusDashboard() {
   if (isLoading) {
     return (
       <div className="p-6 text-sm text-muted-foreground">
-        {t("industryStatus.dashboard.loading", "Loading...")}
+        {t("industryStatus.dashboard.loading", "加载中...")}
       </div>
     );
   }
@@ -57,18 +57,18 @@ export default function IndustryStatusDashboard() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">
-            {t("industryStatus.dashboard.title", "Industry Trend Dashboard")}
+            {t("industryStatus.dashboard.title", "产业趋势大屏")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {t(
               "industryStatus.dashboard.subtitle",
-              "Aggregated view of trend index, hotspot summary, capital flow and active tracks.",
+              "聚合展示趋势指数、热点摘要、资本流向和活跃技术赛道。",
             )}
           </p>
         </div>
         <Button variant="outline" onClick={() => refetch()}>
           <RefreshCw className="mr-2 h-4 w-4" />
-          {t("industryStatus.dashboard.refresh", "Refresh Data")}
+          {t("industryStatus.dashboard.refresh", "刷新数据")}
         </Button>
       </div>
 
@@ -77,7 +77,7 @@ export default function IndustryStatusDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <TrendingUp className="h-4 w-4 text-blue-600" />
-              {t("industryStatus.dashboard.trendIndex", "Trend Index")}
+              {t("industryStatus.dashboard.trendIndex", "趋势指数")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -91,10 +91,7 @@ export default function IndustryStatusDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <CircleDollarSign className="h-4 w-4 text-emerald-600" />
-              {t(
-                "industryStatus.dashboard.capitalFlowTotal",
-                "Capital Flow Total",
-              )}
+              {t("industryStatus.dashboard.capitalFlowTotal", "资本流动总额")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -108,10 +105,7 @@ export default function IndustryStatusDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <GitBranch className="h-4 w-4 text-purple-600" />
-              {t(
-                "industryStatus.dashboard.activeTrackCount",
-                "Active Tech Tracks",
-              )}
+              {t("industryStatus.dashboard.activeTrackCount", "活跃技术赛道")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -125,7 +119,7 @@ export default function IndustryStatusDashboard() {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">
-            {t("industryStatus.dashboard.hotspotTrend", "Hotspot Trend")}
+            {t("industryStatus.dashboard.hotspotTrend", "热点趋势")}
           </CardTitle>
         </CardHeader>
         <CardContent className="h-80">
@@ -150,7 +144,7 @@ export default function IndustryStatusDashboard() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <Flame className="h-5 w-5 text-orange-500" />
-            {t("industryStatus.dashboard.hotspotSummary", "Hotspot Summary")}
+            {t("industryStatus.dashboard.hotspotSummary", "热点摘要")}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -158,10 +152,10 @@ export default function IndustryStatusDashboard() {
             const trend = normalizeTrend(item.trend);
             const trendLabel =
               trend === "rising"
-                ? t("industryStatus.hotspots.trendRising", "Rising")
+                ? t("industryStatus.hotspots.trendRising", "上升")
                 : trend === "declining"
-                  ? t("industryStatus.hotspots.trendDeclining", "Declining")
-                  : t("industryStatus.hotspots.trendStable", "Stable");
+                  ? t("industryStatus.hotspots.trendDeclining", "下降")
+                  : t("industryStatus.hotspots.trendStable", "平稳");
 
             return (
               <div
@@ -171,7 +165,7 @@ export default function IndustryStatusDashboard() {
                 <div>
                   <p className="font-medium">{item.title}</p>
                   <p className="text-xs text-muted-foreground">
-                    {t("industryStatus.dashboard.trendLabel", "Trend")}:{" "}
+                    {t("industryStatus.dashboard.trendLabel", "趋势")}:{" "}
                     {trendLabel}
                   </p>
                 </div>
@@ -186,4 +180,3 @@ export default function IndustryStatusDashboard() {
     </div>
   );
 }
-

@@ -1,4 +1,4 @@
-﻿const enUS = {
+﻿﻿﻿﻿﻿﻿﻿﻿﻿const enUS = {
   errors: {
     internalError: "Internal server error",
     notFound: "Resource not found",

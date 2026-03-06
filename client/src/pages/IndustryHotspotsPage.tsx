@@ -72,18 +72,18 @@ export default function IndustryHotspotsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">
-            {t("industryStatus.hotspots.title", "Industry Hotspot Analysis")}
+            {t("industryStatus.hotspots.title", "产业热点分析")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {t(
               "industryStatus.hotspots.subtitle",
-              "Search hotspots and filter by trend and category.",
+              "支持热点检索，并按趋势与类别进行筛选。",
             )}
           </p>
         </div>
         <Button variant="outline" onClick={() => refetch()}>
           <RefreshCw className="mr-2 h-4 w-4" />
-          {t("industryStatus.hotspots.refresh", "Refresh")}
+          {t("industryStatus.hotspots.refresh", "刷新")}
         </Button>
       </div>
 
@@ -94,7 +94,7 @@ export default function IndustryHotspotsPage() {
             <Input
               placeholder={t(
                 "industryStatus.hotspots.searchPlaceholder",
-                "Search hotspot keywords...",
+                "请输入热点关键词...",
               )}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -108,27 +108,24 @@ export default function IndustryHotspotsPage() {
           >
             <SelectTrigger>
               <SelectValue
-                placeholder={t(
-                  "industryStatus.hotspots.typePlaceholder",
-                  "Hotspot Type",
-                )}
+                placeholder={t("industryStatus.hotspots.typePlaceholder", "热点类型")}
               />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">
-                {t("industryStatus.hotspots.typeAll", "All Types")}
+                {t("industryStatus.hotspots.typeAll", "全部类型")}
               </SelectItem>
               <SelectItem value="tech">
-                {t("industryStatus.hotspots.typeTech", "Technology Hotspot")}
+                {t("industryStatus.hotspots.typeTech", "技术热点")}
               </SelectItem>
               <SelectItem value="market">
-                {t("industryStatus.hotspots.typeMarket", "Market Hotspot")}
+                {t("industryStatus.hotspots.typeMarket", "市场热点")}
               </SelectItem>
               <SelectItem value="industry">
-                {t("industryStatus.hotspots.typeIndustry", "Industry Hotspot")}
+                {t("industryStatus.hotspots.typeIndustry", "产业热点")}
               </SelectItem>
               <SelectItem value="policy">
-                {t("industryStatus.hotspots.typePolicy", "Policy Hotspot")}
+                {t("industryStatus.hotspots.typePolicy", "政策热点")}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -139,24 +136,21 @@ export default function IndustryHotspotsPage() {
           >
             <SelectTrigger>
               <SelectValue
-                placeholder={t(
-                  "industryStatus.hotspots.trendPlaceholder",
-                  "Trend",
-                )}
+                placeholder={t("industryStatus.hotspots.trendPlaceholder", "趋势")}
               />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">
-                {t("industryStatus.hotspots.trendAll", "All Trends")}
+                {t("industryStatus.hotspots.trendAll", "全部趋势")}
               </SelectItem>
               <SelectItem value="rising">
-                {t("industryStatus.hotspots.trendRising", "Rising")}
+                {t("industryStatus.hotspots.trendRising", "上升")}
               </SelectItem>
               <SelectItem value="stable">
-                {t("industryStatus.hotspots.trendStable", "Stable")}
+                {t("industryStatus.hotspots.trendStable", "平稳")}
               </SelectItem>
               <SelectItem value="declining">
-                {t("industryStatus.hotspots.trendDeclining", "Declining")}
+                {t("industryStatus.hotspots.trendDeclining", "下降")}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -167,18 +161,17 @@ export default function IndustryHotspotsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <Filter className="h-5 w-5" />
-            {t("industryStatus.hotspots.listTitle", "Hotspot List")} (
-            {data?.total ?? 0})
+            {t("industryStatus.hotspots.listTitle", "热点列表")} ({data?.total ?? 0})
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {isLoading ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              {t("industryStatus.hotspots.loading", "Loading...")}
+              {t("industryStatus.hotspots.loading", "加载中...")}
             </div>
           ) : (data?.items?.length ?? 0) === 0 ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              {t("industryStatus.hotspots.empty", "No matching results")}
+              {t("industryStatus.hotspots.empty", "暂无匹配结果")}
             </div>
           ) : (
             data?.items.map((item) => {
@@ -186,18 +179,18 @@ export default function IndustryHotspotsPage() {
               const typeCode = normalizeType(item.type);
               const trendLabel =
                 trendCode === "rising"
-                  ? t("industryStatus.hotspots.trendRising", "Rising")
+                  ? t("industryStatus.hotspots.trendRising", "上升")
                   : trendCode === "declining"
-                    ? t("industryStatus.hotspots.trendDeclining", "Declining")
-                    : t("industryStatus.hotspots.trendStable", "Stable");
+                    ? t("industryStatus.hotspots.trendDeclining", "下降")
+                    : t("industryStatus.hotspots.trendStable", "平稳");
               const typeLabel =
                 typeCode === "tech"
-                  ? t("industryStatus.hotspots.typeTech", "Technology Hotspot")
+                  ? t("industryStatus.hotspots.typeTech", "技术热点")
                   : typeCode === "market"
-                    ? t("industryStatus.hotspots.typeMarket", "Market Hotspot")
+                    ? t("industryStatus.hotspots.typeMarket", "市场热点")
                     : typeCode === "policy"
-                      ? t("industryStatus.hotspots.typePolicy", "Policy Hotspot")
-                      : t("industryStatus.hotspots.typeIndustry", "Industry Hotspot");
+                      ? t("industryStatus.hotspots.typePolicy", "政策热点")
+                      : t("industryStatus.hotspots.typeIndustry", "产业热点");
 
               return (
                 <div
@@ -239,4 +232,3 @@ export default function IndustryHotspotsPage() {
     </div>
   );
 }
-

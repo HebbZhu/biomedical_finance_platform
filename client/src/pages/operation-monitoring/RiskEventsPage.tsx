@@ -13,11 +13,11 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 
+type SeverityFilter = "all" | "low" | "medium" | "high";
+
 export default function RiskEventsPage() {
   const { t } = useLanguage();
-  const [severity, setSeverity] = useState<"all" | "low" | "medium" | "high">(
-    "all",
-  );
+  const [severity, setSeverity] = useState<SeverityFilter>("all");
   const [days, setDays] = useState("30");
 
   const params = useMemo(
@@ -37,39 +37,39 @@ export default function RiskEventsPage() {
     <div className="space-y-6 p-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">
-          {t("operationMonitoring.events.title", "Risk Events Timeline")}
+          {t("operationMonitoring.events.title", "风险事件时间线")}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {t(
             "operationMonitoring.events.subtitle",
-            "Filter events by severity and time range and inspect details.",
+            "按严重等级与时间范围筛选事件并查看详情。",
           )}
         </p>
       </div>
 
       <Card>
         <CardContent className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2">
-          <Select value={severity} onValueChange={(value) => setSeverity(value as any)}>
+          <Select value={severity} onValueChange={(value) => setSeverity(value as SeverityFilter)}>
             <SelectTrigger>
               <SelectValue
                 placeholder={t(
                   "operationMonitoring.events.severityPlaceholder",
-                  "Severity",
+                  "严重等级",
                 )}
               />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">
-                {t("operationMonitoring.events.severityAll", "All Severities")}
+                {t("operationMonitoring.events.severityAll", "全部等级")}
               </SelectItem>
               <SelectItem value="low">
-                {t("operationMonitoring.common.severityLow", "Low")}
+                {t("operationMonitoring.common.severityLow", "低")}
               </SelectItem>
               <SelectItem value="medium">
-                {t("operationMonitoring.common.severityMedium", "Medium")}
+                {t("operationMonitoring.common.severityMedium", "中")}
               </SelectItem>
               <SelectItem value="high">
-                {t("operationMonitoring.common.severityHigh", "High")}
+                {t("operationMonitoring.common.severityHigh", "高")}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -78,19 +78,19 @@ export default function RiskEventsPage() {
               <SelectValue
                 placeholder={t(
                   "operationMonitoring.events.timeRangePlaceholder",
-                  "Time Range",
+                  "时间范围",
                 )}
               />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="7">
-                {t("operationMonitoring.events.range7", "Last 7 days")}
+                {t("operationMonitoring.events.range7", "近 7 天")}
               </SelectItem>
               <SelectItem value="30">
-                {t("operationMonitoring.events.range30", "Last 30 days")}
+                {t("operationMonitoring.events.range30", "近 30 天")}
               </SelectItem>
               <SelectItem value="90">
-                {t("operationMonitoring.events.range90", "Last 90 days")}
+                {t("operationMonitoring.events.range90", "近 90 天")}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -100,18 +100,18 @@ export default function RiskEventsPage() {
       <Card>
         <CardHeader>
           <CardTitle>
-            {t("operationMonitoring.events.listTitle", "Event List")} (
+            {t("operationMonitoring.events.listTitle", "事件列表")} (
             {data?.total ?? 0})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              {t("operationMonitoring.events.loading", "Loading...")}
+              {t("operationMonitoring.events.loading", "加载中...")}
             </div>
           ) : (data?.items.length ?? 0) === 0 ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              {t("operationMonitoring.events.empty", "No events")}
+              {t("operationMonitoring.events.empty", "暂无事件")}
             </div>
           ) : (
             <div className="space-y-4">
@@ -128,8 +128,9 @@ export default function RiskEventsPage() {
                       <div>
                         <p className="font-medium">{event.title}</p>
                         <p className="text-xs text-muted-foreground">
-                          {t("operationMonitoring.events.companyPrefix", "Company")}
-                          : {event.company?.name ?? event.companyId}
+                          {t("operationMonitoring.events.companyPrefix", "企业")}:
+                          {" "}
+                          {event.company?.name ?? event.companyId}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -143,13 +144,10 @@ export default function RiskEventsPage() {
                           }
                         >
                           {event.severity === "high"
-                            ? t("operationMonitoring.common.severityHigh", "High")
+                            ? t("operationMonitoring.common.severityHigh", "高")
                             : event.severity === "medium"
-                              ? t(
-                                  "operationMonitoring.common.severityMedium",
-                                  "Medium",
-                                )
-                              : t("operationMonitoring.common.severityLow", "Low")}
+                              ? t("operationMonitoring.common.severityMedium", "中")
+                              : t("operationMonitoring.common.severityLow", "低")}
                         </Badge>
                         <span className="flex items-center gap-1 text-xs text-muted-foreground">
                           <Clock3 className="h-3 w-3" />
@@ -159,10 +157,7 @@ export default function RiskEventsPage() {
                     </div>
                     <p className="mt-2 text-sm text-muted-foreground">
                       {event.description ||
-                        t(
-                          "operationMonitoring.events.noDescription",
-                          "No additional description",
-                        )}
+                        t("operationMonitoring.events.noDescription", "暂无补充描述")}
                     </p>
                   </div>
                 </div>
@@ -174,4 +169,3 @@ export default function RiskEventsPage() {
     </div>
   );
 }
-

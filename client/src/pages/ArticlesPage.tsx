@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useState } from "react";
+﻿﻿﻿﻿﻿﻿﻿﻿import React, { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import {
@@ -96,7 +96,7 @@ export default function ArticlesPage() {
               {t('articles.description')}
             </p>
           </div>
-          <Button onClick={() => setLocation("/app/articles/new")}>
+          <Button onClick={() => setLocation("/articles/new")}>
             {t('articles.newArticle')}
           </Button>
         </div>
@@ -154,7 +154,7 @@ export default function ArticlesPage() {
                               variant="outline"
                               size="sm"
                               onClick={() =>
-                                setLocation(`/app/articles/${article.id}`)
+                                setLocation(`/articles/${article.id}`)
                               }
                             >
                               <Eye className="mr-1 h-4 w-4" />

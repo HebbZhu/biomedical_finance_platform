@@ -158,12 +158,12 @@ export default function IndustryMapExplorePage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">
-            {t("industryMap.explore.title", "Map Exploration")}
+            {t("industryMap.explore.title", "图谱探索")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {t(
               "industryMap.explore.subtitle",
-              "Supports entity search, graph zoom/pan, and node detail inspection.",
+              "支持实体检索、图谱缩放拖拽和节点详情查看。",
             )}
           </p>
         </div>
@@ -176,7 +176,7 @@ export default function IndustryMapExplorePage() {
             <Input
               placeholder={t(
                 "industryMap.explore.placeholder",
-                "Enter entity name, e.g. Hengrui, PD-1, EGFR",
+                "请输入实体名称，例如恒瑞、PD-1、EGFR",
               )}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -189,11 +189,11 @@ export default function IndustryMapExplorePage() {
             />
           </div>
           <Button onClick={() => setSubmittedQuery(query.trim())}>
-            {t("industryMap.explore.search", "Search Graph")}
+            {t("industryMap.explore.search", "检索图谱")}
           </Button>
           <Button variant="outline" onClick={() => refetch()}>
             <RefreshCw className="mr-2 h-4 w-4" />
-            {t("industryMap.explore.refresh", "Refresh")}
+            {t("industryMap.explore.refresh", "刷新")}
           </Button>
         </CardContent>
       </Card>
@@ -203,13 +203,13 @@ export default function IndustryMapExplorePage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <Network className="h-5 w-5 text-blue-600" />
-              {t("industryMap.explore.canvasTitle", "Industry Graph Canvas")}
+              {t("industryMap.explore.canvasTitle", "产业图谱画布")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             {isLoading ? (
               <div className="py-20 text-center text-sm text-muted-foreground">
-                {t("industryMap.explore.loading", "Graph is loading...")}
+                {t("industryMap.explore.loading", "图谱加载中...")}
               </div>
             ) : (
               <div
@@ -223,7 +223,7 @@ export default function IndustryMapExplorePage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">
-              {t("industryMap.explore.nodeDetail", "Node Details")}
+              {t("industryMap.explore.nodeDetail", "节点详情")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -231,19 +231,19 @@ export default function IndustryMapExplorePage() {
               <>
                 <div>
                   <p className="text-sm text-muted-foreground">
-                    {t("industryMap.explore.nodeName", "Name")}
+                    {t("industryMap.explore.nodeName", "名称")}
                   </p>
                   <p className="font-medium">{selectedNode.name}</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">
-                    {t("industryMap.explore.nodeType", "Type")}
+                    {t("industryMap.explore.nodeType", "类型")}
                   </p>
                   <p className="font-medium">{selectedNode.type}</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">
-                    {t("industryMap.explore.nodeProps", "Properties")}
+                    {t("industryMap.explore.nodeProps", "属性")}
                   </p>
                   <pre className="max-h-[360px] overflow-auto rounded-md bg-muted p-2 text-xs">
                     {JSON.stringify(selectedNode.properties, null, 2)}
@@ -252,10 +252,7 @@ export default function IndustryMapExplorePage() {
               </>
             ) : (
               <p className="text-sm text-muted-foreground">
-                {t(
-                  "industryMap.explore.empty",
-                  "Click any node to view details.",
-                )}
+                {t("industryMap.explore.empty", "点击任意节点查看详细信息。")}
               </p>
             )}
           </CardContent>
@@ -264,4 +261,3 @@ export default function IndustryMapExplorePage() {
     </div>
   );
 }
-

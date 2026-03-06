@@ -63,8 +63,20 @@ const IntelligencePage = lazy(() => import("@/pages/IntelligencePage"));
 const ChatPage = lazy(() => import("@/pages/ChatPage"));
 const IndustryHotspotsPage = lazy(() => import("@/pages/IndustryHotspotsPage"));
 const CompanyScoringPage = lazy(() => import("@/pages/CompanyScoringPage"));
+const IndustryTechTracksPage = lazy(
+  () => import("@/pages/IndustryTechTracksPage"),
+);
+const IndustryCapitalFlowPage = lazy(
+  () => import("@/pages/IndustryCapitalFlowPage"),
+);
 const IndustryMapExplorePage = lazy(
   () => import("@/pages/IndustryMapExplorePage"),
+);
+const IndustryMapPathAnalysisPage = lazy(
+  () => import("@/pages/IndustryMapPathAnalysisPage"),
+);
+const MonitoringDashboardPage = lazy(
+  () => import("@/pages/operation-monitoring/MonitoringDashboardPage"),
 );
 const MonitoredCompaniesPage = lazy(
   () => import("@/pages/operation-monitoring/MonitoredCompaniesPage"),
@@ -74,6 +86,12 @@ const AlertRulesPage = lazy(
 );
 const RiskEventsPage = lazy(
   () => import("@/pages/operation-monitoring/RiskEventsPage"),
+);
+const MonitoringReportsPage = lazy(
+  () => import("@/pages/operation-monitoring/MonitoringReportsPage"),
+);
+const InvestmentDashboardPage = lazy(
+  () => import("@/pages/investment-attraction/InvestmentDashboardPage"),
 );
 const InvestmentProfileConfigPage = lazy(
   () => import("@/pages/investment-attraction/InvestmentProfileConfigPage"),
@@ -179,6 +197,14 @@ function IndustryStatusSubsystem() {
           path="/app/industry-status/company-scoring"
           component={CompanyScoringPage}
         />
+        <Route
+          path="/app/industry-status/tech-tracks"
+          component={IndustryTechTracksPage}
+        />
+        <Route
+          path="/app/industry-status/capital-flow"
+          component={IndustryCapitalFlowPage}
+        />
         <Route component={() => <RedirectTo path="/app/industry-status/dashboard" />} />
       </Switch>
     </DashboardLayout>
@@ -190,6 +216,10 @@ function IndustryMapSubsystem() {
     <DashboardLayout>
       <Switch>
         <Route path="/app/industry-map/explore" component={IndustryMapExplorePage} />
+        <Route
+          path="/app/industry-map/path-analysis"
+          component={IndustryMapPathAnalysisPage}
+        />
         <Route component={() => <RedirectTo path="/app/industry-map/explore" />} />
       </Switch>
     </DashboardLayout>
@@ -201,13 +231,21 @@ function OperationMonitoringSubsystem() {
     <DashboardLayout>
       <Switch>
         <Route
+          path="/app/operation-monitoring/dashboard"
+          component={MonitoringDashboardPage}
+        />
+        <Route
           path="/app/operation-monitoring/companies"
           component={MonitoredCompaniesPage}
         />
         <Route path="/app/operation-monitoring/alerts" component={AlertRulesPage} />
         <Route path="/app/operation-monitoring/events" component={RiskEventsPage} />
         <Route
-          component={() => <RedirectTo path="/app/operation-monitoring/companies" />}
+          path="/app/operation-monitoring/reports"
+          component={MonitoringReportsPage}
+        />
+        <Route
+          component={() => <RedirectTo path="/app/operation-monitoring/dashboard" />}
         />
       </Switch>
     </DashboardLayout>
@@ -218,6 +256,10 @@ function InvestmentAttractionSubsystem() {
   return (
     <DashboardLayout>
       <Switch>
+        <Route
+          path="/app/investment-attraction/dashboard"
+          component={InvestmentDashboardPage}
+        />
         <Route
           path="/app/investment-attraction/profile-config"
           component={InvestmentProfileConfigPage}
@@ -235,7 +277,7 @@ function InvestmentAttractionSubsystem() {
           component={ProjectManagementPage}
         />
         <Route
-          component={() => <RedirectTo path="/app/investment-attraction/profile-config" />}
+          component={() => <RedirectTo path="/app/investment-attraction/dashboard" />}
         />
       </Switch>
     </DashboardLayout>
@@ -319,13 +361,11 @@ function Router() {
         />
         <Route
           path="/operation-monitoring/:rest*"
-          component={() => <RedirectTo path="/app/operation-monitoring/companies" />}
+          component={() => <RedirectTo path="/app/operation-monitoring/dashboard" />}
         />
         <Route
           path="/investment-attraction/:rest*"
-          component={() =>
-            <RedirectTo path="/app/investment-attraction/profile-config" />
-          }
+          component={() => <RedirectTo path="/app/investment-attraction/dashboard" />}
         />
         <Route
           path="/policy-service"

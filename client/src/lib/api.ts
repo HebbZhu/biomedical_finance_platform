@@ -2,7 +2,6 @@ import axios from "axios";
 import { EnterpriseInputSchema } from "@shared/schema";
 import { buildPlatformOpsApi } from "./api-platform-ops";
 import type { AuthCapability } from "./auth";
-import type { GraphData } from "@/types/graph.types";
 import type {
   AnalyticsEvent,
   AnalyticsEventTrack,
@@ -401,133 +400,6 @@ export interface AnalyticsEventsResponse {
   events: AnalyticsEvent[];
 }
 
-export interface PlatformOperationLogsResponse {
-  days: number;
-  total: number;
-  count: number;
-  offset: number;
-  limit: number;
-  events: AnalyticsEvent[];
-}
-
-export interface PlatformOperationSummary {
-  days: number;
-  total: number;
-  uniqueActors: number;
-  surfaceBreakdown: Array<{ surface: string; count: number }>;
-  methodBreakdown: Array<{ method: string; count: number }>;
-  statusBreakdown: Array<{ statusClass: string; count: number }>;
-  topPaths: Array<{ path: string; count: number }>;
-  topActors: Array<{ actor: string; count: number }>;
-}
-
-export interface IndustryStatusOverviewResponse {
-  trendIndex: number;
-  hotspotsSummary: Array<{
-    id: string;
-    title: string;
-    score: number;
-    trend: string;
-  }>;
-  capitalFlowTotal: number;
-  activeTrackCount: number;
-  hotspotCount?: number;
-  generatedAt: string;
-}
-
-export interface IndustryHotspotRow {
-  id: string;
-  title: string;
-  type: string;
-  score: number;
-  trend: string;
-  eventDate: string;
-  summary?: string;
-}
-
-export interface IndustryCompanyScoreResponse {
-  companyId: string;
-  companyName: string;
-  totalScore: number;
-  dimensions: Array<{
-    name: string;
-    score: number;
-    weight: number;
-    description?: string;
-  }>;
-  generatedAt: string;
-}
-
-export interface MonitoredCompanyRow {
-  id: string;
-  companyId: string;
-  status: string;
-  config: Record<string, unknown>;
-  company: {
-    id: string;
-    name: string;
-    industry?: string;
-    region?: string;
-  };
-  _count?: {
-    alerts: number;
-    events: number;
-    reports: number;
-  };
-}
-
-export interface MonitoringAlertRuleRow {
-  id: string;
-  name: string;
-  conditions: Record<string, unknown>;
-  severity: "low" | "medium" | "high";
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface RiskEventRow {
-  id: string;
-  companyId: string;
-  type: string;
-  title: string;
-  severity: "low" | "medium" | "high";
-  occurredAt: string;
-  description?: string;
-  company?: {
-    id: string;
-    name: string;
-    industry?: string;
-    region?: string;
-  };
-}
-
-export interface InvestmentProfileRow {
-  id: string;
-  name: string;
-  criteria: Record<string, unknown>;
-  weights: Record<string, unknown>;
-  _count?: { projects: number };
-}
-
-export interface InvestmentProjectRow {
-  id: string;
-  name: string;
-  status: "potential" | "contacting" | "negotiating" | "won" | "lost";
-  managerId: string;
-  notes?: Record<string, unknown>;
-  company: {
-    id: string;
-    name: string;
-    industry?: string;
-    region?: string;
-  };
-  profile: {
-    id: string;
-    name: string;
-  };
-}
-
 export interface AnalysisMaterialDocument {
   id: string;
   title: string;
@@ -730,6 +602,383 @@ export type {
   AgentTask,
 } from "@shared/schema";
 
+export interface PlatformOperationSummary {
+  days: number;
+  total: number;
+  uniqueActors: number;
+  methodBreakdown: Array<{ method: string; count: number }>;
+  surfaceBreakdown: Array<{ surface: string; count: number }>;
+  topPaths: Array<{ path: string; count: number }>;
+  topActors: Array<{ actor: string; count: number }>;
+  generatedAt: string;
+}
+
+export interface PlatformOperationLogsResponse {
+  days: number;
+  limit: number;
+  total: number;
+  count: number;
+  events: AnalyticsEvent[];
+}
+
+export interface IndustryStatusOverviewResponse {
+  trendIndex: number;
+  hotspotsSummary: Array<{
+    id: string;
+    title: string;
+    score: number;
+    trend: string;
+  }>;
+  capitalFlowTotal: number;
+  activeTrackCount: number;
+  hotspotCount: number;
+  generatedAt: string;
+}
+
+export interface IndustryHotspotRow {
+  id: string;
+  title: string;
+  type: string;
+  score: number;
+  trend: string;
+  eventDate: string;
+}
+
+export interface IndustryHotspotListResponse {
+  items: IndustryHotspotRow[];
+  total: number;
+  generatedAt: string;
+}
+
+export interface CompanyScoreDimension {
+  name: string;
+  score: number;
+  weight: number;
+  description?: string;
+}
+
+export interface IndustryCompanyScoreResponse {
+  companyId: string;
+  companyName: string;
+  totalScore: number;
+  dimensions: CompanyScoreDimension[];
+  generatedAt: string;
+}
+
+export interface IndustryTechTrackRow {
+  id: string;
+  name: string;
+  popularity: number;
+  stage: string;
+  description?: string | null;
+  metadata?: Record<string, unknown> | null;
+  updatedAt?: string;
+}
+
+export interface IndustryTechTrackListResponse {
+  items: IndustryTechTrackRow[];
+  total: number;
+  stageDistribution: Array<{
+    stage: string;
+    count: number;
+    avgPopularity: number;
+  }>;
+  generatedAt: string;
+}
+
+export interface IndustryTechTrackDetailResponse {
+  track: IndustryTechTrackRow;
+  benchmark: {
+    stageAveragePopularity: number;
+    popularityRank: number;
+  };
+  relatedCompanies: Array<{
+    id: string;
+    name: string;
+    industry?: string | null;
+    region?: string | null;
+    latestScore?: { totalScore: number; generatedAt: string };
+  }>;
+  recentCapitalEvents: Array<{
+    id: string;
+    eventName: string;
+    investor?: string | null;
+    amount: number;
+    currency: string;
+    round?: string | null;
+    eventDate: string;
+    company: {
+      id: string;
+      name: string;
+      industry?: string | null;
+      region?: string | null;
+    };
+  }>;
+  generatedAt: string;
+}
+
+export interface CapitalFlowEventRow {
+  id: string;
+  eventName: string;
+  investor?: string | null;
+  amount: number;
+  currency: string;
+  round?: string | null;
+  eventDate: string;
+  company: {
+    id: string;
+    name: string;
+    industry?: string | null;
+    region?: string | null;
+  };
+}
+
+export interface IndustryCapitalFlowResponse {
+  items: CapitalFlowEventRow[];
+  total: number;
+  totalAmount: number;
+  averageAmount: number;
+  trendByMonth: Array<{ month: string; amount: number; count: number }>;
+  distributionByRound: Array<{ round: string; count: number; amount: number }>;
+  generatedAt: string;
+}
+
+export interface IndustryGraphDataResponse {
+  nodes: Array<{
+    id: string;
+    type: string;
+    name: string;
+    properties: Record<string, unknown>;
+  }>;
+  edges: Array<{
+    id: string;
+    sourceId: string;
+    targetId: string;
+    type: string;
+    properties: Record<string, unknown>;
+  }>;
+}
+
+export interface IndustryPathAnalysisResponse {
+  source: {
+    id: string;
+    name: string;
+    type: string;
+    properties: Record<string, unknown>;
+  };
+  target: {
+    id: string;
+    name: string;
+    type: string;
+    properties: Record<string, unknown>;
+  };
+  shortestPath: {
+    nodeIds: string[];
+    edgeIds: string[];
+    distance: number;
+  } | null;
+  paths: Array<{
+    nodeIds: string[];
+    edgeIds: string[];
+    distance: number;
+  }>;
+  summary: {
+    searchedEdgeCount: number;
+    foundPathCount: number;
+    shortestDistance: number | null;
+    maxDepth: number;
+    direction: "undirected" | "directed";
+  };
+  graph: {
+    nodes: Array<{
+      id: string;
+      name: string;
+      type: string;
+      properties: Record<string, unknown>;
+    }>;
+    edges: Array<{
+      id: string;
+      sourceId: string;
+      targetId: string;
+      type: string;
+      properties: Record<string, unknown>;
+    }>;
+  };
+  generatedAt: string;
+}
+
+export interface MonitoringOverviewResponse {
+  monitoredCompanies: number;
+  activeAlerts: number;
+  riskDistribution: Array<{ severity: string; count: number }>;
+  generatedAt: string;
+}
+
+export interface MonitoredCompanyRow {
+  id: string;
+  companyId: string;
+  status: "active" | "paused" | "archived" | string;
+  config?: Record<string, unknown>;
+  company: {
+    id: string;
+    name: string;
+    industry?: string | null;
+    region?: string | null;
+  };
+  _count?: {
+    alerts: number;
+    events: number;
+    reports: number;
+  };
+  updatedAt?: string;
+}
+
+export interface MonitoredCompanyListResponse {
+  items: MonitoredCompanyRow[];
+  total: number;
+}
+
+export interface MonitoringAlertRule {
+  id: string;
+  name: string;
+  severity: "low" | "medium" | "high" | string;
+  isActive: boolean;
+  conditions: Record<string, unknown>;
+  updatedAt?: string;
+}
+
+export interface MonitoringAlertRuleListResponse {
+  items: MonitoringAlertRule[];
+  total: number;
+}
+
+export interface MonitoringRiskEvent {
+  id: string;
+  companyId: string;
+  title: string;
+  type: string;
+  severity: "low" | "medium" | "high" | string;
+  description?: string | null;
+  occurredAt: string;
+  company?: {
+    id: string;
+    name: string;
+    industry?: string | null;
+    region?: string | null;
+  };
+}
+
+export interface MonitoringRiskEventListResponse {
+  items: MonitoringRiskEvent[];
+  total: number;
+  days: number;
+}
+
+export interface MonitoringReportRow {
+  id: string;
+  monitoredCompanyId: string;
+  reportType: string;
+  status: string;
+  content?: Record<string, unknown> | null;
+  fileUrl?: string | null;
+  generatedAt?: string | null;
+  createdBy?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  monitoredCompany: {
+    id: string;
+    companyId: string;
+    status: string;
+    company: {
+      id: string;
+      name: string;
+      industry?: string | null;
+      region?: string | null;
+    };
+  };
+}
+
+export interface MonitoringReportListResponse {
+  items: MonitoringReportRow[];
+  total: number;
+  generatedAt: string;
+}
+
+export interface InvestmentProfileRow {
+  id: string;
+  name: string;
+  criteria: Record<string, unknown>;
+  weights?: Record<string, number>;
+  _count?: { projects: number };
+  updatedAt?: string;
+}
+
+export interface InvestmentProfileListResponse {
+  items: InvestmentProfileRow[];
+  total: number;
+}
+
+export interface InvestmentScreeningItem {
+  companyId: string;
+  companyName: string;
+  industry?: string | null;
+  region?: string | null;
+  score: number;
+  reasons: string[];
+}
+
+export interface InvestmentScreeningResponse {
+  profile: {
+    id: string;
+    name: string;
+    criteria: Record<string, unknown>;
+  };
+  items: InvestmentScreeningItem[];
+  total: number;
+}
+
+export interface InvestmentProjectRow {
+  id: string;
+  name: string;
+  status: "potential" | "contacting" | "negotiating" | "won" | "lost" | string;
+  managerId: string;
+  companyId: string;
+  profileId: string;
+  notes?: Record<string, unknown>;
+  company: {
+    id: string;
+    name: string;
+  };
+  profile: {
+    id: string;
+    name: string;
+  };
+  updatedAt?: string;
+}
+
+export interface InvestmentProjectListResponse {
+  items: InvestmentProjectRow[];
+  total: number;
+}
+
+export interface InvestmentAttractionOverviewResponse {
+  profileCount: number;
+  projectCount: number;
+  statusDistribution: Array<{ status: string; count: number }>;
+  generatedAt: string;
+}
+
+export interface InvestmentCompanyPanoramaResponse {
+  company: Record<string, unknown>;
+}
+
+export interface DevelopingSubsystemStatusResponse {
+  status: "developing" | string;
+  message: string;
+  plannedCapabilities: string[];
+  updatedAt: string;
+}
+
 type ApiSuccess<T> = { success: true; data: T };
 type ApiFailure = {
   success: false;
@@ -787,20 +1036,12 @@ export const api = {
     return unwrap(data);
   },
 
-  getIndications: async (): Promise<IndicationListItem[]> => {
-    const { data } = await axiosInstance.get<ApiResponse<IndicationListItem[]>>(
-      "/parameters/indications",
-    );
-    return unwrap(data);
-  },
-
   getPlatformOperationLogs: async (params?: {
     days?: number;
     limit?: number;
-    offset?: number;
     surface?: "all" | "user" | "platform";
-    actorName?: string;
     requestMethod?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+    actorName?: string;
     pathContains?: string;
   }): Promise<PlatformOperationLogsResponse> => {
     const { data } = await axiosInstance.get<
@@ -814,7 +1055,321 @@ export const api = {
   }): Promise<PlatformOperationSummary> => {
     const { data } = await axiosInstance.get<
       ApiResponse<PlatformOperationSummary>
-    >("/platform/analytics/operations/summary", { params });
+    >("/platform/analytics/operation-summary", { params });
+    return unwrap(data);
+  },
+
+  getIndustryStatusOverview: async (): Promise<IndustryStatusOverviewResponse> => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<IndustryStatusOverviewResponse>
+    >("/industry-status/overview");
+    return unwrap(data);
+  },
+
+  getIndustryHotspots: async (params?: {
+    q?: string;
+    type?: string;
+    trend?: string;
+    limit?: number;
+  }): Promise<IndustryHotspotListResponse> => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<IndustryHotspotListResponse>
+    >("/industry-status/hotspots", { params });
+    return unwrap(data);
+  },
+
+  getIndustryCompanyScore: async (
+    companyId: string,
+  ): Promise<IndustryCompanyScoreResponse> => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<IndustryCompanyScoreResponse>
+    >(`/industry-status/scoring/${companyId}`);
+    return unwrap(data);
+  },
+
+  getIndustryTechTracks: async (params?: {
+    q?: string;
+    stage?: string;
+    limit?: number;
+  }): Promise<IndustryTechTrackListResponse> => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<IndustryTechTrackListResponse>
+    >("/industry-status/tech-tracks", { params });
+    return unwrap(data);
+  },
+
+  getIndustryTechTrackDetail: async (
+    id: string,
+  ): Promise<IndustryTechTrackDetailResponse> => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<IndustryTechTrackDetailResponse>
+    >(`/industry-status/tech-tracks/${id}`);
+    return unwrap(data);
+  },
+
+  getIndustryCapitalFlow: async (params?: {
+    companyId?: string;
+    round?: string;
+    currency?: string;
+    startDate?: string;
+    endDate?: string;
+    limit?: number;
+  }): Promise<IndustryCapitalFlowResponse> => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<IndustryCapitalFlowResponse>
+    >("/industry-status/capital-flow", { params });
+    return unwrap(data);
+  },
+
+  fetchGraphData: async (
+    query?: string,
+    limit = 120,
+  ): Promise<IndustryGraphDataResponse> => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<IndustryGraphDataResponse>
+    >("/industry-map/graph/data", {
+      params: {
+        query: query?.trim() || undefined,
+        limit,
+      },
+    });
+    return unwrap(data);
+  },
+
+  analyzeIndustryGraphPath: async (payload: {
+    sourceId: string;
+    targetId: string;
+    maxDepth?: number;
+    limitPaths?: number;
+    direction?: "undirected" | "directed";
+  }): Promise<IndustryPathAnalysisResponse> => {
+    const { data } = await axiosInstance.post<
+      ApiResponse<IndustryPathAnalysisResponse>
+    >("/industry-map/path-analysis", payload);
+    return unwrap(data);
+  },
+
+  getOperationMonitoringOverview: async (): Promise<MonitoringOverviewResponse> => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<MonitoringOverviewResponse>
+    >("/operation-monitoring/overview");
+    return unwrap(data);
+  },
+
+  listMonitoredCompanies: async (params?: {
+    search?: string;
+    status?: "active" | "paused" | "archived";
+  }): Promise<MonitoredCompanyListResponse> => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<MonitoredCompanyListResponse>
+    >("/operation-monitoring/companies", { params });
+    return unwrap(data);
+  },
+
+  createMonitoredCompany: async (payload: {
+    companyId: string;
+    status?: "active" | "paused" | "archived";
+    config?: Record<string, unknown>;
+  }): Promise<MonitoredCompanyRow> => {
+    const { data } = await axiosInstance.post<ApiResponse<MonitoredCompanyRow>>(
+      "/operation-monitoring/companies",
+      payload,
+    );
+    return unwrap(data);
+  },
+
+  removeMonitoredCompany: async (id: string): Promise<{ removed: boolean }> => {
+    const { data } = await axiosInstance.delete<
+      ApiResponse<{ removed: boolean }>
+    >(`/operation-monitoring/companies/${id}`);
+    return unwrap(data);
+  },
+
+  listMonitoringAlertRules: async (): Promise<MonitoringAlertRuleListResponse> => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<MonitoringAlertRuleListResponse>
+    >("/operation-monitoring/alerts");
+    return unwrap(data);
+  },
+
+  createMonitoringAlertRule: async (payload: {
+    name: string;
+    severity?: "low" | "medium" | "high";
+    conditions?: Record<string, unknown>;
+  }): Promise<MonitoringAlertRule> => {
+    const { data } = await axiosInstance.post<
+      ApiResponse<MonitoringAlertRule>
+    >("/operation-monitoring/alerts", payload);
+    return unwrap(data);
+  },
+
+  updateMonitoringAlertRule: async (
+    id: string,
+    payload: {
+      name?: string;
+      severity?: "low" | "medium" | "high";
+      conditions?: Record<string, unknown>;
+      isActive?: boolean;
+    },
+  ): Promise<MonitoringAlertRule> => {
+    const { data } = await axiosInstance.patch<
+      ApiResponse<MonitoringAlertRule>
+    >(`/operation-monitoring/alerts/${id}`, payload);
+    return unwrap(data);
+  },
+
+  deleteMonitoringAlertRule: async (id: string): Promise<{ removed: boolean }> => {
+    const { data } = await axiosInstance.delete<
+      ApiResponse<{ removed: boolean }>
+    >(`/operation-monitoring/alerts/${id}`);
+    return unwrap(data);
+  },
+
+  listRiskEvents: async (params?: {
+    severity?: "low" | "medium" | "high";
+    companyId?: string;
+    days?: number;
+  }): Promise<MonitoringRiskEventListResponse> => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<MonitoringRiskEventListResponse>
+    >("/operation-monitoring/events", { params });
+    return unwrap(data);
+  },
+
+  listMonitoringReports: async (params?: {
+    monitoredCompanyId?: string;
+    companyId?: string;
+    status?: string;
+    limit?: number;
+  }): Promise<MonitoringReportListResponse> => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<MonitoringReportListResponse>
+    >("/operation-monitoring/reports", { params });
+    return unwrap(data);
+  },
+
+  createMonitoringReport: async (payload: {
+    monitoredCompanyId: string;
+    reportType?: string;
+  }): Promise<MonitoringReportRow> => {
+    const { data } = await axiosInstance.post<ApiResponse<MonitoringReportRow>>(
+      "/operation-monitoring/reports",
+      payload,
+    );
+    return unwrap(data);
+  },
+
+  getInvestmentAttractionOverview:
+    async (): Promise<InvestmentAttractionOverviewResponse> => {
+      const { data } = await axiosInstance.get<
+        ApiResponse<InvestmentAttractionOverviewResponse>
+      >("/investment-attraction/overview");
+      return unwrap(data);
+    },
+
+  listInvestmentProfiles: async (): Promise<InvestmentProfileListResponse> => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<InvestmentProfileListResponse>
+    >("/investment-attraction/profiles");
+    return unwrap(data);
+  },
+
+  createInvestmentProfile: async (payload: {
+    name: string;
+    criteria?: Record<string, unknown>;
+    weights?: Record<string, number>;
+  }): Promise<InvestmentProfileRow> => {
+    const { data } = await axiosInstance.post<ApiResponse<InvestmentProfileRow>>(
+      "/investment-attraction/profiles",
+      payload,
+    );
+    return unwrap(data);
+  },
+
+  runTargetScreening: async (payload: {
+    profileId: string;
+    limit?: number;
+  }): Promise<InvestmentScreeningResponse> => {
+    const { data } = await axiosInstance.post<
+      ApiResponse<InvestmentScreeningResponse>
+    >("/investment-attraction/screening", payload);
+    return unwrap(data);
+  },
+
+  getInvestmentCompanyPanorama: async (
+    companyId: string,
+  ): Promise<InvestmentCompanyPanoramaResponse> => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<InvestmentCompanyPanoramaResponse>
+    >(`/investment-attraction/companies/${companyId}/panorama`);
+    return unwrap(data);
+  },
+
+  listInvestmentProjects: async (params?: {
+    status?: "potential" | "contacting" | "negotiating" | "won" | "lost";
+  }): Promise<InvestmentProjectListResponse> => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<InvestmentProjectListResponse>
+    >("/investment-attraction/projects", { params });
+    return unwrap(data);
+  },
+
+  createInvestmentProject: async (payload: {
+    name: string;
+    companyId: string;
+    profileId: string;
+    managerId: string;
+    status?: "potential" | "contacting" | "negotiating" | "won" | "lost";
+    notes?: Record<string, unknown>;
+  }): Promise<InvestmentProjectRow> => {
+    const { data } = await axiosInstance.post<ApiResponse<InvestmentProjectRow>>(
+      "/investment-attraction/projects",
+      payload,
+    );
+    return unwrap(data);
+  },
+
+  updateInvestmentProjectStatus: async (
+    id: string,
+    status: "potential" | "contacting" | "negotiating" | "won" | "lost",
+  ): Promise<InvestmentProjectRow> => {
+    const { data } = await axiosInstance.patch<ApiResponse<InvestmentProjectRow>>(
+      `/investment-attraction/projects/${id}/status`,
+      { status },
+    );
+    return unwrap(data);
+  },
+
+  appendInvestmentProjectNote: async (
+    id: string,
+    message: string,
+  ): Promise<InvestmentProjectRow> => {
+    const { data } = await axiosInstance.patch<ApiResponse<InvestmentProjectRow>>(
+      `/investment-attraction/projects/${id}/notes`,
+      { message },
+    );
+    return unwrap(data);
+  },
+
+  getPolicyServiceStatus: async (): Promise<DevelopingSubsystemStatusResponse> => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<DevelopingSubsystemStatusResponse>
+    >("/policy/status");
+    return unwrap(data);
+  },
+
+  getEnterpriseServiceStatus:
+    async (): Promise<DevelopingSubsystemStatusResponse> => {
+      const { data } = await axiosInstance.get<
+        ApiResponse<DevelopingSubsystemStatusResponse>
+      >("/enterprise/status");
+      return unwrap(data);
+    },
+
+  getIndications: async (): Promise<IndicationListItem[]> => {
+    const { data } = await axiosInstance.get<ApiResponse<IndicationListItem[]>>(
+      "/parameters/indications",
+    );
     return unwrap(data);
   },
 
@@ -2419,230 +2974,6 @@ export const api = {
     const { data } = await axiosInstance.get<ApiResponse<any>>(
       "/knowledge-graph/search",
       { params },
-    );
-    return unwrap(data);
-  },
-
-  getIndustryStatusOverview: async (): Promise<IndustryStatusOverviewResponse> => {
-    const { data } = await axiosInstance.get<ApiResponse<IndustryStatusOverviewResponse>>(
-      "/industry-status/overview",
-    );
-    return unwrap(data);
-  },
-
-  getIndustryHotspots: async (params?: {
-    q?: string;
-    type?: string;
-    trend?: string;
-    limit?: number;
-  }): Promise<{ items: IndustryHotspotRow[]; total: number; generatedAt: string }> => {
-    const { data } = await axiosInstance.get<
-      ApiResponse<{ items: IndustryHotspotRow[]; total: number; generatedAt: string }>
-    >("/industry-status/hotspots", { params });
-    return unwrap(data);
-  },
-
-  getIndustryCompanyScore: async (
-    companyId: string,
-  ): Promise<IndustryCompanyScoreResponse> => {
-    const { data } = await axiosInstance.get<ApiResponse<IndustryCompanyScoreResponse>>(
-      `/industry-status/scoring/${companyId}`,
-    );
-    return unwrap(data);
-  },
-
-  fetchGraphData: async (query = "", limit = 120): Promise<GraphData> => {
-    const { data } = await axiosInstance.get<ApiResponse<GraphData>>(
-      "/graph/data",
-      {
-        params: { query, limit },
-      },
-    );
-    return unwrap(data);
-  },
-
-  listMonitoredCompanies: async (params?: {
-    status?: string;
-    search?: string;
-  }): Promise<{ items: MonitoredCompanyRow[]; total: number }> => {
-    const { data } = await axiosInstance.get<
-      ApiResponse<{ items: MonitoredCompanyRow[]; total: number }>
-    >("/monitoring/companies", { params });
-    return unwrap(data);
-  },
-
-  createMonitoredCompany: async (payload: {
-    companyId: string;
-    status?: "active" | "paused" | "archived";
-    config?: Record<string, unknown>;
-  }): Promise<MonitoredCompanyRow> => {
-    const { data } = await axiosInstance.post<ApiResponse<MonitoredCompanyRow>>(
-      "/monitoring/companies",
-      payload,
-    );
-    return unwrap(data);
-  },
-
-  removeMonitoredCompany: async (id: string): Promise<{ removed: boolean }> => {
-    const { data } = await axiosInstance.delete<ApiResponse<{ removed: boolean }>>(
-      `/monitoring/companies/${id}`,
-    );
-    return unwrap(data);
-  },
-
-  listMonitoringAlertRules: async (): Promise<{
-    items: MonitoringAlertRuleRow[];
-    total: number;
-  }> => {
-    const { data } = await axiosInstance.get<
-      ApiResponse<{ items: MonitoringAlertRuleRow[]; total: number }>
-    >("/monitoring/alerts");
-    return unwrap(data);
-  },
-
-  createMonitoringAlertRule: async (payload: {
-    name: string;
-    severity?: "low" | "medium" | "high";
-    conditions: Record<string, unknown>;
-  }): Promise<MonitoringAlertRuleRow> => {
-    const { data } = await axiosInstance.post<ApiResponse<MonitoringAlertRuleRow>>(
-      "/monitoring/alerts",
-      payload,
-    );
-    return unwrap(data);
-  },
-
-  updateMonitoringAlertRule: async (
-    id: string,
-    payload: Partial<{
-      name: string;
-      severity: "low" | "medium" | "high";
-      conditions: Record<string, unknown>;
-      isActive: boolean;
-    }>,
-  ): Promise<MonitoringAlertRuleRow> => {
-    const { data } = await axiosInstance.patch<ApiResponse<MonitoringAlertRuleRow>>(
-      `/monitoring/alerts/${id}`,
-      payload,
-    );
-    return unwrap(data);
-  },
-
-  deleteMonitoringAlertRule: async (
-    id: string,
-  ): Promise<{ removed: boolean }> => {
-    const { data } = await axiosInstance.delete<ApiResponse<{ removed: boolean }>>(
-      `/monitoring/alerts/${id}`,
-    );
-    return unwrap(data);
-  },
-
-  listRiskEvents: async (params?: {
-    severity?: "low" | "medium" | "high";
-    companyId?: string;
-    days?: number;
-  }): Promise<{ items: RiskEventRow[]; total: number; days?: number }> => {
-    const { data } = await axiosInstance.get<
-      ApiResponse<{ items: RiskEventRow[]; total: number; days?: number }>
-    >("/monitoring/events", { params });
-    return unwrap(data);
-  },
-
-  listInvestmentProfiles: async (): Promise<{
-    items: InvestmentProfileRow[];
-    total: number;
-  }> => {
-    const { data } = await axiosInstance.get<
-      ApiResponse<{ items: InvestmentProfileRow[]; total: number }>
-    >("/investment-attraction/profiles");
-    return unwrap(data);
-  },
-
-  createInvestmentProfile: async (payload: {
-    name: string;
-    criteria: Record<string, unknown>;
-    weights?: Record<string, number>;
-  }): Promise<InvestmentProfileRow> => {
-    const { data } = await axiosInstance.post<ApiResponse<InvestmentProfileRow>>(
-      "/investment-attraction/profiles",
-      payload,
-    );
-    return unwrap(data);
-  },
-
-  runTargetScreening: async (payload: {
-    profileId: string;
-    limit?: number;
-  }): Promise<{
-    profile: { id: string; name: string };
-    items: Array<{
-      companyId: string;
-      companyName: string;
-      industry?: string;
-      region?: string;
-      score: number;
-      reasons: string[];
-    }>;
-    total: number;
-  }> => {
-    const { data } = await axiosInstance.post<ApiResponse<any>>(
-      "/investment-attraction/screening",
-      payload,
-    );
-    return unwrap(data);
-  },
-
-  getInvestmentCompanyPanorama: async (companyId: string): Promise<{
-    company: Record<string, unknown>;
-  }> => {
-    const { data } = await axiosInstance.get<ApiResponse<{ company: Record<string, unknown> }>>(
-      `/investment-attraction/companies/${companyId}/panorama`,
-    );
-    return unwrap(data);
-  },
-
-  listInvestmentProjects: async (params?: {
-    status?: string;
-  }): Promise<{ items: InvestmentProjectRow[]; total: number }> => {
-    const { data } = await axiosInstance.get<
-      ApiResponse<{ items: InvestmentProjectRow[]; total: number }>
-    >("/investment-attraction/projects", { params });
-    return unwrap(data);
-  },
-
-  createInvestmentProject: async (payload: {
-    name: string;
-    companyId: string;
-    profileId: string;
-    managerId: string;
-    status?: "potential" | "contacting" | "negotiating" | "won" | "lost";
-    notes?: Record<string, unknown>;
-  }): Promise<InvestmentProjectRow> => {
-    const { data } = await axiosInstance.post<ApiResponse<InvestmentProjectRow>>(
-      "/investment-attraction/projects",
-      payload,
-    );
-    return unwrap(data);
-  },
-
-  updateInvestmentProjectStatus: async (
-    id: string,
-    status: "potential" | "contacting" | "negotiating" | "won" | "lost",
-  ): Promise<InvestmentProjectRow> => {
-    const { data } = await axiosInstance.patch<ApiResponse<InvestmentProjectRow>>(
-      `/investment-attraction/projects/${id}/status`,
-      { status },
-    );
-    return unwrap(data);
-  },
-
-  appendInvestmentProjectNote: async (
-    id: string,
-    message: string,
-  ): Promise<InvestmentProjectRow> => {
-    const { data } = await axiosInstance.patch<ApiResponse<InvestmentProjectRow>>(
-      `/investment-attraction/projects/${id}/notes`,
-      { message },
     );
     return unwrap(data);
   },

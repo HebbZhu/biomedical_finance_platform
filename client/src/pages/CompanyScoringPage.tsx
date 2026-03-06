@@ -31,15 +31,12 @@ export default function CompanyScoringPage() {
     <div className="space-y-6 p-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">
-          {t(
-            "industryStatus.scoring.title",
-            "Company Competitiveness Scoring",
-          )}
+          {t("industryStatus.scoring.title", "企业竞争力评分")}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {t(
             "industryStatus.scoring.subtitle",
-            "Enter a company ID to view multi-dimensional score breakdowns.",
+            "输入企业 ID 查看多维度评分明细。",
           )}
         </p>
       </div>
@@ -53,7 +50,7 @@ export default function CompanyScoringPage() {
               onChange={(event) => setCompanyId(event.target.value)}
               placeholder={t(
                 "industryStatus.scoring.placeholder",
-                "Enter company ID",
+                "请输入企业 ID",
               )}
               className="pl-9"
               onKeyDown={(event) => {
@@ -67,10 +64,10 @@ export default function CompanyScoringPage() {
             {isFetching ? (
               <>
                 <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
-                {t("industryStatus.scoring.searching", "Searching...")}
+                {t("industryStatus.scoring.searching", "查询中...")}
               </>
             ) : (
-              t("industryStatus.scoring.search", "Search Score")
+              t("industryStatus.scoring.search", "查询评分")
             )}
           </Button>
         </CardContent>
@@ -85,7 +82,7 @@ export default function CompanyScoringPage() {
                 {data.companyName}
               </span>
               <Badge className="bg-blue-600 hover:bg-blue-600">
-                {t("industryStatus.scoring.totalScore", "Total Score")}{" "}
+                {t("industryStatus.scoring.totalScore", "总分")}{" "}
                 {data.totalScore.toFixed(1)}
               </Badge>
             </CardTitle>
@@ -100,7 +97,7 @@ export default function CompanyScoringPage() {
                   </span>
                   <span>
                     {dimension.score.toFixed(1)} / 100 (
-                    {t("industryStatus.scoring.weight", "Weight")}{" "}
+                    {t("industryStatus.scoring.weight", "权重")}{" "}
                     {(dimension.weight * 100).toFixed(0)}%)
                   </span>
                 </div>
@@ -113,7 +110,7 @@ export default function CompanyScoringPage() {
               </div>
             ))}
             <p className="text-xs text-muted-foreground">
-              {t("industryStatus.scoring.generatedAt", "Generated At")}:{" "}
+              {t("industryStatus.scoring.generatedAt", "生成时间")}:{" "}
               {new Date(data.generatedAt).toLocaleString()}
             </p>
           </CardContent>
@@ -123,7 +120,7 @@ export default function CompanyScoringPage() {
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
             {t(
               "industryStatus.scoring.empty",
-              "No scoring result yet. Enter a company ID and search.",
+              "暂无评分结果，请输入企业 ID 后查询。",
             )}
           </CardContent>
         </Card>
@@ -131,4 +128,3 @@ export default function CompanyScoringPage() {
     </div>
   );
 }
-

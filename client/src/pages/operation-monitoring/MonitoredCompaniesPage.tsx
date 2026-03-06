@@ -53,12 +53,12 @@ export default function MonitoredCompaniesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">
-            {t("operationMonitoring.companies.title", "Monitored Companies")}
+            {t("operationMonitoring.companies.title", "监测企业管理")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {t(
               "operationMonitoring.companies.subtitle",
-              "Maintain monitored company lists with add, remove and detail view.",
+              "支持监测企业的新增、移除和详情查看。",
             )}
           </p>
         </div>
@@ -66,21 +66,18 @@ export default function MonitoredCompaniesPage() {
           <DialogTrigger asChild>
             <Button>
               <Plus className="mr-2 h-4 w-4" />
-              {t("operationMonitoring.companies.add", "Add Company")}
+              {t("operationMonitoring.companies.add", "添加企业")}
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>
-                {t(
-                  "operationMonitoring.companies.addTitle",
-                  "Add Monitored Company",
-                )}
+                {t("operationMonitoring.companies.addTitle", "添加监测企业")}
               </DialogTitle>
               <DialogDescription>
                 {t(
                   "operationMonitoring.companies.addDesc",
-                  "Enter the company ID to monitor.",
+                  "请输入需要纳入监测的企业 ID。",
                 )}
               </DialogDescription>
             </DialogHeader>
@@ -89,7 +86,7 @@ export default function MonitoredCompaniesPage() {
               onChange={(event) => setCompanyId(event.target.value)}
               placeholder={t(
                 "operationMonitoring.companies.companyIdPlaceholder",
-                "Company ID",
+                "企业 ID",
               )}
             />
             <DialogFooter>
@@ -101,7 +98,7 @@ export default function MonitoredCompaniesPage() {
                 }
                 disabled={!companyId.trim() || addMutation.isPending}
               >
-                {t("operationMonitoring.companies.addConfirm", "Confirm")}
+                {t("operationMonitoring.companies.addConfirm", "确认添加")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -111,21 +108,18 @@ export default function MonitoredCompaniesPage() {
       <Card>
         <CardHeader>
           <CardTitle>
-            {t(
-              "operationMonitoring.companies.listTitle",
-              "Monitored Company List",
-            )}{" "}
-            ({data?.total ?? 0})
+            {t("operationMonitoring.companies.listTitle", "监测企业列表")} (
+            {data?.total ?? 0})
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {isLoading ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              {t("operationMonitoring.companies.loading", "Loading...")}
+              {t("operationMonitoring.companies.loading", "加载中...")}
             </div>
           ) : (data?.items.length ?? 0) === 0 ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              {t("operationMonitoring.companies.empty", "No monitored company")}
+              {t("operationMonitoring.companies.empty", "暂无监测企业")}
             </div>
           ) : (
             data?.items.map((item) => (
@@ -140,13 +134,13 @@ export default function MonitoredCompaniesPage() {
                     <Badge variant="secondary">{item.status}</Badge>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {t("operationMonitoring.companies.companyId", "Company ID")}:{" "}
+                    {t("operationMonitoring.companies.companyId", "企业 ID")}:{" "}
                     {item.companyId}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {t("operationMonitoring.companies.statsPrefix", "Alerts")}{" "}
+                    {t("operationMonitoring.companies.statsPrefix", "预警")}{" "}
                     {item._count?.alerts ?? 0}
-                    {t("operationMonitoring.companies.statsMiddle", ", Risk Events")}{" "}
+                    {t("operationMonitoring.companies.statsMiddle", "，风险事件")}{" "}
                     {item._count?.events ?? 0}
                     {t("operationMonitoring.companies.statsSuffix", "")}
                   </p>
@@ -158,10 +152,7 @@ export default function MonitoredCompaniesPage() {
                     onClick={() => setSelectedCompanyId(item.id)}
                   >
                     <Eye className="mr-1 h-4 w-4" />
-                    {t(
-                      "operationMonitoring.companies.viewDetails",
-                      "View Details",
-                    )}
+                    {t("operationMonitoring.companies.viewDetails", "查看详情")}
                   </Button>
                   <Button
                     variant="destructive"
@@ -170,7 +161,7 @@ export default function MonitoredCompaniesPage() {
                     disabled={removeMutation.isPending}
                   >
                     <Trash2 className="mr-1 h-4 w-4" />
-                    {t("operationMonitoring.companies.remove", "Remove")}
+                    {t("operationMonitoring.companies.remove", "移除")}
                   </Button>
                 </div>
               </div>
@@ -183,14 +174,11 @@ export default function MonitoredCompaniesPage() {
         <Card>
           <CardHeader>
             <CardTitle>
-              {t("operationMonitoring.companies.detailsTitle", "Monitoring Details")}
+              {t("operationMonitoring.companies.detailsTitle", "监测详情")}
             </CardTitle>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
-            {t(
-              "operationMonitoring.companies.selectedIdPrefix",
-              "Selected monitoring record ID",
-            )}
+            {t("operationMonitoring.companies.selectedIdPrefix", "当前选中的监测记录 ID")}
             : {selectedCompanyId}
           </CardContent>
         </Card>
@@ -198,4 +186,3 @@ export default function MonitoredCompaniesPage() {
     </div>
   );
 }
-

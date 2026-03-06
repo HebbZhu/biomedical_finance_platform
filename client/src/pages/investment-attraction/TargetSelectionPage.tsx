@@ -46,7 +46,7 @@ export default function TargetSelectionPage() {
       api.createInvestmentProject({
         name: `${payload.companyName} ${t(
           "investmentAttraction.targetSelection.projectNameSuffix",
-          "Investment Project",
+          "招商项目",
         )}`,
         companyId: payload.companyId,
         profileId: payload.profileId,
@@ -61,19 +61,19 @@ export default function TargetSelectionPage() {
   return (
     <div className="space-y-6 p-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">
-          {t(
-            "investmentAttraction.targetSelection.title",
-            "Target Company Screening",
-          )}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t(
-            "investmentAttraction.targetSelection.subtitle",
-            "Select a profile template, run screening, and add to projects directly.",
-          )}
-        </p>
-      </div>
+          <h1 className="text-3xl font-bold tracking-tight">
+            {t(
+              "investmentAttraction.targetSelection.title",
+              "目标企业筛选",
+            )}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t(
+              "investmentAttraction.targetSelection.subtitle",
+              "选择画像模板后执行筛选，并可一键加入招商项目。",
+            )}
+          </p>
+        </div>
 
       <Card>
         <CardContent className="flex flex-col gap-3 p-4 md:flex-row">
@@ -82,7 +82,7 @@ export default function TargetSelectionPage() {
               <SelectValue
                 placeholder={t(
                   "investmentAttraction.targetSelection.selectProfile",
-                  "Select Profile Template",
+                  "请选择画像模板",
                 )}
               />
             </SelectTrigger>
@@ -99,7 +99,7 @@ export default function TargetSelectionPage() {
             disabled={!selectedProfileId || screeningMutation.isPending}
           >
             <Search className="mr-2 h-4 w-4" />
-            {t("investmentAttraction.targetSelection.start", "Start Screening")}
+            {t("investmentAttraction.targetSelection.start", "开始筛选")}
           </Button>
         </CardContent>
       </Card>
@@ -107,18 +107,18 @@ export default function TargetSelectionPage() {
       <Card>
         <CardHeader>
           <CardTitle>
-            {t("investmentAttraction.targetSelection.resultTitle", "Screening Results")}{" "}
+            {t("investmentAttraction.targetSelection.resultTitle", "筛选结果")}{" "}
             ({screeningMutation.data?.total ?? 0})
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {screeningMutation.isPending ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              {t("investmentAttraction.targetSelection.running", "Screening...")}
+              {t("investmentAttraction.targetSelection.running", "筛选中...")}
             </div>
           ) : (screeningMutation.data?.items.length ?? 0) === 0 ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              {t("investmentAttraction.targetSelection.empty", "No screening result")}
+              {t("investmentAttraction.targetSelection.empty", "暂无筛选结果")}
             </div>
           ) : (
             screeningMutation.data?.items.map((item) => (
@@ -135,7 +135,7 @@ export default function TargetSelectionPage() {
                     {item.industry ? <Badge variant="outline">{item.industry}</Badge> : null}
                     {item.region ? <Badge variant="outline">{item.region}</Badge> : null}
                     <Badge className="bg-emerald-600 hover:bg-emerald-600">
-                      {t("investmentAttraction.targetSelection.scorePrefix", "Score")}{" "}
+                      {t("investmentAttraction.targetSelection.scorePrefix", "评分")}{" "}
                       {item.score}
                     </Badge>
                   </div>
@@ -143,12 +143,12 @@ export default function TargetSelectionPage() {
                     {item.reasons.join(
                       t(
                         "investmentAttraction.targetSelection.reasonSeparator",
-                        "; ",
+                        "；",
                       ),
                     ) ||
                       t(
                         "investmentAttraction.targetSelection.noReason",
-                        "No matching reason",
+                        "暂无匹配原因",
                       )}
                   </p>
                 </div>
@@ -165,7 +165,7 @@ export default function TargetSelectionPage() {
                     <Eye className="mr-1 h-4 w-4" />
                     {t(
                       "investmentAttraction.targetSelection.viewPanorama",
-                      "View Panorama",
+                      "查看全景",
                     )}
                   </Button>
                   <Button
@@ -181,7 +181,7 @@ export default function TargetSelectionPage() {
                     <PlusCircle className="mr-1 h-4 w-4" />
                     {t(
                       "investmentAttraction.targetSelection.addProject",
-                      "Add to Project",
+                      "加入项目",
                     )}
                   </Button>
                 </div>

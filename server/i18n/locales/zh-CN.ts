@@ -1,4 +1,4 @@
-﻿const zhCN = {
+﻿﻿﻿﻿﻿﻿﻿﻿﻿const zhCN = {
   errors: {
     internalError: "服务器内部错误",
     notFound: "资源未找到",

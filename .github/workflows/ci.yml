@@ -33,6 +33,15 @@ jobs:
       - name: Format Check
         run: pnpm format:check
 
+      - name: Docs Sync
+        run: pnpm docs:sync
+
+      - name: Docs Check
+        run: pnpm docs:check
+
+      - name: Docs Consistency Guard
+        run: git diff --exit-code
+
       - name: Secret Scan
         run: pnpm check:secrets
 

@@ -150,53 +150,13 @@ const knowledgeEngineProxy = createProxyMiddleware({
   },
 });
 
-const industryStatusProxy = createProxyMiddleware({
-  target: process.env.INDUSTRY_STATUS_SVC_URL || "http://localhost:3010",
-  changeOrigin: true,
-  pathRewrite: {
-    "^/api/v1/industry-status": "/api/v1/industry-status",
-  },
-});
-
-const operationMonitoringProxy = createProxyMiddleware({
-  target: process.env.OPERATION_MONITORING_SVC_URL || "http://localhost:3011",
-  changeOrigin: true,
-  pathRewrite: {
-    "^/api/v1/monitoring": "/api/v1/monitoring",
-  },
-});
-
-const investmentAttractionProxy = createProxyMiddleware({
-  target: process.env.INVESTMENT_ATTRACTION_SVC_URL || "http://localhost:3012",
-  changeOrigin: true,
-  pathRewrite: {
-    "^/api/v1/investment-attraction": "/api/v1/investment-attraction",
-  },
-});
-
-const graphProxy = createProxyMiddleware({
-  target: process.env.KNOWLEDGE_API_URL || "http://localhost:3002",
-  changeOrigin: true,
-  pathRewrite: {
-    "^/api/v1/graph": "/api/v1/graph",
-  },
-});
-
 // Public routes
 app.use("/api/v1/auth", uacSvcProxy);
 
 // Protected routes
 app.use("/api/v1/knowledge", authenticateJWT, knowledgeApiProxy);
-app.use("/api/v1/graph", authenticateJWT, graphProxy);
 app.use("/api/v1/valuation", authenticateJWT, valuationSvcProxy);
 app.use("/api/v1/knowledge-engine", authenticateJWT, knowledgeEngineProxy);
-app.use("/api/v1/industry-status", authenticateJWT, industryStatusProxy);
-app.use("/api/v1/monitoring", authenticateJWT, operationMonitoringProxy);
-app.use(
-  "/api/v1/investment-attraction",
-  authenticateJWT,
-  investmentAttractionProxy,
-);
 
 // Error handling middleware
 app.use(

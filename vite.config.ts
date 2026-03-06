@@ -150,21 +150,18 @@ function vitePluginManusDebugCollector(): Plugin {
   };
 }
 
+const plugins = [
+  react(),
+  tailwindcss(),
+  jsxLocPlugin(),
+  vitePluginManusRuntime(),
+  vitePluginManusDebugCollector(),
+];
+
 export default defineConfig(({ mode }) => {
   // Keep Vite proxy in sync with backend PORT from root `.env` (default 8000).
   const env = loadEnv(mode, path.resolve(import.meta.dirname), "");
   const apiPort = env.PORT || "8000";
-  const enableManusRuntime = env.ENABLE_MANUS_RUNTIME === "true";
-  const enableManusDebugCollector =
-    env.ENABLE_MANUS_DEBUG_COLLECTOR === "true";
-
-  const plugins = [
-    react(),
-    tailwindcss(),
-    jsxLocPlugin(),
-    ...(enableManusRuntime ? [vitePluginManusRuntime()] : []),
-    ...(enableManusDebugCollector ? [vitePluginManusDebugCollector()] : []),
-  ];
 
   return {
     plugins,

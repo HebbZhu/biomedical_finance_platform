@@ -124,12 +124,12 @@ export default function AlertRulesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">
-            {t("operationMonitoring.alertRules.title", "Alert Rule Configuration")}
+            {t("operationMonitoring.alertRules.title", "预警规则配置")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {t(
               "operationMonitoring.alertRules.subtitle",
-              "Manage rule name, conditions, severity, and enable/disable state.",
+              "统一管理规则名称、触发条件、严重等级和启停状态。",
             )}
           </p>
         </div>
@@ -145,15 +145,15 @@ export default function AlertRulesPage() {
           <DialogTrigger asChild>
             <Button>
               <Plus className="mr-2 h-4 w-4" />
-              {t("operationMonitoring.alertRules.create", "Create Rule")}
+              {t("operationMonitoring.alertRules.create", "新建规则")}
             </Button>
           </DialogTrigger>
           <DialogContent className="space-y-4">
             <DialogHeader>
               <DialogTitle>
                 {editId
-                  ? t("operationMonitoring.alertRules.edit", "Edit Rule")
-                  : t("operationMonitoring.alertRules.createTitle", "Create Rule")}
+                  ? t("operationMonitoring.alertRules.edit", "编辑规则")
+                  : t("operationMonitoring.alertRules.createTitle", "创建规则")}
               </DialogTitle>
             </DialogHeader>
             <Input
@@ -161,7 +161,7 @@ export default function AlertRulesPage() {
               onChange={(event) => setName(event.target.value)}
               placeholder={t(
                 "operationMonitoring.alertRules.ruleNamePlaceholder",
-                "Rule name",
+                "规则名称",
               )}
             />
             <div className="grid grid-cols-2 gap-3">
@@ -170,7 +170,7 @@ export default function AlertRulesPage() {
                   <SelectValue
                     placeholder={t(
                       "operationMonitoring.alertRules.ruleTypePlaceholder",
-                      "Rule type",
+                      "规则类型",
                     )}
                   />
                 </SelectTrigger>
@@ -178,13 +178,13 @@ export default function AlertRulesPage() {
                   <SelectItem value="threshold">
                     {t(
                       "operationMonitoring.alertRules.ruleTypeThreshold",
-                      "Threshold Rule",
+                      "阈值规则",
                     )}
                   </SelectItem>
                   <SelectItem value="anomaly">
                     {t(
                       "operationMonitoring.alertRules.ruleTypeAnomaly",
-                      "Anomaly Rule",
+                      "异常规则",
                     )}
                   </SelectItem>
                 </SelectContent>
@@ -192,25 +192,25 @@ export default function AlertRulesPage() {
 
               <Select
                 value={severity}
-                onValueChange={(value) => setSeverity(value as Severity)}
+                onValueChange={(next) => setSeverity(next as Severity)}
               >
                 <SelectTrigger>
                   <SelectValue
                     placeholder={t(
                       "operationMonitoring.alertRules.severityPlaceholder",
-                      "Severity",
+                      "严重等级",
                     )}
                   />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="low">
-                    {t("operationMonitoring.common.severityLow", "Low")}
+                    {t("operationMonitoring.common.severityLow", "低")}
                   </SelectItem>
                   <SelectItem value="medium">
-                    {t("operationMonitoring.common.severityMedium", "Medium")}
+                    {t("operationMonitoring.common.severityMedium", "中")}
                   </SelectItem>
                   <SelectItem value="high">
-                    {t("operationMonitoring.common.severityHigh", "High")}
+                    {t("operationMonitoring.common.severityHigh", "高")}
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -220,7 +220,7 @@ export default function AlertRulesPage() {
                 onChange={(event) => setMetric(event.target.value)}
                 placeholder={t(
                   "operationMonitoring.alertRules.metricPlaceholder",
-                  "Metric",
+                  "指标名称",
                 )}
               />
               <Input
@@ -228,7 +228,7 @@ export default function AlertRulesPage() {
                 onChange={(event) => setOperator(event.target.value)}
                 placeholder={t(
                   "operationMonitoring.alertRules.operatorPlaceholder",
-                  "Operator",
+                  "比较符",
                 )}
               />
               <Input
@@ -236,7 +236,7 @@ export default function AlertRulesPage() {
                 onChange={(event) => setValue(event.target.value)}
                 placeholder={t(
                   "operationMonitoring.alertRules.thresholdPlaceholder",
-                  "Threshold",
+                  "阈值",
                 )}
               />
             </div>
@@ -245,7 +245,7 @@ export default function AlertRulesPage() {
                 onClick={submitRule}
                 disabled={createMutation.isPending || updateMutation.isPending}
               >
-                {t("operationMonitoring.alertRules.save", "Save")}
+                {t("operationMonitoring.alertRules.save", "保存")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -255,18 +255,18 @@ export default function AlertRulesPage() {
       <Card>
         <CardHeader>
           <CardTitle>
-            {t("operationMonitoring.alertRules.listTitle", "Rule List")} (
+            {t("operationMonitoring.alertRules.listTitle", "规则列表")} (
             {data?.total ?? 0})
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {isLoading ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              {t("operationMonitoring.alertRules.loading", "Loading...")}
+              {t("operationMonitoring.alertRules.loading", "加载中...")}
             </div>
           ) : (data?.items.length ?? 0) === 0 ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              {t("operationMonitoring.alertRules.empty", "No rules")}
+              {t("operationMonitoring.alertRules.empty", "暂无规则")}
             </div>
           ) : (
             data?.items.map((rule) => (
@@ -281,19 +281,14 @@ export default function AlertRulesPage() {
                     <Badge variant="secondary">{rule.severity}</Badge>
                     <Badge variant={rule.isActive ? "default" : "outline"}>
                       {rule.isActive
-                        ? t(
-                            "operationMonitoring.common.statusEnabled",
-                            "Enabled",
-                          )
-                        : t(
-                            "operationMonitoring.common.statusDisabled",
-                            "Disabled",
-                          )}
+                        ? t("operationMonitoring.common.statusEnabled", "启用")
+                        : t("operationMonitoring.common.statusDisabled", "停用")}
                     </Badge>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {t("operationMonitoring.alertRules.conditions", "Conditions")}
-                    : {JSON.stringify(rule.conditions)}
+                    {t("operationMonitoring.alertRules.conditions", "触发条件")}:
+                    {" "}
+                    {JSON.stringify(rule.conditions)}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -303,7 +298,7 @@ export default function AlertRulesPage() {
                     onClick={() => {
                       setEditId(rule.id);
                       setName(rule.name);
-                      setSeverity(rule.severity);
+                      setSeverity(rule.severity as Severity);
                       const conditions = rule.conditions as Record<string, unknown>;
                       setRuleType(String(conditions.ruleType ?? "threshold"));
                       setMetric(String(conditions.metric ?? "risk_score"));
@@ -313,7 +308,7 @@ export default function AlertRulesPage() {
                     }}
                   >
                     <Pencil className="mr-1 h-4 w-4" />
-                    {t("operationMonitoring.alertRules.actionEdit", "Edit")}
+                    {t("operationMonitoring.alertRules.actionEdit", "编辑")}
                   </Button>
                   <Button
                     variant="outline"
@@ -327,8 +322,8 @@ export default function AlertRulesPage() {
                   >
                     <Power className="mr-1 h-4 w-4" />
                     {rule.isActive
-                      ? t("operationMonitoring.alertRules.actionDisable", "Disable")
-                      : t("operationMonitoring.alertRules.actionEnable", "Enable")}
+                      ? t("operationMonitoring.alertRules.actionDisable", "停用")
+                      : t("operationMonitoring.alertRules.actionEnable", "启用")}
                   </Button>
                   <Button
                     variant="destructive"
@@ -336,7 +331,7 @@ export default function AlertRulesPage() {
                     onClick={() => deleteMutation.mutate(rule.id)}
                   >
                     <Trash2 className="mr-1 h-4 w-4" />
-                    {t("operationMonitoring.alertRules.actionDelete", "Delete")}
+                    {t("operationMonitoring.alertRules.actionDelete", "删除")}
                   </Button>
                 </div>
               </div>
@@ -347,4 +342,3 @@ export default function AlertRulesPage() {
     </div>
   );
 }
-

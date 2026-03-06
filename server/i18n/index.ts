@@ -1,4 +1,4 @@
-﻿import enUS from "./locales/en-US";
+﻿﻿﻿﻿﻿﻿﻿﻿﻿import enUS from "./locales/en-US";
 import zhCN from "./locales/zh-CN";
 
 export type SupportedLanguage = "zh-CN" | "en-US";

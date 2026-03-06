@@ -13,7 +13,6 @@ import { authenticate, requireRole } from "./auth";
 import { bootstrapQueuedValuations } from "./jobs/valuationQueue";
 import { bootstrapQueuedAnalysis } from "./jobs/analysisQueue";
 import { bootstrapWeChatDailyScheduler } from "./services/wechat-scheduler";
-import { bootstrapSubsystemSyncScheduler } from "./services/subsystem-sync";
 import { requestLogger } from "./middleware/request-logger";
 import { errorHandler } from "./middleware/error-handler";
 import { initRabbitMQ } from "./mq";
@@ -78,13 +77,16 @@ async function startServer() {
 
   app.use(errorHandler);
 
-  if (process.env.NODE_ENV === "production") {
-    const staticPath = path.resolve(__dirname, "public");
-    app.use(express.static(staticPath));
-    app.get("/{*path}", (_req, res) => {
-      res.sendFile(path.join(staticPath, "index.html"));
-    });
-  }
+  const staticPath =
+    process.env.NODE_ENV === "production"
+      ? path.resolve(__dirname, "public")
+      : path.resolve(__dirname, "..", "dist", "public");
+
+  app.use(express.static(staticPath));
+
+  app.get("/{*path}", (_req, res) => {
+    res.sendFile(path.join(staticPath, "index.html"));
+  });
 
   // Default to 8000 in development to avoid clashing with Vite (3000).
   const envPort = process.env.PORT ? Number(process.env.PORT) : NaN;
@@ -98,13 +100,6 @@ async function startServer() {
   await bootstrapQueuedValuations();
   await bootstrapQueuedAnalysis();
   await bootstrapWeChatDailyScheduler();
-  try {
-    await bootstrapSubsystemSyncScheduler();
-  } catch (error) {
-    log("error", "subsystem_sync_scheduler_bootstrap_failed", {
-      reason: error instanceof Error ? error.message : String(error),
-    });
-  }
 
   const boundPort = await listenWithFallback(server, port);
   if (boundPort !== port) {

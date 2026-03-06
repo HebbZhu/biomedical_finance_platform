@@ -10,6 +10,7 @@ const SKIP_PATH_PREFIXES = [
   "/api/v1/analytics/events",
   "/api/v1/platform/analytics/events",
   "/api/v1/platform/analytics/operations",
+  "/api/v1/platform/analytics/operation-summary",
   "/api/v1/platform/analytics/summary",
   "/api/v1/platform/super-admin/audit-logs",
 ];
@@ -194,4 +195,3 @@ export const operationAuditMiddleware = (
 
   next();
 };
-

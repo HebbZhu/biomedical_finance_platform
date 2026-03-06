@@ -55,21 +55,21 @@ import valuationRoutes from "./routes/valuation-routes";
 import analyticsRoutes from "./routes/analytics-routes";
 import scoringRoutes from "./routes/scoring";
 import hotspotRoutes from "./routes/hotspot";
-import industryStatusRoutes from "./routes/industry-status";
-import industryMapRoutes from "./routes/industry-map";
-import operationMonitoringRoutes from "./routes/operation-monitoring";
-import investmentAttractionRoutes from "./routes/investment-attraction";
 import notificationRoutes from "./routes/notification";
 import platformAccessRoutes from "./routes/platform-access";
 import platformSuperAdminRoutes from "./routes/platform-super-admin";
 import platformClinicalTrialsRoutes from "./routes/platform-clinicaltrials";
 import platformTier1SourcesRoutes from "./routes/platform-tier1-sources";
 import tier1DomainDataRoutes from "./routes/tier1-domain-data";
+import industryStatusRoutes from "./routes/industry-status";
+import industryMapRoutes from "./routes/industry-map";
+import operationMonitoringRoutes from "./routes/operation-monitoring";
+import investmentAttractionRoutes from "./routes/investment-attraction";
+import policyServiceRoutes from "./routes/policy-service";
+import enterpriseServiceRoutes from "./routes/enterprise-service";
 import { runDomainGovernanceAgent } from "./services/governance";
 import { AccuracyMode } from "./services/governance/types";
 import { buildRecommendedParams } from "./services/recommended-params";
-import { runSubsystemSyncForAllTenants } from "./services/subsystem-sync";
-import { operationAuditMiddleware } from "./middleware/operation-audit";
 import {
   inferLogicTypeFromSource,
   inferRelationTypeFromPayload,
@@ -275,7 +275,6 @@ const AnalyticsSummaryQuerySchema = z.object({
 
 router.get("/health", (_req, res) => sendSuccess(res, { status: "ok" }));
 router.use(authenticate);
-router.use(operationAuditMiddleware);
 
 router.get("/auth/me", (req, res) => {
   const auth = getAuthContext(req);
@@ -2459,16 +2458,6 @@ router.post(
   },
 );
 
-router.post("/admin/subsystem-sync/run", requireRole("admin"), async (_req, res) => {
-  const summaries = await runSubsystemSyncForAllTenants("manual");
-  return sendSuccess(res, {
-    updated: true,
-    tenants: summaries.length,
-    summaries,
-    generatedAt: new Date().toISOString(),
-  });
-});
-
 router.use(
   (
     err: unknown,
@@ -2529,27 +2518,17 @@ router.use(valuationRoutes);
 router.use(analyticsRoutes);
 router.use("/scoring", scoringRoutes);
 router.use("/hotspot", hotspotRoutes);
-router.use("/industry-status", industryStatusRoutes);
-router.use(industryMapRoutes);
-router.use("/monitoring", operationMonitoringRoutes);
-router.use("/investment-attraction", investmentAttractionRoutes);
-router.get("/policy/status", (_req, res) =>
-  sendSuccess(res, {
-    status: "developing",
-    message: "政策服务功能正在开发中，敬请期待！",
-  }),
-);
-router.get("/enterprise-service/status", (_req, res) =>
-  sendSuccess(res, {
-    status: "developing",
-    message: "企业服务功能正在开发中，敬请期待！",
-  }),
-);
 router.use("/notifications", notificationRoutes);
 router.use(platformAccessRoutes);
 router.use(platformSuperAdminRoutes);
 router.use(platformClinicalTrialsRoutes);
 router.use(platformTier1SourcesRoutes);
 router.use(tier1DomainDataRoutes);
+router.use("/industry-status", industryStatusRoutes);
+router.use("/industry-map", industryMapRoutes);
+router.use("/operation-monitoring", operationMonitoringRoutes);
+router.use("/investment-attraction", investmentAttractionRoutes);
+router.use("/policy", policyServiceRoutes);
+router.use("/enterprise", enterpriseServiceRoutes);
 
 export default router;

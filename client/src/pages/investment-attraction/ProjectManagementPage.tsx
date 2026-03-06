@@ -75,12 +75,12 @@ export default function ProjectManagementPage() {
     <div className="space-y-6 p-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">
-          {t("investmentAttraction.projectManagement.title", "Project Management")}
+          {t("investmentAttraction.projectManagement.title", "招商项目管理")}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {t(
             "investmentAttraction.projectManagement.subtitle",
-            "Manage projects by status and support status update and communication notes.",
+            "按状态管理招商项目，支持状态更新和沟通记录。",
           )}
         </p>
       </div>
@@ -88,7 +88,7 @@ export default function ProjectManagementPage() {
       {isLoading ? (
         <Card>
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            {t("investmentAttraction.projectManagement.loading", "Loading...")}
+            {t("investmentAttraction.projectManagement.loading", "加载中...")}
           </CardContent>
         </Card>
       ) : (
@@ -116,7 +116,7 @@ export default function ProjectManagementPage() {
                     <p className="text-xs text-muted-foreground">
                       {t(
                         "investmentAttraction.projectManagement.profileTemplatePrefix",
-                        "Profile Template",
+                        "画像模板",
                       )}
                       : {project.profile.name}
                     </p>
@@ -138,7 +138,7 @@ export default function ProjectManagementPage() {
                         <SelectValue
                           placeholder={t(
                             "investmentAttraction.projectManagement.updateStatusPlaceholder",
-                            "Update Status",
+                            "更新状态",
                           )}
                         />
                       </SelectTrigger>
@@ -162,7 +162,7 @@ export default function ProjectManagementPage() {
                         className="h-8"
                         placeholder={t(
                           "investmentAttraction.projectManagement.notePlaceholder",
-                          "Communication Note",
+                          "沟通记录",
                         )}
                       />
                       <Button

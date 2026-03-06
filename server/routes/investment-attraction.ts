@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Response, Router } from "express";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import prisma from "../db/prisma";
@@ -6,11 +6,11 @@ import { getAuthContext } from "../auth";
 
 const router = Router();
 
-const sendSuccess = <T>(res: any, data: T, status = 200) =>
+const sendSuccess = <T>(res: Response, data: T, status = 200) =>
   res.status(status).json({ success: true, data });
 
 const sendError = (
-  res: any,
+  res: Response,
   status: number,
   message: string,
   code = "ERR_GENERIC",
@@ -61,7 +61,11 @@ const toStringArray = (value: unknown): string[] =>
     : [];
 
 const calculateScore = (
-  company: { industry: string | null; region: string | null; businessScope: string | null },
+  company: {
+    industry: string | null;
+    region: string | null;
+    businessScope: string | null;
+  },
   criteria: Record<string, unknown>,
 ) => {
   let score = 50;
@@ -76,7 +80,7 @@ const calculateScore = (
   const regions = toStringArray(criteria.regions);
   if (regions.length > 0 && company.region && regions.includes(company.region)) {
     score += 15;
-    reasons.push("地域匹配");
+    reasons.push("区域匹配");
   }
 
   const keywords = toStringArray(criteria.keywords);
@@ -123,7 +127,7 @@ router.get("/overview", async (req, res) => {
     return sendError(
       res,
       500,
-      "获取招商概览失败",
+      "获取招商总览失败",
       "INVESTMENT_OVERVIEW_FAILED",
       error instanceof Error ? error.message : String(error),
     );

@@ -1,18 +1,22 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+﻿import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
   Activity,
   Bell,
   Briefcase,
   Building2,
+  CircleDollarSign,
   ChevronDown,
   ChevronRight,
+  FileText,
   FolderKanban,
   Flame,
+  GitBranch,
   Landmark,
   LayoutDashboard,
   Menu,
   Network,
+  Route as RouteIcon,
   Search,
   Settings,
   Star,
@@ -51,97 +55,121 @@ const buildNavSections = (
 ): NavSectionDef[] => [
   {
     section: "industry-status",
-    label: t("nav.subsystems.industryStatus", "Industry Status Subsystem"),
+    label: t("nav.subsystems.industryStatus", "产业态势子系统"),
     icon: <TrendingUp className="h-4 w-4" />,
     items: [
       {
         href: "/app/industry-status/dashboard",
-        label: t("nav.pages.industryStatusDashboard", "Industry Trend Dashboard"),
+        label: t("nav.pages.industryStatusDashboard", "产业趋势大屏"),
         icon: <LayoutDashboard className="h-4 w-4" />,
       },
       {
         href: "/app/industry-status/hotspots",
-        label: t("nav.pages.industryHotspots", "Industry Hotspot Analysis"),
+        label: t("nav.pages.industryHotspots", "产业热点分析"),
         icon: <Flame className="h-4 w-4" />,
       },
       {
         href: "/app/industry-status/company-scoring",
-        label: t("nav.pages.companyScoring", "Company Competitiveness Scoring"),
+        label: t("nav.pages.companyScoring", "企业竞争力评分"),
         icon: <Star className="h-4 w-4" />,
+      },
+      {
+        href: "/app/industry-status/tech-tracks",
+        label: t("nav.pages.industryTechTracks", "技术赛道分析"),
+        icon: <GitBranch className="h-4 w-4" />,
+      },
+      {
+        href: "/app/industry-status/capital-flow",
+        label: t("nav.pages.industryCapitalFlow", "资本流向图"),
+        icon: <CircleDollarSign className="h-4 w-4" />,
       },
     ],
   },
   {
     section: "industry-map",
-    label: t("nav.subsystems.industryMap", "Industry Map Subsystem"),
+    label: t("nav.subsystems.industryMap", "产业图谱子系统"),
     icon: <Network className="h-4 w-4" />,
     items: [
       {
         href: "/app/industry-map/explore",
-        label: t("nav.pages.industryMapExplore", "Map Exploration"),
+        label: t("nav.pages.industryMapExplore", "图谱探索"),
         icon: <Network className="h-4 w-4" />,
+      },
+      {
+        href: "/app/industry-map/path-analysis",
+        label: t("nav.pages.industryMapPathAnalysis", "关系路径分析"),
+        icon: <RouteIcon className="h-4 w-4" />,
       },
     ],
   },
   {
     section: "operation-monitoring",
-    label: t(
-      "nav.subsystems.operationMonitoring",
-      "Operation Monitoring Subsystem",
-    ),
+    label: t("nav.subsystems.operationMonitoring", "运行监测子系统"),
     icon: <Activity className="h-4 w-4" />,
     items: [
       {
+        href: "/app/operation-monitoring/dashboard",
+        label: t("nav.pages.monitoringDashboard", "监测总览"),
+        icon: <LayoutDashboard className="h-4 w-4" />,
+      },
+      {
         href: "/app/operation-monitoring/companies",
-        label: t("nav.pages.monitoredCompanies", "Monitored Companies"),
+        label: t("nav.pages.monitoredCompanies", "监测企业管理"),
         icon: <Building2 className="h-4 w-4" />,
       },
       {
         href: "/app/operation-monitoring/alerts",
-        label: t("nav.pages.alertRules", "Alert Rule Configuration"),
+        label: t("nav.pages.alertRules", "预警规则配置"),
         icon: <Bell className="h-4 w-4" />,
       },
       {
         href: "/app/operation-monitoring/events",
-        label: t("nav.pages.riskEvents", "Risk Event Timeline"),
+        label: t("nav.pages.riskEvents", "风险事件时间线"),
         icon: <Activity className="h-4 w-4" />,
+      },
+      {
+        href: "/app/operation-monitoring/reports",
+        label: t("nav.pages.monitoringReports", "监测报告"),
+        icon: <FileText className="h-4 w-4" />,
       },
     ],
   },
   {
     section: "investment-attraction",
-    label: t(
-      "nav.subsystems.investmentAttraction",
-      "Investment Attraction Subsystem",
-    ),
+    label: t("nav.subsystems.investmentAttraction", "产业招商子系统"),
     icon: <Target className="h-4 w-4" />,
     items: [
       {
+        href: "/app/investment-attraction/dashboard",
+        label: t("nav.pages.investmentDashboard", "招商概览"),
+        icon: <LayoutDashboard className="h-4 w-4" />,
+      },
+      {
         href: "/app/investment-attraction/profile-config",
-        label: t("nav.pages.investmentProfileConfig", "Profile Configuration"),
+        label: t("nav.pages.investmentProfileConfig", "招商画像配置"),
         icon: <Target className="h-4 w-4" />,
       },
       {
         href: "/app/investment-attraction/target-selection",
-        label: t("nav.pages.targetSelection", "Target Enterprise Screening"),
+        label: t("nav.pages.targetSelection", "目标企业筛选"),
         icon: <Search className="h-4 w-4" />,
       },
       {
         href: "/app/investment-attraction/project-management",
-        label: t("nav.pages.projectManagement", "Project Management"),
+        label: t("nav.pages.projectManagement", "招商项目管理"),
         icon: <FolderKanban className="h-4 w-4" />,
       },
     ],
   },
   {
     section: "policy-service",
-    label: t("nav.subsystems.policyService", "Policy Service Subsystem"),
+    label: t("nav.subsystems.policyService", "政策服务子系统"),
     icon: <Landmark className="h-4 w-4" />,
     href: "/app/policy-service",
   },
   {
     section: "enterprise-service",
-    label: t("nav.subsystems.enterpriseService", "Enterprise Service Subsystem"),
+    label: t("nav.subsystems.enterpriseService", "企业服务子系统"),
     icon: <Briefcase className="h-4 w-4" />,
     href: "/app/enterprise-service",
   },
@@ -260,7 +288,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           BioIntelligence
         </h1>
         <p className="mt-1 text-xs text-muted-foreground">
-          {t("brand.tagline", "Biomedical Intelligence Platform")}
+          {t("brand.tagline", "生物医药情报平台")}
         </p>
       </div>
 
@@ -273,7 +301,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
         <NavItem
           href="/app/settings"
-          label={t("sidebar.settings", "Settings")}
+          label={t("sidebar.settings", "系统设置")}
           icon={<Settings className="h-4 w-4" />}
         />
       </nav>
@@ -304,9 +332,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       </aside>
 
       <div className="fixed left-0 right-0 top-0 z-50 flex h-16 items-center justify-between border-b bg-background px-4 md:hidden">
-        <span className="font-bold">
-          {t("brand.platformName", "BioIntelligence")}
-        </span>
+        <span className="font-bold">{t("brand.platformName", "生物医药情报平台")}</span>
         <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon">
@@ -321,9 +347,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
       <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto pt-16 md:pt-0">
         <div className="min-h-0 flex-1">{children}</div>
-        {isResizing ? (
-          <div className="fixed inset-0 z-[9999] cursor-col-resize" />
-        ) : null}
+        {isResizing ? <div className="fixed inset-0 z-[9999] cursor-col-resize" /> : null}
       </main>
     </div>
   );
